@@ -17,7 +17,7 @@ function [runs,scores] = compare(problem,policies,seed)
         e = X(1,:)-p.Xref(1,:);
         names(i) = policies(i).name;
         values(i,:) = [records{i}.J sqrt(mean(e.^2)) abs(e(end)) ...
-            sqrt(mean(sum(U.^2,1))) max(vecnorm(U))];
+            sqrt(mean(sum(U.^2,1))) max(vecnorm(U,2,1))];
     end
     runs = [records{:}];
     scores = table(names,repmat(seed,n,1),'VariableNames',{'policy','seed'});
