@@ -4,7 +4,7 @@ function results = run_lab(chapters,outputDir)
     % results = run_lab(1:7,tempname);  % export hidden figures to a folder
     % results{j} always denotes Chapter j. Unrequested entries stay empty.
     arguments
-        chapters (1,:) double {mustBeInteger,mustBeInRange(chapters,1,7),mustBeNonempty} = 1:7
+        chapters (1,:) double {mustBeMember(chapters,1:7),mustBeNonempty} = 1:7
         outputDir (1,1) string = ""
     end
     assert(numel(unique(chapters))==numel(chapters),'lab:Chapters','Choose each chapter once.')
