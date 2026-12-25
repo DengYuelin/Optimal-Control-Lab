@@ -4,10 +4,10 @@ function draws = draw_noise(p,seed)
     % Draw the force FIRST, so adding sensor noise keeps the plant draws.
     stream = RandStream('mt19937ar','Seed',seed);
     [nu,H] = size(p.Uref);
-    nx = numel(p.x0);
+    ny = size(p.Hsensor,1);
     validateattributes(p.forceStd,{'double'},{'size',[nu 1],'finite','nonnegative'});
-    validateattributes(p.sensorStd,{'double'},{'size',[nx 1],'finite','nonnegative'});
+    validateattributes(p.sensorStd,{'double'},{'size',[ny 1],'finite','nonnegative'});
     draws.force = p.forceStd.*randn(stream,nu,H);
-    % Here the initial state is known. Observe each successor after motion.
-    draws.sensor = [zeros(nx,1),p.sensorStd.*randn(stream,nx,H)];
+    % First reading has no random error. A fixed offset can still be present.
+    draws.sensor = [zeros(ny,1),p.sensorStd.*randn(stream,ny,H)];
 end

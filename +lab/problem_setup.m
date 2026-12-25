@@ -21,5 +21,7 @@ function p = problem_setup(obj,x0,H,Q,R,Qf)
     % These fields belong to the experiment, never to the controller.
     p.bias = zeros(nu,H);
     p.forceStd = zeros(nu,1);
+    p.Hsensor = eye(nx);
+    p.sensorBias = zeros(nx,1);
     p.sensorStd = zeros(nx,1);
 end
