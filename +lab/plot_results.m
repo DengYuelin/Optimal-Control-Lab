@@ -80,8 +80,12 @@ function fig = plot_results(results,visibility)
         xlabel(ax,'Time (s)')
         ylabel(ax,quantity)
         title(ax,headings{j},'FontSize',12,'Color',navy)
-        names = string({run.name});
-        if j == 3, names = ["Reference" names]; end
+        labels = string({run.name});
+        if j == 3
+            names = ["Reference" labels];
+        else
+            names = labels;
+        end
         key = legend(ax,names,'Location','southoutside','Orientation','horizontal',...
             'Box','off','FontSize',9,'TextColor',navy,'Interpreter','none');
         if isprop(key,'IconColumnWidth'), key.IconColumnWidth = 19; end
