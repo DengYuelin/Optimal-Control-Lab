@@ -88,6 +88,18 @@ classdef TestPendulum < matlab.unittest.TestCase
             t.verifyEqual(a.info.stop,"iteration limit")
         end
 
+        function dampingDoesNotChangeTheStoppingTest(t)
+            p = planning_problem();
+            p.R = 0.1;
+            plan = lab.control.trajectory(p,zeros(1,60),"DDP",80);
+            t.verifyTrue(any(plan.info.lambda>0))
+            t.verifyGreaterThan(plan.info.attempts,numel(plan.info.alpha)+1)
+            t.verifyTrue(all(diff(plan.info.cost)<0))
+            t.verifyEqual(plan.info.stop,"small update")
+            t.verifyEqual(plan.info.finalLambda,0)
+            t.verifyLessThan(max(abs(plan.kseq(:))),1e-5)
+        end
+
         function acceptedTrajectoriesAndTrueCost(t)
             [r,fig] = chapter04('off');
             t.addTeardown(@delete,fig)

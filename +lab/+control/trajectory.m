@@ -34,9 +34,18 @@ function plan = trajectory(p,U0,method,maxiter)
     for iter = 1:maxiter
         attempts = iter;
         [kseq,Kseq,ok] = backward_pass(p,X,U,method,lambda);
-        if ok && lambda==0 && max(abs(kseq(:)))<1e-5
-            stop = "small update";
-            break
+        if ok && max(abs(kseq(:)))<1e-5
+            % Damping can hide a large correction. Check the undamped
+            % model before declaring convergence, even at roundoff.
+            small = lambda==0;
+            if ~small
+                [plain,~,convex] = backward_pass(p,X,U,method,0);
+                small = convex && max(abs(plain(:)))<1e-5;
+            end
+            if small
+                stop = "small update";
+                break
+            end
         end
 
         %% Keep the nominal rollout fixed until a trial improves its cost.
