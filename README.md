@@ -6,7 +6,7 @@ Run paired MATLAB experiments on a double integrator. Open this repository root 
 runthis
 [summary,trials] = run_experiments(1:100);
 checks = runtests('tests');
-assertSuccess(checks)
+assert(~any([checks.Failed]))
 ```
 
 Tested with MATLAB R2026a. The examples use MATLAB alone. The optional reference test compares against `lqr` and `dlqr` from Control System Toolbox and is skipped when unavailable.
