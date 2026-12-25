@@ -34,10 +34,10 @@ function [results,fig] = chapter04(visible)
                     y = [plans(i).U plans(i).U(end)];
             end
             if j==4
-                line = stairs(ax,x,y,styles{i},'LineWidth',1.6,'Color',colors(i,:));
-            else
-                line = plot(ax,x,y,styles{i},'LineWidth',1.6,'Color',colors(i,:));
+                % Expand the held inputs before choosing marker locations.
+                [x,y] = stairs(x,y);
             end
+            line = plot(ax,x,y,styles{i},'LineWidth',1.6,'Color',colors(i,:));
             if i==2
                 line.MarkerSize = 4;
                 line.MarkerIndices = 1:max(1,floor(numel(x)/14)):numel(x);
