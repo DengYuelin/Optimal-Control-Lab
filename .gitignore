@@ -1,0 +1,16 @@
+# Version executable MATLAB sources, tests and a short run guide only.
+*
+!*/
+!*.m
+!/.gitignore
+!/README.md
+# Generated sources and local files stay outside the experiment history.
+/results/
+/output/
+/private-notes/
+/slprj/
+/codegen/
+**/private_notes/
+*.asv
+*.m~
+*.autosave
