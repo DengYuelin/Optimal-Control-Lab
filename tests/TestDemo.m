@@ -8,6 +8,7 @@ classdef TestDemo < matlab.unittest.TestCase
             set(groot,'DefaultFigureVisible','off')
             [fig,logs] = runInWorkspace();
             t.addTeardown(@delete,fig);
+            t.verifyEqual(string(fig.Visible),"off")
             t.verifyNumElements(findall(fig,'Type','axes'),6)
             t.verifyNumElements(logs,6)
             t.verifyEqual(logs(6).scores.J,[logs(6).runs.J]')
