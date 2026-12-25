@@ -11,7 +11,7 @@ function [XOUT,UOUT] = generate_ref_traj(x0, obj, xgoal, dt, T)
     Q = eye(obj.m);
     R = eye(obj.n);
     K = lab.control.discrete_lqr(Alin,Blin,Q,R);    % u = ustar - K*(x - xgoal);
-    
+
     N = round(T/dt) + 1;
     assert(N >= 2 && abs((N-1)*dt-T) < 1e-10, 'T must be a positive multiple of dt.')
     useLQR = false;
@@ -19,7 +19,7 @@ function [XOUT,UOUT] = generate_ref_traj(x0, obj, xgoal, dt, T)
     UOUT = zeros(obj.n,N-1);
     XOUT(:,1) = x0;
     xk = x0;
-    
+
     % Energy based controller gains
     ke = 7;
     kp = 1;
@@ -33,7 +33,7 @@ function [XOUT,UOUT] = generate_ref_traj(x0, obj, xgoal, dt, T)
     xk = lab.cartpole.dynamics_dt_euler(@lab.cartpole.cartpole_ct,xk,uk,obj,dt);
     XOUT(:,2) = xk;
     UOUT(1) = uk;
-    
+
     for idx = 2:N-1
         % decide which controller to use
         if abs((xk(2)-xgoal(2))) < 0.6
