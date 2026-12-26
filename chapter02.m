@@ -22,7 +22,7 @@ function [results,fig] = chapter02(visible)
     end
 
     %% Inspect the measurements and the physical trajectories separately.
-    fig = figure('Name','LQR Lab | Position sensing','NumberTitle','off',...
+    fig = figure('Name','Optimal Control Lab | Position sensing','NumberTitle','off',...
         'Color','w','Visible',visible,'Position',[40 45 1060 680]);
     tile = tiledlayout(fig,2,2,'Padding','compact','TileSpacing','compact');
     t = results(1).problem.tseq;

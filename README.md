@@ -1,6 +1,18 @@
-# LQR-Lab
+# Optimal Control Lab
 
-Seven MATLAB experiments on feedback, estimation, nonlinear planning and learned dynamics. Open this repository root as the MATLAB Current Folder. The `+` folders are MATLAB namespaces. For example, `+lab/+control/discrete_lqr.m` is called as `lab.control.discrete_lqr`. Leave the folders intact. No path setup is needed.
+[课程目录 · Curriculum](docs/curriculum.md) · [总体规划 · Roadmap](docs/roadmap.md)
+
+This course links optimal control, model learning and autonomous racing. The two chapters have 24 lessons. The existing MATLAB experiments cover lessons 1.1–1.7. Each `chapterNN.m` entry point keeps its original name.
+
+| Lessons | Scope | Status |
+| --- | --- | --- |
+| 1.1–1.7 | Linear feedback, state estimation, trajectory optimization and GP-iLQG | MATLAB examples and tests available |
+| 1.8 | Receding-horizon control with existing solvers | Planned |
+| 2.1–2.16 | Autonomous racing, from PID to learning control | Curriculum approved, implementation pending |
+
+## Run the MATLAB experiments
+
+Open this repository root as the MATLAB Current Folder. The `+` folders are MATLAB namespaces. For example, `+lab/+control/discrete_lqr.m` is called as `lab.control.discrete_lqr`. Leave the folders intact. No path setup is needed.
 
 ```matlab
 runthis                          % Start with the double integrator
@@ -9,7 +21,7 @@ disp(r.scores)
 book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
 ```
 
-## What changes in each chapter?
+## What changes in each experiment?
 
 | Run | Question | Compare |
 | --- | --- | --- |
@@ -21,7 +33,7 @@ book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
 | [chapter06](chapter06.m) | What if stronger commands have more scatter? | Deterministic, additive, calibrated and misspecified iLQG designs, then noisy sensing and EKF |
 | [chapter07](chapter07.m) | What can we learn from execution? | GP-iLQG with a known motor law and Extension 1 with learned process covariance |
 
-Each chapter returns results and a figure. Pass `'off'` to create a hidden figure and call `delete(fig)` after inspecting it. To export all seven plots to a fresh folder, use
+Each experiment returns results and a figure. Pass `'off'` to create a hidden figure and call `delete(fig)` after inspecting it. To export all seven plots to a fresh folder, use
 
 ```matlab
 out = tempname;
@@ -66,3 +78,7 @@ assert(~any([checks.Failed]))
 ```
 
 Tested with MATLAB R2026a. The examples use MATLAB alone. The optional reference check calls `lqr` and `dlqr` from Control System Toolbox and skips when unavailable. The end-to-end tests run actual training and rollout comparisons. No other repository, saved model or data download is required.
+
+## Local simulation workspace
+
+Keep project-specific simulator checkouts and installations in `.local/simulators/` under this repository. Use `.local/envs/` for environments, `.local/build/` for builds and `.local/runs/` for logs, checkpoints and replays. These directories are ignored by Git. Create them as needed on a fresh checkout. Keep reproducible course sources and configuration outside `.local/`.

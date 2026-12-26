@@ -3,7 +3,7 @@ function fig = plot_results(results,visibility)
     % Read the saved states and commands. Drawing a second time never
     % generates new noise or reruns a controller.
     if nargin < 2, visibility = get(groot,'DefaultFigureVisible'); end
-    fig = figure('Name','LQR Lab | Double integrator','NumberTitle','off',...
+    fig = figure('Name','Optimal Control Lab | Double integrator','NumberTitle','off',...
         'Color','w','Visible',visibility,'Position',[40 45 1220 690]);
     tile = tiledlayout(fig,2,3,'Padding','compact','TileSpacing','compact');
     navy = [0.09 0.20 0.30];

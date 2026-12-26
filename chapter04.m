@@ -5,7 +5,7 @@ function [results,fig] = chapter04(visible)
     t = results.problem.tseq;
     plans = [results.iLQR results.DDP];
 
-    fig = figure('Name','LQR Lab | Trajectory optimization','NumberTitle','off',...
+    fig = figure('Name','Optimal Control Lab | Trajectory optimization','NumberTitle','off',...
         'Color','w','Visible',visible,'Position',[40 45 1050 680]);
     tile = tiledlayout(fig,2,2,'Padding','compact','TileSpacing','compact');
     colors = [0.09 0.20 0.30; 0.77 0.28 0.16];

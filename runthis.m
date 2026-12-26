@@ -1,4 +1,4 @@
-%% Start here from the LQR-Lab folder
+%% Start here from the Optimal-Control-Lab folder
 % Change the plant, costs and gains in +lab/+examples/double_integrator.m.
 % This script keeps the trajectories available for the Variable Editor.
 [results,fig,design,cases] = chapter01();

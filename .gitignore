@@ -1,9 +1,13 @@
-# Version executable MATLAB sources, tests and a short run guide only.
+# Track the MATLAB lab, its tests and the approved course documents.
 *
 !*/
 !*.m
 !/.gitignore
 !/README.md
+!/docs/curriculum.md
+!/docs/roadmap.md
+# Local simulators, environments, builds and runs may contain MATLAB files.
+/.local/
 # Generated sources and local files stay outside the experiment history.
 /results/
 /output/

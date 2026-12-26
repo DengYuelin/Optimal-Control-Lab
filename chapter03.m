@@ -8,7 +8,7 @@ function [results,fig] = chapter03(visible)
     ref = tracking.problem.Xref(1,:);
     run = tracking.runs;
 
-    fig = figure('Name','LQR Lab | Pendulum tracking','NumberTitle','off',...
+    fig = figure('Name','Optimal Control Lab | Pendulum tracking','NumberTitle','off',...
         'Color','w','Visible',visible,'Position',[40 45 1050 680]);
     tile = tiledlayout(fig,2,2,'Padding','compact','TileSpacing','compact');
     navy = [0.09 0.20 0.30];
