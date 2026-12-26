@@ -65,6 +65,18 @@ classdef TestPlanner < matlab.unittest.TestCase
             t.verifyEmpty(info.alpha)
         end
 
+        function measurementMovesTheSeedButNotTheTarget(t)
+            % A three-interval tail gives a square reference in either orientation.
+            task = struct('Xref',repmat([0;pi;0;0],1,4),'Uref',zeros(1,3),'maxiter',0);
+            seed = lab.cartpole.design_policy("seed",task);
+            x = [0.1;pi+0.02;0;0];
+            plan = lab.cartpole.design_policy("MPC",task,struct('seed',seed,'x0',x));
+            t.verifyEqual(plan.X(:,1),x)
+            t.verifyEqual(plan.U(1),seed.K(:,:,1)*(x-seed.X(:,1)),AbsTol=1e-12)
+            t.verifyEqual(plan.J,lab.cartpole.getCost(plan.X,plan.U,100*eye(4),...
+                1,4,task.Xref),AbsTol=1e-12)
+        end
+
         function additiveNoiseLeavesPolicyUnchanged(t)
             Xd = [zeros(1,5); linspace(0,0.1,5); zeros(2,5)];
             Ud = [1 -0.5 0.2 0];

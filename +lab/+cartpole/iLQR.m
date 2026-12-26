@@ -2,6 +2,7 @@ function [Xg,Ug,kseq,Kseq,Total_cost,info] = iLQR(f,XOUT,UOUT,maxiter,opts)
     % iLQR  Track the energy swing-up, penalizing force about zero.
     % Call lab.cartpole.iLQR(@lab.cartpole.cartpole_ct,Xref',Uref,5).
     % XOUT is the desired path. X and U are the feasible iterating guess.
+    % For MPC, opts.x0 is the measured state, independent of target and seed.
     % The optional sixth output keeps diagnostics separate from Total_cost.
     if nargin < 5, opts = struct; end
     if ~isfield(opts,'stochastic'), opts.stochastic = false; end
@@ -21,6 +22,9 @@ function [Xg,Ug,kseq,Kseq,Total_cost,info] = iLQR(f,XOUT,UOUT,maxiter,opts)
     validateattributes(maxiter,{'numeric'},{'scalar','integer','nonnegative','finite'});
     assert(all(isfinite(Xd),'all') && all(isfinite(UOUT),'all'));
     U = reshape(UOUT,1,[]);
+    if isfield(opts,'x0')
+        validateattributes(opts.x0,{'double'},{'size',[4 1],'real','finite'});
+    end
 
     % A long open-loop Euler swing-up drifts when replayed with RK4.
     % First compute just the stabilizing TVLQR gain along the reference.
@@ -181,6 +185,8 @@ end
 
 function [Xnew,Unew] = forward_pass(f,X,U,kseq,Kseq,alpha,obj,dt,opts)
     Xnew = X;
+    % The seed gains can already react to the new initial error at step 1.
+    if isfield(opts,'x0'), Xnew(:,1) = opts.x0; end
     Unew = U;
     for k = 1:numel(U)
         Unew(k) = U(k) + alpha*kseq(:,:,k) + Kseq(:,:,k)*(Xnew(:,k)-X(:,k));

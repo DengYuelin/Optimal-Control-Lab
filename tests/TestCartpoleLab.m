@@ -48,6 +48,36 @@ classdef TestCartpoleLab < matlab.unittest.TestCase
             t.verifyTrue(all(isnan(r.sensors.meanJ(r.sensors.failed>0))))
         end
 
+        function replanAfterAnUnseenPush(t)
+            folder = t.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+            before = rng;
+            book = run_lab(8,folder.Folder);
+            r = book{8};
+            t.verifyTrue(isfile(fullfile(folder.Folder,'chapter08.png')))
+            t.verifyEqual(rng,before)
+            t.verifyLessThan(r.gainError,1e-8)
+            t.verifySize(r.runs,[3 2])
+            t.verifyTrue(all(isfinite(r.summary.J)))
+            t.verifyEqual(r.summary.J,[r.runs.J]')
+
+            % Both strategies see the same long pole and external force.
+            fixed = r.runs(1,1);
+            plan = r.plans(1);
+            k = find(r.push,1);
+            t.verifyEqual(fixed.U(k),plan.U(k)+plan.K(:,:,k)*(fixed.X(:,k)-plan.X(:,k)))
+            t.verifyEqual(r.runs(2,1).U(1),plan.U(1))
+            mpc = r.runs(3,2);
+            predicted = mpc.predictions;
+            t.verifyEqual(mpc.U,cellfun(@(a) a.U(1),predicted))
+            t.verifyEqual(predicted{k+1}.X(:,1),mpc.X(:,k+1))
+            t.verifyEqual(mpc.X(:,k+1),lab.cartpole.take_real_step(...
+                mpc.X(:,k),mpc.U(k)+r.push(k),0.05),AbsTol=1e-12)
+            t.verifyGreaterThan(abs(mpc.U(k+1)-predicted{k}.U(2)),0.1)
+            t.verifyEqual(cellfun(@(a) numel(a.U),predicted),min(mpc.H,100:-1:1))
+            t.verifyEqual(mpc.J,lab.cartpole.getCost(mpc.X,mpc.U,100*eye(4),...
+                1,numel(r.tseq),r.Xref),AbsTol=1e-10)
+        end
+
         function reproduceGPExperiments(t)
             before = rng;
             [r,f] = chapter07('off');

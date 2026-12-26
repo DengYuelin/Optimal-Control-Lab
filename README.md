@@ -2,12 +2,12 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-This course links optimal control, model learning and autonomous racing. The two chapters have 24 lessons. The existing MATLAB experiments cover lessons 1.1–1.7. Each `chapterNN.m` entry point keeps its original name.
+This course links optimal control, model learning and autonomous racing. The two chapters have 24 lessons. The MATLAB experiments cover all eight lessons in Chapter 1.
 
 | Lessons | Scope | Status |
 | --- | --- | --- |
 | 1.1–1.7 | Linear feedback, state estimation, trajectory optimization and GP-iLQG | MATLAB examples and tests available |
-| 1.8 | Receding-horizon control with existing solvers | Planned |
+| 1.8 | Receding-horizon control with iLQR and GP-iLQG | MATLAB demo and tests available |
 | 2.1–2.16 | Autonomous racing, from PID to learning control | Curriculum approved, implementation pending |
 
 ## Run the MATLAB experiments
@@ -32,17 +32,31 @@ book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
 | [chapter05](chapter05.m) | What if the model has the wrong length? | Nominal cart-pole, length identified from transitions and known plant |
 | [chapter06](chapter06.m) | What if stronger commands have more scatter? | Deterministic, additive, calibrated and misspecified iLQG designs, then noisy sensing and EKF |
 | [chapter07](chapter07.m) | What can we learn from execution? | GP-iLQG with a known motor law and Extension 1 with learned process covariance |
+| [chapter08](chapter08.m) | What does replanning add to feedback? | A fixed policy, a shared deadline and a moving prediction window on the same cart-pole |
 
-Each experiment returns results and a figure. Pass `'off'` to create a hidden figure and call `delete(fig)` after inspecting it. To export all seven plots to a fresh folder, use
+Each experiment returns results and a figure. Pass `'off'` to create a hidden figure and call `delete(fig)` after inspecting it. To export all eight plots to a fresh folder, use
 
 ```matlab
 out = tempname;
-book = run_lab(1:7,out);
+book = run_lab(1:8,out);
 disp(book{7}.baseline.summary)
 disp(book{7}.calibration)
+disp(book{8}.summary)
 ```
 
 States occupy columns. There are N states and N-1 commands. Angles are zero down and pi up. LQR and TVLQR subtract the gain times the error. The iterative solvers store signed gains. Execute an accepted plan with `Ug(k) + Kseq(:,:,k)*(xm-Xg(:,k))` and leave the last feedforward update out.
+
+## 1.8 · Replanning after a push
+
+```matlab
+chapter08                     % 20 N for 0.2 s, 10-step window
+chapter08('on',0)             % same pole, no push
+chapter08('on',20,50)         % extend the window from 0.5 to 2.5 s
+```
+
+Start with panel C. At 6.05 s, compare the second command predicted at 6.00 s with the first command of the new plan. [The MPC loop](+lab/+cartpole/track_mpc.m) starts each solve at the measured state, keeps the target fixed and applies one command. Each solver also gets a baseline that applies feedback every sample using the original gains. The GP is trained once before evaluation.
+
+In `r = chapter08('off')`, `r.runs` has one column per solver and one row per policy. Use `r.runs(3,1).predictions{41}.U` to inspect the moving-window iLQR plan at 6.00 s. The [lesson notes](docs/roadmap.md#lesson-18) explain the score and the two horizons.
 
 ## Repeat a comparison
 
