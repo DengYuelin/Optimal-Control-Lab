@@ -2,6 +2,7 @@ function results = run_lab(chapters,outputDir)
     % RUN_LAB   Use lesson IDs as strings, or numbers for the original demos.
     % results = run_lab(["1.1" "1.3"]);  % results{3} is the encoder lesson
     % results = run_lab("1." + string(8:12));  % cart-pole, including "1.10"
+    % results = run_lab("1." + string(1:23),"results/chapter1"); % full chapter
     % results = run_lab([3 4]);    % results{4}.scores contains iLQR and DDP
     % results = run_lab(1:8,tempname);  % export hidden figures to a folder
     % Unrequested entries stay empty. The default is the original eight.
@@ -12,7 +13,10 @@ function results = run_lab(chapters,outputDir)
     if isstring(chapters) || ischar(chapters)
         lessons = {@chapter1_01,@chapter1_02,@chapter1_03,@chapter1_04,...
                    @chapter1_05,@chapter1_06,@chapter1_07,@chapter1_08,...
-                   @chapter1_09,@chapter1_10,@chapter1_11,@chapter1_12};
+                   @chapter1_09,@chapter1_10,@chapter1_11,@chapter1_12,...
+                   @chapter1_13,@chapter1_14,@chapter1_15,@chapter1_16,...
+                   @chapter1_17,@chapter1_18,@chapter1_19,@chapter1_20,...
+                   @chapter1_21,@chapter1_22,@chapter1_23};
         ids = "1." + string(1:numel(lessons));
         [found,chapters] = ismember(string(chapters),ids);
         assert(all(found),'lab:Chapters','Available lessons: %s.',strjoin(ids,', '))

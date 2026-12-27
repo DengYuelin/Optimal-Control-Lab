@@ -8,7 +8,7 @@
 
 ## 从第一章开始 · Start here
 
-在 MATLAB 中把仓库根目录设为当前文件夹。1.1–1.3 共用[同一辆小车](+lab/+examples/cart_setup.m)，1.4–1.7 使用[同一个单摆](+lab/+systems/pendulum.m)，1.8–1.12 沿用[小车倒立摆的起摆参考](+lab/+cartpole/reference.m)。每节都可独立运行，直接输入入口名会打开图窗并打印对照表。
+在 MATLAB 中把仓库根目录设为当前文件夹。1.1–1.3 共用[同一辆小车](+lab/+examples/cart_setup.m)，1.4–1.7 使用[同一个单摆](+lab/+systems/pendulum.m)，1.8–1.12 沿用[小车倒立摆的起摆参考](+lab/+cartpole/reference.m)。1.13–1.14 建立三维四旋翼模型，1.15–1.19 和 1.21–1.22 使用[同一条三维通道](+lab/+flight/path.m)，1.20 和 1.23 回到最初的小车。每节都可独立运行，直接输入入口名会打开图窗并打印对照表。
 
 | 教材与讲义 | MATLAB 入口 | 要验证的问题 |
 |---|---|---|
@@ -24,6 +24,19 @@
 | [1.10　用力越大，波动越大](docs/lesson-1.10.md) | [`chapter1_10`](chapter1_10.m) | 控制器少用力和滤波器修正读数，各能解决什么问题？ |
 | [1.11　未知残差与 GP-iLQG](docs/lesson-1.11.md) | [`chapter1_11`](chapter1_11.m) | GP 预测得更准，闭环代价一定会下降吗？ |
 | [1.12　何时改计划？](docs/lesson-1.12.md) | [`chapter1_12`](chapter1_12.m) | 受推后重新求解和缩短预测窗口，效果有何不同？ |
+| [1.13　四个桨能控制什么？](docs/lesson-1.13.md) | [`chapter1_13`](chapter1_13.m) | 侧飞时，保持悬停推力会掉多少高度？ |
+| [1.14　怎样表示姿态误差？](docs/lesson-1.14.md) | [`chapter1_14`](chapter1_14.m) | 同一个姿态换个四元数符号，为什么动作变了？ |
+| [1.15　给了路径就能飞吗？](docs/lesson-1.15.md) | [`chapter1_15`](chapter1_15.m) | 把同一路径的飞行时间减半，哪些桨会超限？ |
+| [1.16　惩罚和约束](docs/lesson-1.16.md) | [`chapter1_16`](chapter1_16.m) | 已经限制推力，为什么还会飞出通道？ |
+| [1.17　怎样解有约束的问题？](docs/lesson-1.17.md) | [`chapter1_17`](chapter1_17.m) | 局部 QP 可行，推演到非线性模型上还可行吗？ |
+| [1.18　只迭代一次行吗？](docs/lesson-1.18.md) | [`chapter1_18`](chapter1_18.m) | 突遇侧风，收到观测之后还有多少工作要做？ |
+| [1.19　只靠仿真选动作](docs/lesson-1.19.md) | [`chapter1_19`](chapter1_19.m) | 增加采样数，是否每次都能找到安全动作？ |
+| [1.20　谁来检查动作？](docs/lesson-1.20.md) | [`chapter1_20`](chapter1_20.m) | 满足连续时间制动条件，指令保持 400 ms 后还安全吗？ |
+| [1.21　允许自己决定进度](docs/lesson-1.21.md) | [`chapter1_21`](chapter1_21.m) | 换掉固定时刻表，逆风时能否更快穿过通道？ |
+| [1.22　第二次飞能学到什么？](docs/lesson-1.22.md) | [`chapter1_22`](chapter1_22.m) | 同一次飞行中，哪些信息能改进模型，哪些能评价未来？ |
+| [1.23　能直接学动作吗？](docs/lesson-1.23.md) | [`chapter1_23`](chapter1_23.m) | 策略的平均动作相同，实际回报为什么仍会不同？ |
+
+[第一章综合练习](docs/chapter1-review.md)用 1.21 的第 7 条仿真记录，排查预测在界内、执行却越界的原因。
 
 ```matlab
 chapter1_01
@@ -33,7 +46,9 @@ chapter1_01
 lab.examples.replay_pendulum(swing)          % Play, pause and seek in 1.4, 1.5 or 1.7
 [cart,f] = chapter1_08(); disp(cart.summary)
 lab.cartpole.replay(cart)                    % Replay the selected run in 1.8 to 1.12
-book = run_lab("1." + string(1:12),"results/chapter1"); % export without opening windows
+[flight,f] = chapter1_15(); lab.quad.replay(flight)
+[pair,f] = chapter1_21(); lab.flight.replay(pair,[4 6])
+book = run_lab("1." + string(1:23),"results/chapter1"); % export without opening windows
 ```
 
 Use strings for lesson IDs. `run_lab("1.10")` runs the motor noise experiment and `run_lab("1.1")` runs the stopping task. Numeric IDs retain their original meaning, so `run_lab(3)` still runs the pendulum.
