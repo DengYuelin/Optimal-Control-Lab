@@ -1,5 +1,5 @@
 function [Xg,Ug,kseq,Kseq,GP,history,data] = GP_iLQG(XOUT,UOUT,maxiter,rounds,opts,rollout)
-    % GP_iLQG  Lee, Srinivasa and Mason, Algorithm 1 (Chapter 7).
+    % GP_iLQG  Lee, Srinivasa and Mason, Algorithm 1 (lessons 1.11 and 1.12).
     %   maxiter counts backward/forward sweeps inside ONE planning problem.
     %   rounds counts physical training rollouts, each followed by a refit.
     %   The default rollout uses the long pole only inside take_real_step.

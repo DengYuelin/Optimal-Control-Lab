@@ -1,5 +1,6 @@
 function [results,fig] = chapter07(visible)
     % CHAPTER07   One training seed and twenty unseen execution seeds.
+    % Original experiment 1.7. Lesson 1.11 separates GP mean and variance.
     % Use lab.cartpole.run_noise_experiments() to repeat all ten fits.
     if nargin<1, visible=get(groot,'DefaultFigureVisible'); end
     [summary,calibration,trials,results,learning] = ...

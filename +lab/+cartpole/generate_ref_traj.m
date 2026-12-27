@@ -1,8 +1,20 @@
-function [XOUT,UOUT] = generate_ref_traj(x0, obj, xgoal, dt, T)
+function [XOUT,UOUT,isLQR] = generate_ref_traj(x0, obj, xgoal, dt, T, options)
     % generate_ref_traj  Swing up using energy, then latch the balancing LQR.
     % XOUT(:,k) is the state BEFORE UOUT(k). There is no terminal input.
     % The energy feedback below uses the course's unit masses, l and g.
     % We intentionally use Euler here to preserve the original reference.
+    % The original five arguments keep the kick and angle-only latch.
+    % Use kick=false for a moving start that needs a decision at t=0.
+    arguments
+        x0
+        obj
+        xgoal
+        dt
+        T
+        options.angleLimit (1,1) double {mustBePositive} = 0.6
+        options.speedLimit (1,1) double {mustBePositive} = Inf
+        options.kick (1,1) logical = true
+    end
     [~,Ac,Bc] = lab.cartpole.cartpole_ct(xgoal,0,obj);
     Alin = eye(4) + dt*Ac;
     Blin = dt*Bc;
@@ -15,6 +27,7 @@ function [XOUT,UOUT] = generate_ref_traj(x0, obj, xgoal, dt, T)
     N = round(T/dt) + 1;
     assert(N >= 2 && abs((N-1)*dt-T) < 1e-10, 'T must be a positive multiple of dt.')
     useLQR = false;
+    isLQR = false(1,N-1);
     XOUT = zeros(obj.m,N);
     UOUT = zeros(obj.n,N-1);
     XOUT(:,1) = x0;
@@ -26,32 +39,26 @@ function [XOUT,UOUT] = generate_ref_traj(x0, obj, xgoal, dt, T)
     kd = 1;
     Egoal = 1;
 
-    % jump start controller
-    % when idx = 1
-    ddotx = 0.1;
-    uk = (2-cos(xk(2))^2)*ddotx-sin(xk(2))*cos(xk(2))-(xk(4)^2)*sin(xk(2)); %energy based-method
-    xk = lab.cartpole.dynamics_dt_euler(@lab.cartpole.cartpole_ct,xk,uk,obj,dt);
-    XOUT(:,2) = xk;
-    UOUT(1) = uk;
-
-    for idx = 2:N-1
-        % decide which controller to use
-        if abs((xk(2)-xgoal(2))) < 0.6
+    for idx = 1:N-1
+        kick = idx==1 && options.kick;
+        if ~kick && abs(xk(2)-xgoal(2)) < options.angleLimit && ...
+                abs(xk(4)-xgoal(4)) < options.speedLimit
             useLQR = true;
         end
-
-        if ~useLQR
-            E = 0.5*xk(4)^2-cos(xk(2));
-            Ec = E - Egoal;
-            ddotx = ke*xk(4)*cos(xk(2))*Ec - kp*xk(1) - kd*xk(3);
-            uk = (2-cos(xk(2))^2)*ddotx-sin(xk(2))*cos(xk(2))-(xk(4)^2)*sin(xk(2)); %energy based-method
-            % simu
-            xk = lab.cartpole.dynamics_dt_euler(@lab.cartpole.cartpole_ct,xk,uk,obj,dt);
+        isLQR(idx) = useLQR;
+        if useLQR
+            uk = -K*(xk - xgoal);
         else
-            uk = 0 - K*(xk - xgoal); % LQR control law
-            % simu
-            xk = lab.cartpole.dynamics_dt_euler(@lab.cartpole.cartpole_ct,xk,uk,obj,dt);
+            if kick
+                ddotx = 0.1;
+            else
+                E = 0.5*xk(4)^2-cos(xk(2));
+                Ec = E - Egoal;
+                ddotx = ke*xk(4)*cos(xk(2))*Ec - kp*xk(1) - kd*xk(3);
+            end
+            uk = (2-cos(xk(2))^2)*ddotx-sin(xk(2))*cos(xk(2))-(xk(4)^2)*sin(xk(2));
         end
+        xk = lab.cartpole.dynamics_dt_euler(@lab.cartpole.cartpole_ct,xk,uk,obj,dt);
         assert(all(isfinite(xk)), 'Swing-up diverged at step %d.',idx)
         % Balance to the end, even if we reach the tolerance early.
         XOUT(:,idx+1) = xk;

@@ -1,5 +1,5 @@
 function model = train_noise_GP(S,Y,obj,dt)
-    % TRAIN_NOISE_GP   Extension 1, Chapter 7.
+    % TRAIN_NOISE_GP   Learning process noise, an extension of lesson 1.11.
     % Inputs are ordinary rollout data. S(:,i) = [x_i;u_i] and
     % Y(:,i) = x_{i+1} - Phi_sim(x_i,u_i), as in collect_residuals.
     % obj is the NOMINAL simulator. This fit cannot see a motor error,

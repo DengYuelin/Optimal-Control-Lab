@@ -2,34 +2,15 @@ function [results,fig] = chapter06(visible)
     % CHAPTER06   Does the controller need to know how the motor scatters?
     if nargin<1, visible=get(groot,'DefaultFigureVisible'); end
     p = lab.cartpole.reference();
-    process = lab.cartpole.calibration(p.obj_simu,p.dt);
-    known = process;
-    known.stochastic = true;
-    additive = known;
-    additive.forceStd = 0;
-    wrong = known;
-    wrong.forceStd = 2*known.forceStd;
-
-    %% Compare four assumptions. The real process law stays fixed.
-    plans = lab.cartpole.design_policy("iLQR",p);
-    plans(2) = lab.cartpole.design_policy("Additive only",p,additive);
-    plans(3) = lab.cartpole.design_policy("iLQG",p,known);
-    plans(4) = lab.cartpole.design_policy("Twice the motor std",p,wrong);
-    additiveGainError = max(abs(plans(1).K-plans(2).K),[],'all');
-    seeds = 9001:9020;
-    [summary,trials] = lab.cartpole.evaluate_cartpole(plans,p.Xref,p.obj_simu,p.dt,process,seeds);
-
-    %% Change the information at execution without replanning
-    [sensors,sensorTrials] = lab.cartpole.sensor_trials(plans([1 3]),p,seeds);
-    noisy = process;
-    noisy.mnoise = true;
-    noisy.sensorStd = 0.02;
-    raw = lab.cartpole.trace(plans(1),p,noisy);
-    noisy.ekf = true;
-    filtered = lab.cartpole.trace(plans(1),p,noisy);
-    results = struct('plans',plans,'additiveGainError',additiveGainError,...
-        'summary',summary,'trials',trials,'sensors',sensors,'sensorTrials',sensorTrials,...
-        'raw',raw,'filtered',filtered,'tseq',p.tseq);
+    % Original experiment 1.6. Lesson 1.10 also tests raw iLQG feedback.
+    results = cartpole_noise(p,false);
+    plans = results.plans;
+    summary = results.summary;
+    trials = results.trials;
+    sensors = results.sensors;
+    raw = results.raw;
+    filtered = results.filtered;
+    seeds = unique(trials.seed);
 
     %% Keep the two sources of noise separate in the plots
     fig = figure('Name','Stochastic planning and estimation','Visible',visible,...

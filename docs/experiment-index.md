@@ -2,7 +2,7 @@
 
 [课程目录](curriculum.md) · [课程图册 PDF](course-map.pdf) · [赛车复现指南](racing-run.md) · [项目首页](../README.md)
 
-**教材按 43 节组织，1.1–1.7 已按新节号拆分。** 从新讲义开始时使用下表的入口。复现旧讲义、图片或日志时，往下查原 24 个实验号。
+**教材按 43 节组织，1.1–1.12 已按新节号拆分。** 从新讲义开始时使用下表的入口。复现旧讲义、图片或日志时，往下查原 24 个实验号。
 
 | 正式教材 | 新入口 | 复用与新增 |
 |---|---|---|
@@ -13,8 +13,13 @@
 | [1.5　沿起摆轨迹纠偏](lesson-1.5.md) | [chapter1_05.m](../chapter1_05.m) | 沿用原 1.3 的直立平衡与轨迹跟踪，增加起摆过程中的电机限幅。 |
 | [1.6　一拍动作的长期影响](lesson-1.6.md) | [chapter1_06.m](../chapter1_06.m) | 复用原 1.4 的问题，增加自动微分、协态反传和逐拍中心差分。 |
 | [1.7　自己求起摆动作](lesson-1.7.md) | [chapter1_07.m](../chapter1_07.m) | 复用原 1.4 的 iLQR 与 DDP，比较首次更新、试步时的局部反馈和步长。 |
+| [1.8　起摆与接管](lesson-1.8.md) | [chapter1_08.m](../chapter1_08.m) | 复用原 1.5 的能量起摆和 LQR，增加不同初始角速度下的接管时刻与行程对照。 |
+| [1.9　杆长辨识](lesson-1.9.md) | [chapter1_09.m](../chapter1_09.m) | 保留原 1.5 的闭环辨识，重放 1.8 的推力，交叉比较杆长与 RK4 子步数。 |
+| [1.10　用力越大，波动越大](lesson-1.10.md) | [chapter1_10.m](../chapter1_10.m) | 复用原 1.6 的随机控制，增加校准杆长对照，交叉比较两种控制律和两种反馈信息。 |
+| [1.11　未知残差与 GP-iLQG](lesson-1.11.md) | [chapter1_11.m](../chapter1_11.m) | 复用原 1.7 的 GP 和求解器，校准杆长后增加载荷，分开测量均值与方差的贡献。 |
+| [1.12　何时改计划？](lesson-1.12.md) | [chapter1_12.m](../chapter1_12.m) | 复用原 1.8 的滚动优化，比较外力、前瞻长度和相邻两拍的计划，回放实际指令。 |
 
-用 `run_lab("1." + string(1:7))` 顺序执行前七节。旧版 `run_lab(1:8)` 仍按原编号运行，原 `chapter03.m` 是单摆实验。
+用 `run_lab("1." + string(1:12))` 顺序执行前十二节。只跑小车倒立摆可用 `run_lab("1." + string(8:12))`。旧版 `run_lab(1:8)` 仍按原编号运行，原 `chapter03.m` 是单摆实验。
 
 > 例如原 1.8 是 MPC，对应新 1.12。原 2.8 是超时处理，对应新 2.11。新 2.8 讨论边界约束，可先运行原 2.7。
 
@@ -26,12 +31,12 @@
 | <a id="e1-2"></a>1.2　有限观测与编码器零偏 | [chapter02.m](../chapter02.m) | [1.3](curriculum.md#s1-3) | 差分、卡尔曼估速与不可观测性。新 1.3 已补充估计准则对照。 |
 | <a id="e1-3"></a>1.3　单摆起摆与 TVLQR | [chapter03.m](../chapter03.m) | [1.4](curriculum.md#s1-4)、[1.5](curriculum.md#s1-5) | 已补充自由摆的能量与相位对照、限力矩起摆和同步回放。 |
 | <a id="e1-4"></a>1.4　单摆轨迹优化 | [chapter04.m](../chapter04.m) | [1.6](curriculum.md#s1-6)、[1.7](curriculum.md#s1-7) | 已补充协态梯度与自动微分核验、试步反馈和更新过程对照。 |
-| <a id="e1-5"></a>1.5　Cart-pole 杆长辨识 | [chapter05.m](../chapter05.m) | [1.8](curriculum.md#s1-8)、[1.9](curriculum.md#s1-9) | 起摆接管见参考生成器。新增切换条件、积分步长对照。 |
-| <a id="e1-6"></a>1.6　随机动力学与 iLQG | [chapter06.m](../chapter06.m) | [1.10](curriculum.md#s1-10) | 比较动作相关噪声与观测误差的影响。 |
-| <a id="e1-7"></a>1.7　GP-iLQG | [chapter07.m](../chapter07.m) | [1.11](curriculum.md#s1-11) | 对照学习前后的预测残差和执行结果。 |
-| <a id="e1-8"></a>[1.8　滚动优化与受扰恢复](roadmap.md#lesson-18) | [chapter08.m](../chapter08.m) | [1.12](curriculum.md#s1-12) | 同一个模型，比较一次规划、固定终点重算和滑动窗口。 |
+| <a id="e1-5"></a>1.5　Cart-pole 杆长辨识 | [chapter05.m](../chapter05.m) | [1.8](curriculum.md#s1-8)、[1.9](curriculum.md#s1-9) | 已补充高速接管、行程与积分精度对照。 |
+| <a id="e1-6"></a>1.6　随机动力学与 iLQG | [chapter06.m](../chapter06.m) | [1.10](curriculum.md#s1-10) | 增加杆长校准和两种控制律的 EKF 对照。 |
+| <a id="e1-7"></a>1.7　GP-iLQG | [chapter07.m](../chapter07.m) | [1.11](curriculum.md#s1-11) | 保留多轮学习，新增固定 GP 的均值与方差对照。 |
+| <a id="e1-8"></a>[1.8　滚动优化与受扰恢复](lesson-1.12.md) | [chapter08.m](../chapter08.m) | [1.12](curriculum.md#s1-12) | 同一个模型，比较一次规划、固定终点重算和滑动窗口。 |
 
-原 1.5 的[参考轨迹生成器](../+lab/+cartpole/generate_ref_traj.m)包含能量起摆和 LQR 接管。它能解释实现细节，新增的接管条件对照需要另做。
+原 1.5 的[参考轨迹生成器](../+lab/+cartpole/generate_ref_traj.m)默认沿用只看角度的接管条件。[新 1.8](lesson-1.8.md)增加角速度门限，原参考仍供 1.9–1.12 使用。
 
 ## F1Tenth-INI 赛车 · 16 个原实验
 

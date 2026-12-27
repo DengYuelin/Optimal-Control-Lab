@@ -133,7 +133,7 @@ function [kseq,Kseq,v,Pseq] = backward_pass(f,X,U,Xd,Q,R,Qf,obj,dt,lambda,opts)
         qk = ck + Fk'*pseq(:,k+1);
         q0 = v + 0.5*(e'*Q*e + R*U(k)^2);
 
-        % iLQG extension (Chapter 6). A factor column d_i
+        % iLQG extension (lesson 1.10). A factor column d_i
         % multiplies one independent unit draw. Its derivative J_i has
         % four rows and five columns ordered [p theta pdot tdot u].
         if opts.stochastic

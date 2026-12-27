@@ -8,7 +8,7 @@
 
 ## 从第一章开始 · Start here
 
-在 MATLAB 中把仓库根目录设为当前文件夹。1.1–1.3 共用[同一辆小车](+lab/+examples/cart_setup.m)，1.4–1.7 使用[同一个单摆](+lab/+systems/pendulum.m)。每节都可独立运行，直接输入入口名会打开图窗并打印对照表。
+在 MATLAB 中把仓库根目录设为当前文件夹。1.1–1.3 共用[同一辆小车](+lab/+examples/cart_setup.m)，1.4–1.7 使用[同一个单摆](+lab/+systems/pendulum.m)，1.8–1.12 沿用[小车倒立摆的起摆参考](+lab/+cartpole/reference.m)。每节都可独立运行，直接输入入口名会打开图窗并打印对照表。
 
 | 教材与讲义 | MATLAB 入口 | 要验证的问题 |
 |---|---|---|
@@ -19,6 +19,11 @@
 | [1.5　沿起摆轨迹纠偏](docs/lesson-1.5.md) | [`chapter1_05`](chapter1_05.m) | 直立点的增益能否管整个起摆？电机限幅后还能恢复吗？ |
 | [1.6　一拍动作的长期影响](docs/lesson-1.6.md) | [`chapter1_06`](chapter1_06.m) | 首拍力矩为零，总代价对它的导数为什么不为零？ |
 | [1.7　自己求起摆动作](docs/lesson-1.7.md) | [`chapter1_07`](chapter1_07.m) | iLQR 与 DDP 从相同的第一步出发，什么时候开始不同？ |
+| [1.8　起摆与接管](docs/lesson-1.8.md) | [`chapter1_08`](chapter1_08.m) | 摆角相同，角速度不同。此时让 LQR 接管，小车要跑多远？ |
+| [1.9　杆长辨识](docs/lesson-1.9.md) | [`chapter1_09`](chapter1_09.m) | 下一拍预测不准，先减小积分步长还是重估杆长？ |
+| [1.10　用力越大，波动越大](docs/lesson-1.10.md) | [`chapter1_10`](chapter1_10.m) | 控制器少用力和滤波器修正读数，各能解决什么问题？ |
+| [1.11　未知残差与 GP-iLQG](docs/lesson-1.11.md) | [`chapter1_11`](chapter1_11.m) | GP 预测得更准，闭环代价一定会下降吗？ |
+| [1.12　何时改计划？](docs/lesson-1.12.md) | [`chapter1_12`](chapter1_12.m) | 受推后重新求解和缩短预测窗口，效果有何不同？ |
 
 ```matlab
 chapter1_01
@@ -26,14 +31,16 @@ chapter1_01
 [s,f] = chapter1_03(); disp(s.bayes.scores)
 [swing,f] = chapter1_05(); disp(swing.summary)
 lab.examples.replay_pendulum(swing)          % Play, pause and seek in 1.4, 1.5 or 1.7
-book = run_lab("1." + string(1:7),"results/chapter1"); % export without opening windows
+[cart,f] = chapter1_08(); disp(cart.summary)
+lab.cartpole.replay(cart)                    % Replay the selected run in 1.8 to 1.12
+book = run_lab("1." + string(1:12),"results/chapter1"); % export without opening windows
 ```
 
-Use string IDs for the new lessons. For example, `run_lab("1.3")` runs the encoder experiment. Numeric IDs keep their original meaning, so `run_lab(3)` still runs the pendulum.
+Use strings for lesson IDs. `run_lab("1.10")` runs the motor noise experiment and `run_lab("1.1")` runs the stopping task. Numeric IDs retain their original meaning, so `run_lab(3)` still runs the pendulum.
 
 ## 原实验 · Original experiments
 
-以下 24 个原实验保留原编号。例如，教材 1.12 的滚动优化对照使用原实验 1.8 的 [`chapter08.m`](chapter08.m)。其他对应关系见[实验对照表](docs/experiment-index.md)。
+以下 24 个原实验保留原编号。例如，旧入口 [`chapter08.m`](chapter08.m) 现在调用教材 1.12 的 [`chapter1_12.m`](chapter1_12.m)。其他对应关系见[实验对照表](docs/experiment-index.md)。
 
 The tables and commands below use the original experiment IDs. Use the [experiment index](docs/experiment-index.md) to find existing materials for each lesson. The 24 original experiments include MATLAB examples and analyses, with racing logs for completed laps, collisions, timeouts and practice runs.
 
@@ -158,17 +165,17 @@ disp(book{8}.summary)
 
 States occupy columns. There are N states and N-1 commands. Angles are zero down and pi up. LQR and TVLQR subtract the gain times the error. The iterative solvers store signed gains. Execute an accepted plan with `Ug(k) + Kseq(:,:,k)*(xm-Xg(:,k))` and leave the last feedforward update out.
 
-## Experiment 1.8 · Replanning after a push (lesson 1.12)
+## Lesson 1.12 · Replanning after a push (original experiment 1.8)
 
 ```matlab
-chapter08                     % 20 N for 0.2 s, 10-step window
-chapter08('on',0)             % same pole, no push
-chapter08('on',20,50)         % extend the window from 0.5 to 2.5 s
+chapter1_12                     % 20 N for 0.2 s, 10-step window
+chapter1_12('on',0)             % same pole, no push
+chapter1_12('on',20,50)         % extend the window from 0.5 to 2.5 s
 ```
 
 Start with panel C. At 6.05 s, compare the second command predicted at 6.00 s with the first command of the new plan. [The MPC loop](+lab/+cartpole/track_mpc.m) starts each solve at the measured state, keeps the target fixed and applies one command. Each solver also gets a baseline that applies feedback every sample using the original gains. The GP is trained once before evaluation.
 
-In `r = chapter08('off')`, `r.runs` has one column per solver and one row per policy. Use `r.runs(3,1).predictions{41}.U` to inspect the moving-window iLQR plan at 6.00 s. The [lesson notes](docs/roadmap.md#lesson-18) explain the score and the two horizons.
+In `r = chapter1_12('off')`, `r.runs` has one column per solver and one row per policy. Use `r.runs(3,1).predictions{41}.U` to inspect the moving-window iLQR plan at 6.00 s. The [lesson notes](docs/lesson-1.12.md) explain the score and the two horizons.
 
 ## Repeat a comparison
 

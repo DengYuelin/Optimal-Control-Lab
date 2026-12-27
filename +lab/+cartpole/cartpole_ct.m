@@ -10,7 +10,7 @@ function [xdot,A,B] = cartpole_ct(x, u, obj)
     xdot = [x(3:4); M\(B*u - C*x(3:4) - G)];
     if nargout < 2, return; end
 
-    % Differentiate the accelerations analytically (Chapter 5).
+    % Differentiate the accelerations in the lesson 1.8 model.
     % Write a = n/D and b = -(cos(theta)*a + g*sin(theta))/l.
     % Eliminating n from the quotient rule avoids repeating the solve.
     D = obj.mc + obj.mp*s^2;
