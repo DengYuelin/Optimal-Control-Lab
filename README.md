@@ -2,14 +2,15 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-This course links optimal control, model learning and autonomous racing. The MATLAB experiments cover Chapter 1 and the first racing experiment in Chapter 2.
+This course links optimal control, model learning and autonomous racing. The MATLAB experiments cover Chapter 1 and the first two racing lessons in Chapter 2.
 
 | Lessons | Scope | Status |
 | --- | --- | --- |
 | 1.1–1.7 | Linear feedback, state estimation, trajectory optimization and GP-iLQG | MATLAB examples and tests available |
 | 1.8 | Receding-horizon control with iLQR and GP-iLQG | MATLAB demo and tests available |
 | [2.1](docs/lesson-2.1.md) | PID centreline tracking on RCA2 | [MATLAB](chapter2_01.m), [C++](racing/lesson21/controller.cpp) and [INI comparison](docs/lesson-2.1-comparison.png) available |
-| 2.2–2.16 | Autonomous racing, from deployment to learning control | Curriculum approved, implementation pending |
+| [2.2](docs/lesson-2.2.md) | Steering dynamics, sample period, delay and missed deadlines | [MATLAB experiments](chapter2_02.m) and [C++ / INI timing comparison](docs/lesson-2.2-timing.png) available |
+| 2.3–2.16 | Autonomous racing, from vehicle dynamics to learning control | Curriculum approved, implementation pending |
 
 ## Run the MATLAB experiments
 
@@ -41,6 +42,17 @@ lab.racing.replay(ini)                 % inspect real steering vs command
 The [lesson notes](docs/lesson-2.1.md) explain the rear-axle convention, gain selection and spatial scoring. The [map and centreline](data/RCA2/) come from F1Tenth-INI and include the [upstream license](data/RCA2/LICENSE). This example runs in MATLAB alone. The Chapter 1 batch runner still covers its original eight experiments.
 
 Both ideal runs finish. With the same gains, the INI car hits a wall at 39.47 m at the lower target speed and before scoring begins at the higher speed. For a fresh run in the prepared WSL environment, call `lab.racing.export_case()` in MATLAB, then `wsl.exe -d Ubuntu-24.04 --exec bash racing/lesson21/run.sh compare` in PowerShell from the repository root. The runner verifies both reference traces before starting the simulator. Use `lab.racing.compare_ini('results/lesson-2.1')` to inspect the new runs.
+
+### Racing · 2.2
+
+Keep the PID gains fixed. First replay the actuator from the recorded steering commands. Then change the control period and see which car reaches the finish. The [lesson](docs/lesson-2.2.md) includes the experiment matrix and WSL reproduction steps.
+
+```matlab
+[r,fig] = chapter2_02();           % use the bundled INI records
+lab.racing.replay(r.pairs(1))      % 20 vs 40 ms, both at 1.2 m/s
+lab.racing.replay(r.pairs(2))      % repeat at 2.4 m/s
+disp(r.yaw)                        % measured vs predicted yaw rate
+```
 
 ## What changes in each Chapter 1 experiment?
 

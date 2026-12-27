@@ -8,6 +8,8 @@ function [fig,rgb] = replay(r,visible,filename,at)
     if nargin<4, at = []; end
     exporting = strlength(filename)>0;
     duration = max(arrayfun(@(a) a.t(end),r.runs));
+    framePeriod = r.p.Ts;
+    if isfield(r,'periods'), framePeriod = min(r.periods)/1000; end
     if ~isempty(at)
         validateattributes(at,{'numeric'},{'scalar','finite','>=',0,'<=',duration})
         assert(~exporting,'Select a time or a movie filename.')
@@ -19,12 +21,12 @@ function [fig,rgb] = replay(r,visible,filename,at)
     end
     if exporting
         writer = VideoWriter(char(filename),'MPEG-4');
-        writer.FrameRate = 1/r.p.Ts;
+        writer.FrameRate = 1/framePeriod;
         writer.Quality = 95;
         open(writer);
         guard = onCleanup(@() close(writer));
         % Include the last state even if it falls between controller ticks.
-        for stampS = [0:r.p.Ts:duration-eps(duration),duration]
+        for stampS = [0:framePeriod:duration-eps(duration),duration]
             if ~isgraphics(fig), break; end
             update(r,h,stampS,duration)
             writeVideo(writer,capture(fig))
@@ -64,7 +66,7 @@ function [fig,rgb] = replay(r,visible,filename,at)
                 paused = playing && ~paused;
             case {'leftarrow','rightarrow'}
                 paused = true;
-                t = min(duration,max(0,t+r.p.Ts*(2*strcmp(event.Key,'rightarrow')-1)));
+                t = min(duration,max(0,t+framePeriod*(2*strcmp(event.Key,'rightarrow')-1)));
                 update(r,h,t,duration)
             otherwise
                 return
@@ -85,7 +87,10 @@ function [fig,h] = dashboard(r,visible)
     muted = [0.65 0.73 0.81];
     edge = [0.19 0.26 0.34];
     colors = [0.21 0.88 0.78;1 0.61 0.26];
-    fig = figure('Name','2.1  |  RCA2  •  PID','NumberTitle','off',...
+    timing = isfield(r,'periods');
+    lesson = '2.1';
+    if timing, lesson = '2.2'; end
+    fig = figure('Name',[lesson '  |  RCA2  •  PID'],'NumberTitle','off',...
         'Color',bg,'Visible',visible,'MenuBar','none','ToolBar','none',...
         'Units','pixels','Position',[55 70 1280 720],'Resize','off');
     font = 'Microsoft YaHei UI';
@@ -93,14 +98,19 @@ function [fig,h] = dashboard(r,visible)
     set(page,'XLim',[0 1280],'YLim',[0 720],'YDir','reverse','Visible','off')
     label = @(x,y,s,n,c,w) text(page,x,y,s,'Color',c,'Interpreter','none',...
         'FontName',font,'FontUnits','pixels','FontSize',n,'FontWeight',w);
-    label(34,35,'2.1    /    RCA2    弯道循迹',27,ink,'bold');
-    h.ini = isfield(r,'matlab');
+    heading = '2.1    /    RCA2    弯道循迹';
+    if timing, heading = '2.2    /    只改变控制周期'; end
+    label(34,35,heading,27,ink,'bold');
+    h.ini = isfield(r,'matlab') || timing;
     subtitle = '运动学自行车     ·     后轴沿中线行驶     ·     两次独立实验同步回放';
     if h.ini, subtitle = 'F1Tenth-INI    /    C++ PID     ·     放大图显示实际轮角     ·     碰墙时停车'; end
     label(34,73,subtitle,16,muted,'normal');
     h.clock = label(1245,35,'',25,ink,'bold');
     h.clock.HorizontalAlignment = 'right';
     params = sprintf('PID   %.1f  /  %.1f  /  %.1f       控制周期   %g ms',r.p.pid,1000*r.p.Ts);
+    if timing
+        params = sprintf('PID   %.1f  /  %.1f  /  %.1f       目标车速   %.1f m/s',r.p.pid,r.runs(1).vRef);
+    end
     note = label(1245,73,params,16,muted,'normal');
     note.HorizontalAlignment = 'right';
     line(page,[34 1246],[100 100],'Color',edge,'LineWidth',1.2)
@@ -142,7 +152,9 @@ function [fig,h] = dashboard(r,visible)
         x = 628+(j-1)*326;
         a = r.runs(j);
         c = colors(j,:);
-        label(x,133,sprintf('目标  %.1f m/s',a.vRef),21,c,'bold');
+        name = sprintf('目标  %.1f m/s',a.vRef);
+        if timing, name = sprintf('%g ms    /    %g Hz',r.periods(j),1000/r.periods(j)); end
+        label(x,133,name,21,c,'bold');
         h.values(j) = label(x,168,'',16,ink,'normal');
         h.detail(j) = label(x,196,'',15,muted,'normal');
         h.trail(j) = line(map,nan,nan,'Color',c,'LineWidth',2.5);

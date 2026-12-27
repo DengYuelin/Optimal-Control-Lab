@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage from any directory: bash path/to/racing/lesson21/run.sh [replay|compare]
+# Usage from any directory: bash path/to/racing/lesson21/run.sh [replay|compare|timing]
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 repo="$(cd "$here/../.." && pwd -P)"
@@ -13,4 +13,9 @@ ctest --test-dir "$build" --output-on-failure
 export PYTHONPATH="$build:$PYTHONPATH"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 cd "$F1_ROOT"
-"$PYTHON" "$here/experiment.py" "${1:-replay}" "$out"
+if [[ "${1:-}" == timing ]]; then
+    export PYTHONPATH="$here:$PYTHONPATH"
+    "$PYTHON" "$here/../lesson22/timing.py" "$repo/results/lesson-2.2"
+else
+    "$PYTHON" "$here/experiment.py" "${1:-replay}" "$out"
+fi

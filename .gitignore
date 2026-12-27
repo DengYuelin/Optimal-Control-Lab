@@ -20,6 +20,12 @@
 !/racing/lesson21/CMakeLists.txt
 !/racing/lesson21/experiment.py
 !/racing/lesson21/run.sh
+!/racing/lesson22/timing.py
+!/docs/lesson-2.2.md
+!/docs/lesson-2.2*.png
+!/data/RCA2/timing-summary.csv
+!/data/RCA2/servo20-1.2.csv
+!/data/RCA2/servo20-2.4.csv
 # Local simulators, environments, builds and runs may contain MATLAB files.
 /.local/
 # Generated sources and local files stay outside the experiment history.

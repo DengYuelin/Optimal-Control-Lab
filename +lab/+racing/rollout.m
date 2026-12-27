@@ -1,12 +1,24 @@
-function run = rollout(p,vRef)
-%ROLLOUT  Closed loop. Sample the controller at Ts and the plant at dt.
+function run = rollout(p,vRef,timing)
+%ROLLOUT  Closed loop. Two arguments preserve the lesson 2.1 ideal plant.
+    if nargin<3
+        timing = struct('periodMs',p.Ts*1000,'delayMs',0,'mode',"ideal",'missAt',inf);
+    end
+    p.Ts = timing.periodMs/1000;
+    lag = round(timing.delayMs/1000/p.dt);
+    assert(lag>=0 && abs(lag*p.dt-timing.delayMs/1000)<1e-10,'Delay must align with dt.')
+    assert(ismember(timing.mode,["ideal","tick","rate","lag","servo"]),'Unknown steering mode.')
     validateattributes(vRef,{'double'},{'scalar','positive','finite','real'})
     stride = round(p.Ts/p.dt);
     assert(stride>=1 && abs(stride*p.dt-p.Ts)<1e-10,'Ts must be a multiple of dt.')
     n = ceil(40/p.dt)+1;
     X = zeros(n,4);
     X(1,:) = p.x0;
-    U = zeros(n-1,2);
+    U = zeros(n-1,2);              % newly computed command, held for logging
+    sent = zeros(n-1,2);           % accepted by the output stage
+    applied = zeros(n-1,2);        % after the transport queue
+    actual = zeros(n,1);           % physical steering at the start of each step
+    held = [0 0];
+    missed = [];
     err = zeros(n,3);             % s, lateral error, heading error
     segment = p.first;
     memory = [];
@@ -26,32 +38,41 @@ function run = rollout(p,vRef)
         end
         if mod(k-1,stride)==0
             [cmd,memory] = lab.racing.controller(ey,x(4),vRef,p,memory);
+            if isempty(missed) && s>=timing.missAt
+                missed = k;        % computation finished late, keep the old output
+            else
+                held = cmd;
+            end
         end
         U(k,:) = cmd;
-        X(k+1,:) = lab.racing.bicycle(x,cmd,p);
+        sent(k,:) = held;
+        if k>lag, applied(k,:) = sent(k-lag,:); end
+        if timing.mode=="ideal"
+            actual(k) = applied(k,1);
+            actual(k+1) = actual(k);
+        else
+            actual(k+1) = lab.racing.steer_step(actual(k),applied(k,1),p,timing.mode);
+        end
+        X(k+1,:) = lab.racing.bicycle(x,[actual(k) applied(k,2)],p);
     end
     run.status = status;
     run.vRef = vRef;
     run.t = (0:k-1)'*p.dt;
     run.X = X(1:k,:);
     run.U = U(1:k-1,:);
-    run.actual = [run.U(:,1); 0];   % ideal steering, last sample held
-    if k>1, run.actual(k) = run.U(end,1); end
+    run.sent = sent(1:k-1,:);
+    run.applied = applied(1:k-1,:);
+    run.actual = actual(1:k);
+    run.missed = missed;
+    run.timing = timing;
     run.s = err(1:k,1);
     run.ey = err(1:k,2);
     run.epsi = err(1:k,3);
     run.sample = (1:stride:k-1)';
     run.cg = run.X(:,1:2)+p.lr*[cos(run.X(:,3)) sin(run.X(:,3))];
-    % Score by distance, never extrapolate after a crash or stall.
-    [s,first] = unique(run.s,'stable');
-    run.grid = p.grid(p.grid<=max(s));
-    run.errors = zeros(0,1);
-    run.speed = zeros(0,1);
-    if ~isempty(run.grid)
-        assert(all(diff(s)>0),'Non-monotone progress in the scoring run.')
-        run.errors = interp1(s,run.ey(first),run.grid);
-        run.speed = interp1(s,run.X(first,4),run.grid);
-    end
+    % A large oscillation can revisit a station. Use its first forward crossing.
+    run.grid = p.grid(p.grid<=max(run.s));
+    [run.errors,run.speed] = lab.racing.passages(run,run.grid);
     % Held input: the reversal occurs on a controller tick, not between ticks.
     change = find(run.s(2:end-1)>33 & run.s(2:end-1)<37 & ...
         run.U(1:end-1,1)>0 & run.U(2:end,1)<=0);

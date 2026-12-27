@@ -12,15 +12,15 @@ function [r,fig] = compare_ini(folder,visible)
     for j = 1:2
         v = p.speeds(j);
         file = fullfile(folder,sprintf('ini-%.1f.csv',v));
-        a = readINI(file,v,p);
+        a = lab.racing.read_ini(file,v,p);
         b = lab.racing.rollout(p,v);
         % A car can move backwards along the line. Compare first passages only.
         stop = min(max(a.s),max(b.s));
         start = p.grid(1);
         if stop<start, start = p.s0; end
         grid = (start:0.1:stop)';
-        [ea,va] = passages(a,grid);
-        [eb,vb] = passages(b,grid);
+        [ea,va] = lab.racing.passages(a,grid);
+        [eb,vb] = lab.racing.passages(b,grid);
         a.grid = grid;
         a.errors = ea;
         a.speed = va;
@@ -37,65 +37,6 @@ function [r,fig] = compare_ini(folder,visible)
     r = struct('p',p,'runs',runs,'matlab',baseline,'summary',summary);
     if nargout==0, disp(summary); end
     fig = comparison(r,visible);
-end
-
-function a = readINI(file,v,p)
-    data = readtable(file,'TextType','string');
-    a.t = data.t_s;
-    a.status = data.status(end);
-    n = height(data);
-    stride = round(p.Ts/p.dt);
-    assert(n>1 && all(data.status(1:end-1)=="running") && ...
-        ismember(a.status,["finished","contact","timeout"]),'Incomplete INI log')
-    assert(max(abs(a.t-(0:n-1)'*p.dt))<1e-9,'Inconsistent physics clock')
-    a.vRef = v;
-    a.sample = (1:stride:n-1)';
-    a.cg = [data.xCG_m data.yCG_m];
-    a.X = [a.cg-p.lr*[cos(data.yaw_rad) sin(data.yaw_rad)] data.yaw_rad data.vx_mps];
-    a.U = [data.delta_rad(1:end-1) data.a_mps2(1:end-1)];
-    a.actual = data.actual_rad;
-    assert(all(isfinite([a.X(:);a.U(:);a.actual])),'Non-finite INI observations or actions')
-    assert(norm(a.X(1,:)-p.x0,inf)<1e-6,'Unexpected initial pose')
-    a.s = data.s_m;
-    a.ey = data.ey_m;
-    a.epsi = data.epsi_rad;
-    a.saturated = ismember(a.U(a.sample,1),p.steer);
-    % Reverse replay: recompute every command from INI observations in MATLAB.
-    previous = p.first;
-    memory = [];
-    err = zeros(n,5);
-    footprint = false(n,1);
-    for k = 1:n
-        [s,e,h,previous] = lab.racing.project(a.X(k,:),p,previous);
-        err(k,1:3) = [s-a.s(k),e-a.ey(k),h-a.epsi(k)];
-        footprint(k) = lab.racing.hitWall(a.X(k,:),p);
-        if k==n, break; end
-        if mod(k-1,stride)==0
-            [u,memory] = lab.racing.controller(e,a.X(k,4),v,p,memory);
-        end
-        err(k,4:5) = u-a.U(k,:);
-    end
-    a.maxDiff = max(abs(err),[],1);
-    assert(all(isfinite(err) & abs(err)<=1e-6,'all'),...
-        'INI trace does not reproduce in MATLAB. Check units, gains and path.')
-    a.bodyContact = a.t(find(footprint,1));
-end
-
-function [ey,speed] = passages(a,g)
-    % Interpolate across the two actual samples straddling each first crossing.
-    ey = zeros(size(g));
-    speed = zeros(size(g));
-    for i = 1:numel(g)
-        k = find(a.s>=g(i)-1e-10,1);
-        if k==1
-            ey(i) = a.ey(1);
-            speed(i) = a.X(1,4);
-        else
-            f = (g(i)-a.s(k-1))/(a.s(k)-a.s(k-1));
-            ey(i) = [1-f f]*a.ey(k-1:k);
-            speed(i) = [1-f f]*a.X(k-1:k,4);
-        end
-    end
 end
 
 function fig = comparison(r,visible)

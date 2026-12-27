@@ -4,7 +4,7 @@
 
 第一章用 MATLAB 研究反馈控制、非线性优化与模型学习。第二章让学生在已知地图和带噪观测下，自主决定赛线、制动点和速度，在赛道与车辆能力允许的范围内缩短有效圈时。沿用 MATLAB 做推演，再把控制器移植到独立的 C++ 库，由 F1Tenth-INI 在本地调用。
 
-**当前进度**　第一章的 [8 个 MATLAB 实验](../run_lab.m)及[测试](../tests/)已齐备。[2.1](lesson-2.1.md) 已完成 MATLAB 推演、[C++ 双通道移植](../racing/lesson21/controller.cpp)和两档速度的 [INI 闭环对照](lesson-2.1-comparison.png)。实现逐拍一致，换车后两组都碰墙。2.2 将逐项检查执行器与时序的影响。
+**当前进度**　第一章的 [8 个 MATLAB 实验](../run_lab.m)及[测试](../tests/)已齐备。[2.1](lesson-2.1.md) 已完成 MATLAB 推演、[C++ 双通道移植](../racing/lesson21/controller.cpp)和两档速度的 [INI 闭环对照](lesson-2.1-comparison.png)。实现逐拍一致，换车后两组都碰墙。[2.2](lesson-2.2.md) 已完成舵机重放、采样周期、延迟和单次超时对照。将周期缩至 20 ms 后低速组通过，高速组仍碰墙。下一节检查横摆角速度预测误差。
 
 ## 课程目标与范围
 
@@ -88,7 +88,7 @@ F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1T
 
 ### 2.1–2.2 · 同一套 PID 过同一个 S 弯
 
-[2.1 教学与实验设计](lesson-2.1.md)从给定的 RCA2 中线出发。先问车上哪个点应该沿线走、转向能改变什么，再建立模型。只在 MATLAB 低速整定，冻结参数后做两档速度、两种车辆的对照。下表的最后一步和后面的延迟实验留到 2.2。
+[2.1 教学与实验设计](lesson-2.1.md)从给定的 RCA2 中线出发。先问车上哪个点应该沿线走、转向能改变什么，再建立模型。只在 MATLAB 低速整定，冻结参数后做两档速度、两种车辆的对照。[2.2 的对照实验](lesson-2.2.md)覆盖下表最后一步，并给出 [INI 实测结果](lesson-2.2-timing.png)。
 
 先用[阿克曼转向几何与自行车模型](https://www.mathworks.com/help/robotics/ug/mobile-robot-kinematics-equations.html)说明等效转角，在 MATLAB 中预测换向时刻和横向误差。把 PID 移植到 C++ 后，用同一段输入检查两份实现。部署时保留相同的车辆初态、参考路径、速度指令与控制器参数。高速下的侧向力和横摆响应留到 2.3 的动力学模型中讨论。
 
@@ -121,7 +121,7 @@ Windows 负责 MATLAB 推演、代码编辑和浏览器显示。WSL 2 的 Ubuntu
 | `controllers/lesson21/build/` | 2.1 独立控制库、测试程序及 Python 绑定的构建产物 |
 | `logs/` | 本地运行日志 |
 
-2.1 的 [运行脚本](../racing/lesson21/run.sh)位于课程仓库。新生成的实验文件进入仓库下忽略的 `results/lesson-2.1/`。随课保留的两份 INI 观测记录位于 `data/RCA2/`，用于无仿真环境的回放和验算。
+2.1 的 [运行脚本](../racing/lesson21/run.sh)位于课程仓库。新生成的实验文件进入仓库下忽略的 `results/lesson-2.1/`。随课保留的两份 INI 观测记录位于 `data/RCA2/`，用于无仿真环境的回放和验算。 2.2 复用该入口，传入 `timing` 即可运行 [INI 时序实验](../racing/lesson22/timing.py)。新数据写到 `results/lesson-2.2/`。
 
 ## 从控制器需要的输入出发
 

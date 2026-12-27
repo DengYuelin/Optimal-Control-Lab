@@ -37,7 +37,7 @@ def replay(folder, cfg, controller):
     (folder / "replay.json").write_text(json.dumps(reports, indent=2) + "\n")
 
 
-def simulate(folder, cfg, controller):
+def make_world(cfg):
     # Import and JIT the upstream model only after fixing acceleration mode.
     from utilities.Settings import Settings as S
     S.MAP_NAME = "RCA2"
@@ -75,6 +75,14 @@ def simulate(folder, cfg, controller):
     obs_idx = [POSE_X_IDX, POSE_Y_IDX, POSE_THETA_IDX, LINEAR_VEL_X_IDX]
     initial = np.zeros((1, NUMBER_OF_STATES))
     initial[0, obs_idx] = [x+cfg["lr"]*math.cos(yaw), y+cfg["lr"]*math.sin(yaw), yaw, v]
+    return world, initial, obs_idx, STEERING_ANGLE_IDX
+
+
+def simulate(folder, cfg, controller):
+    world, initial, obs_idx, wheel_idx = make_world(cfg)
+    car = world.agents[0]
+    dt = cfg["dt"]
+    stride = round(cfg["Ts"]/dt)
     columns = ("t_s", "xCG_m", "yCG_m", "yaw_rad", "vx_mps", *FIELDS, "actual_rad", "status")
     for target in cfg["speeds"]:
         controller.reset()
@@ -99,7 +107,7 @@ def simulate(folder, cfg, controller):
             else:
                 status = "running"
             if status != "running":
-                rows.append([k*dt, *obs, *match, None, None, car.state[STEERING_ANGLE_IDX], status])
+                rows.append([k*dt, *obs, *match, None, None, car.state[wheel_idx], status])
                 break
             if k % stride == 0:
                 *match, delta, acc = controller.step(*obs, target)
@@ -107,11 +115,11 @@ def simulate(folder, cfg, controller):
                 action = np.array([[delta, acc]])
                 if not np.isfinite(action).all():
                     raise RuntimeError("Non-finite command")
-            rows.append([k*dt, *obs, *match, delta, acc, car.state[STEERING_ANGLE_IDX], status])
+            rows.append([k*dt, *obs, *match, delta, acc, car.state[wheel_idx], status])
             result = world.step(action)
             contact = bool(result["collisions"][0])
             terminated = bool(result["terminated"])
-            if car.state[LINEAR_VEL_X_IDX] == 0 and obs[3] > .5:
+            if car.state[obs_idx[3]] == 0 and obs[3] > .5:
                 raise RuntimeError("Unexpected zero velocity, check INI dynamics")
         with (folder / f"ini-{target:.1f}.csv").open("w", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
@@ -121,16 +129,20 @@ def simulate(folder, cfg, controller):
               f"s={match[0]:.4f} m, peak |ey|={max(abs(r[6]) for r in rows):.4f} m")
 
 
+def make_controller(cfg):
+    tuning = ocl_pid21.Tuning()
+    for name in ("pid", "pi", "steer", "accel", "lr", "Ts", "s0"):
+        setattr(tuning, name, cfg[name])
+    return ocl_pid21.Controller(tuning, cfg["path"])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["replay", "compare"])
     ap.add_argument("folder", type=Path)
     args = ap.parse_args()
     cfg = json.loads((args.folder / "scenario.json").read_text())
-    tuning = ocl_pid21.Tuning()
-    for name in ("pid", "pi", "steer", "accel", "lr", "Ts", "s0"):
-        setattr(tuning, name, cfg[name])
-    controller = ocl_pid21.Controller(tuning, cfg["path"])
+    controller = make_controller(cfg)
     replay(args.folder, cfg, controller)
     if args.mode == "compare":
         simulate(args.folder, cfg, controller)
