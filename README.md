@@ -2,9 +2,15 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-**课程共 43 节。** 第一章 23 节用 MATLAB 从小车停车讲到三维四旋翼飞行，逐步引入模型误差、约束与学习控制。第二章 20 节把控制器移植到 C++，用同一辆 F1Tenth-INI 仿真赛车检验实时性和可靠性。第三章的传感器融合、建图与规划列为后续工作。
+**三章共 69 节，前两章 43 节可运行，第三章 26 节大纲已定稿。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
 
-**The 43-lesson curriculum** starts with 23 MATLAB lessons on control design, from stopping a cart to flying a 3D quadrotor. The next 20 lessons test C++ controllers in F1Tenth-INI under noise, delays and changing grip. Sensor fusion, mapping and planning are reserved for a future chapter.
+| 课程 | 任务 | 仓库内容 |
+|---|---|---|
+| [第一章 · 控制算法](docs/curriculum.md#algorithms) | 从小车、单摆和倒立摆到三维四旋翼，比较模型误差、约束与学习控制。 | 23 节讲义与 MATLAB 实验 |
+| [第二章 · 赛车部署](docs/curriculum.md#deployment) | 将控制器移植到 C++，在 F1Tenth-INI 中检验延迟、定位误差与抓地力变化。 | 20 节讲义、MATLAB 对照与赛车实验 |
+| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，自主探索、建图与竞速。 | 26 节大纲与对照实验设计，暂无运行入口 |
+
+**The 69-lesson curriculum** covers control design, deployment and autonomous racing. Chapters 1 and 2 provide 43 runnable lessons, from MATLAB models to C++ controllers in F1Tenth-INI. Chapter 3 is a 26-lesson outline on state estimation, LiDAR SLAM, planning and racing around a slower car.
 
 ## 从第一章开始 · Start here
 
@@ -91,6 +97,21 @@ disp(cars{20}.factors)                       % 同一场景，依次撤销一项
 [章末检验](docs/chapter2-review.md)用一次撞墙来检查定位偏差、路面、指令时序和求解时间。每次调用 `run_lab` 只选同一章的节号。例如 `cars = run_lab("2.10")` 把结果放在 `cars{10}`，本章其余单元留空。
 
 **Migration.** The current lessons use `chapter2_01` through `chapter2_20`. Old scripts that previously called the 16 racing examples by filename should use `experiment2_01` through `experiment2_16` to reproduce those examples.
+
+## 第三章 · From localization to autonomous racing
+
+[第三章课程大纲](docs/curriculum.md#autonomy)从[第二章的一次碰墙](docs/chapter2-review.md)开始。假如撤掉定位结果、地图和赛线，赛车怎样知道自己在哪里、下一拍该往哪里开？
+
+| 节次 | 任务 | 关键对照 |
+|---|---|---|
+| [3.1–3.4](docs/curriculum.md#s3-1) | 从控制指令追到原始读数 | 区分安装误差、时钟偏差和里程计漂移。 |
+| [3.5–3.9](docs/curriculum.md#s3-5) | 在已知地图上融合观测、恢复定位 | 比较 EKF、激光匹配和粒子滤波的作用。[3.7](docs/curriculum.md#s3-7) 单独讨论多 IMU。 |
+| [3.10–3.14](docs/curriculum.md#s3-10) | 无图起步，低速跑出第一圈 | 用二维激光雷达边开边建图，对照无回环、正确回环和错误回环。 |
+| [3.15–3.20](docs/curriculum.md#s3-15) | 从自建地图生成赛线和速度 | 在同一处发卡弯对照 A* 与 Hybrid A*，分开检验路径连通、整车通过和闭环跟踪。 |
+| [3.21–3.24](docs/curriculum.md#s3-21) | 跟踪并预测一辆慢车 | 前车保持路线、制动或横移时，判断跟车、超车与放弃时机。 |
+| [3.25–3.26](docs/curriculum.md#s3-25) | 从冷启动到自主竞速 | 逐项替换定位、地图与规划，先看完赛和碰撞，再比较有效圈时。 |
+
+第三章目前提供[任务流程图](docs/curriculum.md#autonomy-flow)与[验收设计](docs/curriculum.md#autonomy-assessment)。下方命令仍只适用于前两章及原实验。
 
 ## 原实验 · Original experiments
 
