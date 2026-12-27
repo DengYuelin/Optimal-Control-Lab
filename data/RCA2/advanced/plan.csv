@@ -1,0 +1,2 @@
+id,mode,seed,mu,nominal,status,seconds,valid,stop,rmsCm,peakCm,speedRms,exitSpeed,steps,ticksLate,forced,meanUs,p95Us,maxUs,setupMs,iterations,accepted,maxSlack,maxSlip,slidingS,solver,failures
+plan_normal_2901,normal,2901,0.75,0.75,finished,34.160000000000004,34.160000000000004,97.94844016498308,6.679939264438076,17.592332321608577,0.2492738324124551,3.2366826448992994,854,0,0,133.56352107728335,195.41569999999996,271.066,0.04171,3.0,2.889929742388759,0.0,0.06976489397272574,0.0,nonlinear,0

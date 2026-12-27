@@ -1,8 +1,8 @@
 # Optimal Control Lab
 
-[课程目录 · Curriculum](docs/curriculum.md) · [总体规划 · Roadmap](docs/roadmap.md)
+[课程目录 · Curriculum](docs/curriculum.md) · [第二章上手与复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-This course links optimal control, model learning and autonomous racing. The MATLAB experiments cover Chapter 1 and the first three racing lessons in Chapter 2.
+This course links optimal control, model learning and autonomous racing. All 24 lessons include runnable MATLAB experiments or analysis. Chapter 2 moves from a steering PID to autonomous racing with C++ controllers in F1Tenth-INI. The course includes recordings of successful runs, collisions, timeouts and practice attempts.
 
 | Lessons | Scope | Status |
 | --- | --- | --- |
@@ -11,7 +11,12 @@ This course links optimal control, model learning and autonomous racing. The MAT
 | [2.1](docs/lesson-2.1.md) | PID centreline tracking on RCA2 | [MATLAB](chapter2_01.m), [C++](racing/lesson21/controller.cpp) and [INI comparison](docs/lesson-2.1-comparison.png) available |
 | [2.2](docs/lesson-2.2.md) | Steering dynamics, sample period, delay and missed deadlines | [MATLAB experiments](chapter2_02.m) and [C++ / INI timing comparison](docs/lesson-2.2-timing.png) available |
 | [2.3](docs/lesson-2.3.md) | Dynamic bicycle, tyre forces and yaw-rate prediction | [MATLAB](chapter2_03.m), [C++ predictors](racing/lesson23/dynamics.hpp) and [INI results](docs/lesson-2.3-dynamics.png) available |
-| 2.4–2.16 | Autonomous racing, from path feedback to learning control | Curriculum approved, implementation pending |
+| [2.4](docs/lesson-2.4.md) | Path-error feedback, steering feedforward and TVLQR | [MATLAB](chapter2_04.m), [C++](racing/lesson24/controller.cpp) and [INI results](docs/lesson-2.4-tracking.png) available |
+| [2.5](docs/lesson-2.5.md) | Noisy observations, bias and steering effort | [MATLAB experiments](chapter2_05.m) and [INI observations](docs/lesson-2.5-noise.png) |
+| [2.6](docs/lesson-2.6.md)–[2.8](docs/lesson-2.8.md) | iLQR, iLQG, [tracking MPC](docs/lesson-2.7.md) and deadlines | [MATLAB solver](+lab/+racing/opt_solve.m) and [C++ controller](racing/advanced/controller.hpp) |
+| [2.9](docs/lesson-2.9.md)–[2.11](docs/lesson-2.11.md) | Map-based planning, [braking](docs/lesson-2.10.md) and MPCC | [MATLAB](+lab/+racing/lap_plan.m) and [C++ planner](racing/lesson29/lap_plan.hpp) |
+| [2.12](docs/lesson-2.12.md)–[2.14](docs/lesson-2.14.md) | GP-iLQG, GP-MPC, [LMPC](docs/lesson-2.13.md) and their combinations | [Learning from estimated states](racing/advanced/learning.py) and [four-way comparison](docs/lesson-2.14-results.png) |
+| [2.15](docs/lesson-2.15.md)–[2.16](docs/lesson-2.16.md) | SAC and held-out surfaces | [Python training](docs/sac-notes.md), [C++ inference](racing/lesson215/policy.hpp) and [nine methods on two surfaces](docs/lesson-2.16-results.png) |
 
 ## Run the MATLAB experiments
 
@@ -66,6 +71,34 @@ disp(r.yaw)                                 % track yaw-rate RMSE
 disp(r.pulses)                              % independent steering reversals
 disp(r.closed)                              % frozen PID, four plants
 ```
+
+### Racing · 2.4
+
+Can the same gain handle twice the speed? Keep the speed PI and 40 ms clock fixed. [Compare](docs/lesson-2.4.md) a change in feedback, the addition of steering feedforward, and gains designed for the speed and each bend.
+
+```matlab
+[r,fig] = chapter2_04();                 % bundled runs, no simulator required
+lab.racing.replay(r.pairs(2))            % PID vs TVLQR at 2.4 m/s
+lab.racing.replay(r.feedforward(2))      % same gain, without / with feedforward
+lab.racing.replay(r.gains(2))            % speed-matched LQR vs TVLQR
+disp(r.straight)                         % what the quadratic cost rewards
+disp(r.ini)                              % measured results by speed and controller
+```
+
+### Racing · 2.5–2.16
+
+Each lesson opens a results figure. Start with the [racing guide](docs/racing-run.md) for all 16 entry points. Run these examples from the repository root. They use the bundled logs and do not launch the simulator.
+
+```matlab
+r = chapter2_05();                        % noisy localization and controller design
+r = chapter2_12();                        % refit a GP and test it on a separate lap
+disp(r.quality)
+r = chapter2_16();                        % first attempt vs matched practice
+disp(r.summary)
+lab.racing.replay_benchmark(r.pair)       % Space to pause, arrows to step by 40 ms
+```
+
+To drive the simulator with a modified controller, follow the [WSL steps](docs/racing-run.md#advanced). Pass `'results/advanced'` as the second argument to lessons 2.6–2.16 to read the resulting logs, for example `r = chapter2_16('on','results/advanced');`. See the notes on [solving a local problem](docs/solver-notes.md), [building a line from the map](docs/planning-notes.md) and [training SAC](docs/sac-notes.md).
 
 ## What changes in each Chapter 1 experiment?
 
@@ -137,7 +170,7 @@ checks = runtests('tests');
 assert(~any([checks.Failed]))
 ```
 
-Tested with MATLAB R2026a. The examples use MATLAB alone. The optional reference check calls `lqr` and `dlqr` from Control System Toolbox and skips when unavailable. The end-to-end tests run actual training and rollout comparisons. No other repository, saved model or data download is required.
+Tested with MATLAB R2026a. The lesson entry points use the included data. Rebuilding the lap geometry and running the full test suite require Image Processing Toolbox. The optional reference check calls `lqr` and `dlqr` from Control System Toolbox and skips when unavailable. The MATLAB tests include Chapter 1 training and rollout comparisons and Chapter 2 controller, policy and log checks. Fresh INI runs and SAC training use the WSL environment below.
 
 ## Local simulation workspace
 

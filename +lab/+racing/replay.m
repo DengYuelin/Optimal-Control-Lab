@@ -1,5 +1,6 @@
 function [fig,rgb] = replay(r,visible,filename,at)
 %REPLAY  Animate the two measured histories on one simulation clock.
+%   Set r.labels to the two controller names for a matched-speed INI pair.
 %   lab.racing.replay(r)                     space pauses, arrows seek
 %   lab.racing.replay(r,'off','race.mp4')    25 frames per simulated second
 %   [f,rgb] = lab.racing.replay(r,'off','',5)  inspect a frame at 5 s
@@ -88,9 +89,11 @@ function [fig,h] = dashboard(r,visible)
     edge = [0.19 0.26 0.34];
     colors = [0.21 0.88 0.78;1 0.61 0.26];
     timing = isfield(r,'periods');
-    lesson = '2.1';
-    if timing, lesson = '2.2'; end
-    fig = figure('Name',[lesson '  |  RCA2  •  PID'],'NumberTitle','off',...
+    tracking = isfield(r,'labels');
+    window = '2.1  |  RCA2  •  PID';
+    if timing, window = '2.2  |  RCA2  •  PID'; end
+    if tracking, window = sprintf('2.4  |  RCA2  •  %s 与 %s',r.labels(1),r.labels(2)); end
+    fig = figure('Name',window,'NumberTitle','off',...
         'Color',bg,'Visible',visible,'MenuBar','none','ToolBar','none',...
         'Units','pixels','Position',[55 70 1280 720],'Resize','off');
     font = 'Microsoft YaHei UI';
@@ -100,16 +103,25 @@ function [fig,h] = dashboard(r,visible)
         'FontName',font,'FontUnits','pixels','FontSize',n,'FontWeight',w);
     heading = '2.1    /    RCA2    弯道循迹';
     if timing, heading = '2.2    /    只改变控制周期'; end
+    if tracking, heading = '2.4    /    同一目标车速下的循迹对照'; end
     label(34,35,heading,27,ink,'bold');
-    h.ini = isfield(r,'matlab') || timing;
-    subtitle = '运动学自行车     ·     后轴沿中线行驶     ·     两次独立实验同步回放';
-    if h.ini, subtitle = 'F1Tenth-INI    /    C++ PID     ·     放大图显示实际轮角     ·     碰墙时停车'; end
+    h.ini = isfield(r,'matlab') || timing || tracking;
+    if tracking
+        subtitle = 'F1Tenth-INI    /    C++ 横向控制     ·     同一中线与纵向 PI     ·     放大图显示实际轮角';
+    elseif h.ini
+        subtitle = 'F1Tenth-INI    /    C++ PID     ·     放大图显示实际轮角     ·     碰墙时停车';
+    else
+        subtitle = '运动学自行车     ·     后轴沿中线行驶     ·     两次独立实验同步回放';
+    end
     label(34,73,subtitle,16,muted,'normal');
     h.clock = label(1245,35,'',25,ink,'bold');
     h.clock.HorizontalAlignment = 'right';
-    params = sprintf('PID   %.1f  /  %.1f  /  %.1f       控制周期   %g ms',r.p.pid,1000*r.p.Ts);
-    if timing
+    if tracking
+        params = sprintf('目标车速   %.1f m/s       控制周期   %g ms',r.runs(1).vRef,1000*r.p.Ts);
+    elseif timing
         params = sprintf('PID   %.1f  /  %.1f  /  %.1f       目标车速   %.1f m/s',r.p.pid,r.runs(1).vRef);
+    else
+        params = sprintf('PID   %.1f  /  %.1f  /  %.1f       控制周期   %g ms',r.p.pid,1000*r.p.Ts);
     end
     note = label(1245,73,params,16,muted,'normal');
     note.HorizontalAlignment = 'right';
@@ -154,6 +166,7 @@ function [fig,h] = dashboard(r,visible)
         c = colors(j,:);
         name = sprintf('目标  %.1f m/s',a.vRef);
         if timing, name = sprintf('%g ms    /    %g Hz',r.periods(j),1000/r.periods(j)); end
+        if tracking, name = r.labels(j); end
         label(x,133,name,21,c,'bold');
         h.values(j) = label(x,168,'',16,ink,'normal');
         h.detail(j) = label(x,196,'',15,muted,'normal');
@@ -174,6 +187,13 @@ function [fig,h] = dashboard(r,visible)
         limits(1,:) = [-100 100];
         ticks{1} = [-80 0 80];
         titles(2) = "前轮转角  /  °      细线为指令，粗线为实际轮角";
+    end
+    if tracking
+        % A pair of successful controllers can differ by only a few cm.
+        peak = 100*max(abs(vertcat(r.runs.ey)));
+        scale = max(2,ceil(1.1*peak/2)*2);
+        limits(1,:) = [-scale scale];
+        ticks{1} = [-scale/2 0 scale/2];
     end
     for i = 1:3
         y = 231+(i-1)*136;

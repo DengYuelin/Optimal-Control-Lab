@@ -1,2 +1,4 @@
 /racing/lesson21/run.sh text eol=lf
 /data/RCA2/*.csv text eol=lf
+/racing/**/*.sh text eol=lf
+/data/RCA2/**/*.csv text eol=lf

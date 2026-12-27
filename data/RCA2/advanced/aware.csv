@@ -1,0 +1,2 @@
+id,mode,seed,mu,nominal,status,seconds,valid,stop,rmsCm,peakCm,speedRms,exitSpeed,steps,ticksLate,forced,meanUs,p95Us,maxUs,setupMs,iterations,accepted,maxSlack,maxSlip,slidingS,solver,failures
+aware_oldplan_2901,oldplan,2901,0.44,0.44,finished,37.800000000000004,37.800000000000004,97.96417229155647,8.953180163654311,23.146477978130026,0.490130253290901,3.2446571912223474,945,0,0,138.34560952380951,207.19959999999998,286.03,0.017063,3.0,2.960846560846561,0.0,0.10509863730617916,0.0,nonlinear,0

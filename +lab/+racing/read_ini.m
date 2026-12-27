@@ -1,5 +1,6 @@
-function a = read_ini(file,v,p,timing)
+function a = read_ini(file,v,p,timing,schedule)
 %READ_INI  Re-evaluate the controller from recorded pose and speed only.
+    if nargin<5, schedule = []; end
     if nargin<4
         timing = struct('periodMs',p.Ts*1000,'delayMs',0,'missAt',inf);
     end
@@ -31,11 +32,15 @@ function a = read_ini(file,v,p,timing)
     footprint = false(n,1);
     for k = 1:n
         [s,e,h,previous] = lab.racing.project(a.X(k,:),p,previous);
+        if ~isempty(schedule), h = lab.racing.heading_error(s,a.X(k,3),p,previous); end
         err(k,1:3) = [s-a.s(k),e-a.ey(k),h-a.epsi(k)];
         footprint(k) = lab.racing.hitWall(a.X(k,:),p);
         if k==n, break; end
         if mod(k-1,stride)==0
             [u,memory] = lab.racing.controller(e,a.X(k,4),v,p,memory);
+            if ~isempty(schedule)
+                u(1) = lab.racing.track_step(schedule,s,e,h,a.actual(k),p);
+            end
         end
         err(k,4:5) = u-a.U(k,:);
     end

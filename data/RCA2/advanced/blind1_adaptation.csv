@@ -1,0 +1,2 @@
+seed,episodes,interactions,failures,updates,critic_mse,entropy,alpha,steer_rms_change,accel_rms_change,elapsed_s
+2154,8,1100,7,137,101.55403137207031,-4.777050495147705,0.009111420251429081,0.044105012,1.157579,4.408435985002143

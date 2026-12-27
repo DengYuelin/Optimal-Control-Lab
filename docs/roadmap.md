@@ -4,7 +4,16 @@
 
 第一章用 MATLAB 研究反馈控制、非线性优化与模型学习。第二章让学生在已知地图和带噪观测下，自主决定赛线、制动点和速度，在赛道与车辆能力允许的范围内缩短有效圈时。沿用 MATLAB 做推演，再把控制器移植到独立的 C++ 库，由 F1Tenth-INI 在本地调用。
 
-**当前进度**　第一章的 [8 个 MATLAB 实验](../run_lab.m)及[测试](../tests/)已齐备。[2.1](lesson-2.1.md) 已完成 MATLAB 推演、[C++ 双通道移植](../racing/lesson21/controller.cpp)和两档速度的 [INI 闭环对照](lesson-2.1-comparison.png)。实现逐拍一致，换车后两组都碰墙。[2.2](lesson-2.2.md) 已完成舵机重放、采样周期、延迟和单次超时对照。将周期缩至 20 ms 后低速组通过，高速组仍碰墙。[2.3](lesson-2.3.md) 在赛道和独立打轮实验中比较了三种模型。线性轮胎模型在高速下改善了横摆预测，低速下运动学模型更准。2.4 将把航向误差和横向偏差一起引入反馈。
+**当前进度**　第一章 8 节、第二章 16 节均已有代码、实验与说明。[课程目录](curriculum.md)按学习顺序组织，[第二章上手与复现指南](racing-run.md)列出 MATLAB 入口、日志字段和 WSL 命令。可以先看随课记录，再改控制器重新跑 INI。下面保留课程设计的动机与可扩展的实验，实际参数、结果和限制以各节讲义与随课记录为准。
+
+| 单元 | 本轮已经能回答的问题 |
+|---|---|
+| [2.1–2.3](lesson-2.1.md) | 同一套 PID 逐拍移植一致，换到 INI 却碰墙。控制周期缩至 20 ms 后低速组通过，高速组仍碰墙。独立打轮实验把横摆预测与循迹效果分开。 |
+| [2.4](lesson-2.4.md)–[2.5](lesson-2.5.md) | 四种 LQR 配置均通过两档速度。针对定位误差减小反馈增益后，指令更平滑，真实横向误差却可能变大。 |
+| [2.6](lesson-2.6.md)–[2.8](lesson-2.8.md) | 实测按轨迹反馈、逐拍重算的收益与成本，检查求解失败后紧接着迟到时实际保持的指令。 |
+| [2.9](lesson-2.9.md)–[2.11](lesson-2.11.md) | 从占据图生成基准赛线。在已知低附着 0.44 下，重规划速度、贴线竞速和自主选线分别用时 39.20、36.08、32.72 s。 |
+| [2.12](lesson-2.12.md)–[2.14](lesson-2.14.md) | 将 GP 预测、重算时机与终端学习分开比较。融合组从 29.96 s 改善到 29.04 s，三轮中 GP-MPC 均更快。 |
+| [2.15](lesson-2.15.md)–[2.16](lesson-2.16.md) | 训练 SAC 并部署到 C++，九种方法分两组测试陌生路面。追加练习让 SAC 完赛，也有更新后碰墙的例子。持续侧滑另作事后复查。 |
 
 ## 课程目标与范围
 
@@ -62,20 +71,20 @@ chapter08('on',20,50)               % 同样的推力，窗口延长到 2.5 s
 
 ## 第二章平台 · F1Tenth-INI 的选型与验证
 
-建议用 F1Tenth-INI 的非线性车辆模型作为全章统一的测试车。平台在车辆状态输出端模拟定位误差，所有控制器使用相同定义的输入和评测规则。
+本章采用 F1Tenth-INI 的非线性车辆模型作为全章统一的测试车。平台在车辆状态输出端模拟定位误差，所有控制器使用相同定义的输入和评测规则。
 
 - **对照模型。** [官方 Gym 主分支](https://github.com/f1tenth/f1tenth_gym/blob/main/gym/f110_gym/envs/dynamic_models.py)有运动学和动力学单轨方程。动力学单轨考虑横摆和侧偏，但线性侧偏力关系难以反映轮胎在极限附近的饱和。
 - **测试模型。** 社区项目 [F1Tenth-INI 的 Pacejka 实现](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/sim/f110_sim/envs/dynamic_model_pacejka_jax.py#L61-L100)包含非线性侧向力、纵向载荷转移，以及加减速对侧向抓地力的影响。建议先通过定半径加速、弯中制动和低附着恢复实验验证其适用范围。
 - **观测隔离。** [INI 的观测包](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/run/run_simulation.py#L346-L360)含有状态和附着系数真值。[控制器观测中的 `next_waypoints`](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/README.md#L222-L236)还包含预生成赛线的位置、速度和加速度。自主竞速时只向控制器提供地图几何和约定的黑盒输出。真值留给评测、模拟黑盒和明确允许使用的早期实验。
 - **车辆指令。** 建议先按 [INI 默认配置](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/utilities/Settings.py#L19-L30)统一输出目标前轮转角（rad）和纵向加速度（m/s²）。速度参考由课程中的控制器转换成加速度指令。若改用目标车速，应明确由哪一层闭合速度环。[车辆模型的速度 PI 模式](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/sim/f110_sim/envs/dynamic_model_pacejka_jax.py#L158-L202)会改变第二个输入的物理含义，不能直接混用。
 
-**后续验证。** 在同一路段复核车辆的转向响应、指令时序和抓地变化。引入观测噪声时，再检查实际注入的定位误差是否达到设定的偏置、均方根与相关性，确保控制器无法读取隐藏真值。
+**实测入口。** [2.2](lesson-2.2.md) 核对舵机和指令时序，[2.3](lesson-2.3.md) 检查横摆响应，[2.5](lesson-2.5.md) 分离定位和过程误差。[2.10](lesson-2.10.md) 和 [2.16](lesson-2.16.md) 分别处理已知与未知的附着变化。
 
 ## 第二章开发与验证流程
 
 ### 本地闭环中的分工
 
-F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/Control_Toolkit_ASF/Controllers/MPPICpp/mppi_cpp_planner.py#L171-L202)，使用 [nanobind 绑定](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/Control_Toolkit_ASF/Controllers/MPPICpp/cpp/bindings.cpp#L1-L40)。建议沿用这种接入方式，课程提供通用的绑定和测试程序。学生写的控制核心既能由独立的 C++ 程序调用，又能由仿真器在同一进程调用。
+F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/Control_Toolkit_ASF/Controllers/MPPICpp/mppi_cpp_planner.py#L171-L202)，使用 [nanobind 绑定](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/Control_Toolkit_ASF/Controllers/MPPICpp/cpp/bindings.cpp#L1-L40)。本章沿用这种接入方式，课程提供通用的绑定和测试程序。学生写的控制核心既能由独立的 C++ 程序调用，又能由仿真器在同一进程调用。
 
 | 每个控制周期 | 职责 | 交给下一步的数据 |
 |---|---|---|
@@ -105,9 +114,13 @@ F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1T
 
 **移植验证建议。** 两端统一坐标系、单位、采样间隔、初值与限幅规则。以 PID 为例，若转向指令从第二个样本开始出现差异，可以逐项核对积分累积、微分计算和饱和处理。样本回放检验算法实现，闭环部署检验整套系统的表现。
 
+### 2.4 · 同一段 S 弯，改善来自哪里？
+
+[路径误差模型与 LQR、TVLQR](lesson-2.4.md) 固定纵向 PI、舵机、40 ms 控制周期与 RCA2 中线。用同一增益比较有无前馈，再用相同前馈比较固定增益、按速度设计的增益和沿程变化的增益。将直道模型上的二次代价与 INI 中的横向 RMS 分开检验。
+
 ### Windows 与 WSL 2 本地运行
 
-Windows 负责 MATLAB 推演、代码编辑和浏览器显示。WSL 2 的 Ubuntu 24.04 负责用 CMake 编译 C++ 核心和 Python 扩展，运行 F1Tenth-INI。沿用 [INI 的浏览器界面](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/README.md#L109-L134)查看车辆响应。
+Windows 负责 MATLAB 推演、代码编辑和浏览器显示。WSL 2 的 Ubuntu 24.04 负责用 CMake 编译 C++ 核心和 Python 扩展，运行 F1Tenth-INI。课程批处理在 MATLAB 中逐拍回放，独立演示可用 [INI 的浏览器界面](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/README.md#L109-L134)查看车辆响应。
 
 ### 本地目录约定
 
@@ -118,12 +131,19 @@ Windows 负责 MATLAB 推演、代码编辑和浏览器显示。WSL 2 的 Ubuntu
 | `src/f1tenth_development_gym/` | F1Tenth-INI 源码、车辆参数与地图 |
 | `downloads/`、`runtime/`、`.venv/`、`cache/` | 安装包、运行时、Python 环境与缓存 |
 | `run.sh`、`student/`、`controllers/learner/` | 环境练习入口、学生纵向控制示例及其绑定和构建目录 |
-| `controllers/lesson21/build/` | 2.1 独立控制库、测试程序及 Python 绑定的构建产物 |
+| `controllers/lesson21/build/` | 2.1–2.4 共用的 C++ 核心、测试程序及 Python 绑定构建产物 |
+| `controllers/lesson25/build/` | 2.5 复用前一节源码，单独构建观测实验 |
+| `controllers/advanced/build/` | 2.6–2.16 的规划、求解器、策略绑定和独立 C++ 测试 |
+| `controllers/lesson215/build/` | SAC 独立 C++ 推理检查程序 |
 | `logs/` | 本地运行日志 |
 
 2.1 的 [运行脚本](../racing/lesson21/run.sh)位于课程仓库。新生成的实验文件进入仓库下忽略的 `results/lesson-2.1/`。随课保留的两份 INI 观测记录位于 `data/RCA2/`，用于无仿真环境的回放和验算。 2.2 复用该入口，传入 `timing` 即可运行 [INI 时序实验](../racing/lesson22/timing.py)。新数据写到 `results/lesson-2.2/`。
 
 2.3 传入 `dynamics`，先对齐 [C++ 预测器](../racing/lesson23/dynamics.hpp)和 MATLAB，再运行四组 [INI 左右打轮实验](../racing/lesson23/pulses.py)。新数据写到 `results/lesson-2.3/`，随课数据在 `data/RCA2/steering-pulses.csv`。
+
+2.4 传入 `tracking`，先验证 [C++ 控制器](../racing/lesson24/controller.cpp)和 MATLAB 的逐拍输出，再运行 [INI 闭环](../racing/lesson24/tracking.py)。新记录位于 `results/lesson-2.4/`，随课记录位于 `data/RCA2/tracking/`。
+
+2.5 使用[观测实验](../racing/lesson25/run.sh)。2.6–2.16 共用[实验脚本](../racing/advanced/run.sh)，在 `results/advanced/` 保存逐拍数据。随课的 [advanced](../data/RCA2/advanced/) 目录含 176 次运行、77,207 个控制周期的无损日志包和汇总表，包括未完赛尝试。独立的 [SAC 权重与训练记录](../data/RCA2/policy/)供部署和追加学习使用。详见[复现步骤](racing-run.md#advanced)。
 
 ## 从控制器需要的输入出发
 
@@ -217,9 +237,9 @@ Windows 负责 MATLAB 推演、代码编辑和浏览器显示。WSL 2 的 Ubuntu
 
 ## 2.15–2.16　强化学习部署与综合竞速
 
-**训练一种策略。** 建议选用适合连续控制的 [Soft Actor-Critic（SAC）](https://proceedings.mlr.press/v80/haarnoja18b.html)。Python 训练可直接调用同一车辆仿真内核，保留控制周期、动作限幅和延迟。策略只读取地图几何及约定的带噪状态，输出与其他控制器相同定义的转向和纵向指令。按沿赛道的有效前进量、越界和碰撞设计奖励，不提供最优赛线、路面附着真值或漂移奖励。
+**训练一种策略。** 本章选用适合连续控制的 [Soft Actor-Critic（SAC）](https://proceedings.mlr.press/v80/haarnoja18b.html)。Python 训练可直接调用同一车辆仿真内核，保留控制周期、动作限幅和延迟。策略只读取地图几何及约定的带噪状态，输出与其他控制器相同定义的转向和纵向指令。按沿赛道的有效前进量、越界和碰撞设计奖励，不提供最优赛线、路面附着真值或漂移奖励。
 
-**先回放，再做闭环测试。** 导出策略网络和输入归一化参数，建议使用 [ONNX Runtime 的 C++ 接口](https://onnxruntime.ai/docs/get-started/with-cpp.html)。关闭探索噪声，用同一段观测逐样本核对 Python 和 C++ 的输入顺序、单位、归一化与最终指令。核对一致后，由仿真器通过同一套本地绑定调用 C++ 策略，复用 MPC 的指令接口、限幅和计时规则。
+**先回放，再做闭环测试。** [SAC 部署](sac-notes.md) 导出网络权重、输入归一化参数与动作缩放参数，用[独立 C++17 前向计算](../racing/lesson215/policy.hpp)做推理。关闭探索噪声，用 2,048 组输入逐样本核对 JAX 和 C++。核对一致后，由仿真器通过本地绑定调用 C++ 策略，复用 MPC 的指令接口、限幅和计时规则。
 
 **同一个弯，分两次比较。** 先冻结各方法的学习参数与历史数据，在训练和调参未用过的路面条件与随机种子上比较首次表现。再给相同的新增仿真交互预算，允许各方法按原有机制更新，复测时再次冻结。MPC 每个采样点仍正常重算控制量。这样能分清直接泛化与追加练习的作用。
 
@@ -227,4 +247,4 @@ Windows 负责 MATLAB 推演、代码编辑和浏览器显示。WSL 2 的 Ubuntu
 
 ## 课程目录与后续工作
 
-定稿目录包含第一章 8 节和第二章 6 个单元、16 节。第二章第 2.12–2.14 节集中比较 GP-iLQG、GP-MPC 与 LMPC 的关系、适用条件和代价。逐节教案、实验步骤和代码开发留到后续阶段。
+本轮先围绕两类问题复盘。第一类是课堂中容易混淆的比较，例如模型更准是否必然跑得更快、轨迹反馈与重规划能否替代彼此。第二类是还需要更多实验才能回答的问题，例如低附着数据能否跨圈复用、侧滑与圈速的关系能否跨地图复现。后续可另开传感器融合、SLAM 与详细规划章节。

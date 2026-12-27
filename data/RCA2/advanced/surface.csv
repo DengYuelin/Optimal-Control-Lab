@@ -1,0 +1,2 @@
+id,mode,seed,mu,nominal,status,seconds,valid,stop,rmsCm,peakCm,speedRms,exitSpeed,steps,ticksLate,forced,meanUs,p95Us,maxUs,setupMs,iterations,accepted,maxSlack,maxSlip,slidingS,solver,failures
+surface_unchanged_2901,unchanged,2901,0.44,0.75,finished,37.84,37.84,97.89587247403172,19.6025686557757,57.8602710097036,0.3872672664251284,3.2407546261683904,946,0,0,136.548310782241,164.375,348.2,0.019948,3.0,2.9429175475687104,0.0,0.21088191271620849,0.68,nonlinear,0

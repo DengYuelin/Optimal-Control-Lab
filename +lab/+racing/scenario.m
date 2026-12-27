@@ -32,6 +32,9 @@ function p = scenario()
     p.xy = xy(order(keep),:);
     p.ds = diff(p.s);
     p.tan = diff(p.xy)./p.ds;
+    % Lesson 2.4 uses a continuous heading at a shared polyline vertex.
+    p.midS = p.s(1:end-1)+p.ds/2;
+    p.midYaw = unwrap(atan2(p.tan(:,2),p.tan(:,1)));
     p.first = find(p.s<=p.s0,1,'last');
     t = p.tan(p.first,:);
     rear = p.xy(p.first,:)+(p.s0-p.s(p.first))*t;

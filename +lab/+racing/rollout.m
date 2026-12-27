@@ -1,5 +1,6 @@
-function run = rollout(p,vRef,timing,model)
+function run = rollout(p,vRef,timing,model,schedule)
 %ROLLOUT  Closed loop. Two arguments preserve the lesson 2.1 ideal plant.
+    if nargin<5, schedule = []; end
     if nargin<4, model = "kinematic"; end
     assert(ismember(model,["kinematic","linear","bounded"]),'Unknown model')
     if nargin<3
@@ -30,6 +31,7 @@ function run = rollout(p,vRef,timing,model)
     for k = 1:n
         x = X(k,:);
         [s,ey,epsi,segment] = lab.racing.project(x,p,segment);
+        if ~isempty(schedule), epsi = lab.racing.heading_error(s,x(3),p,segment); end
         err(k,:) = [s ey epsi];
         if lab.racing.hitWall(x,p)
             status = "contact";
@@ -42,6 +44,10 @@ function run = rollout(p,vRef,timing,model)
         end
         if mod(k-1,stride)==0
             [cmd,memory] = lab.racing.controller(ey,x(4),vRef,p,memory);
+            if ~isempty(schedule)
+                % Keep the 2.1 speed PI and replace only steering.
+                cmd(1) = lab.racing.track_step(schedule,s,ey,epsi,actual(k),p);
+            end
             if isempty(missed) && s>=timing.missAt
                 missed = k;        % computation finished late, keep the old output
             else

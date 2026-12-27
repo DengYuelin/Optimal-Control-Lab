@@ -1,0 +1,2 @@
+id,mode,seed,mu,nominal,status,seconds,valid,stop,rmsCm,peakCm,speedRms,exitSpeed,steps,ticksLate,forced,meanUs,p95Us,maxUs,setupMs,iterations,accepted,maxSlack,maxSlip,slidingS,solver,failures
+consecutive,fault,2801,0.75,0.75,finished,7.8,7.8,44.05948120424246,5.246892442762671,10.942555594948832,0.16177284876405434,2.9653164405811876,195,1,2,116.92304102564101,131.4743,299.886,0.013371,2.9846153846153847,2.9076923076923076,0.0,0.0613223519278535,0.0,nonlinear,1
