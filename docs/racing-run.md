@@ -2,6 +2,8 @@
 
 [课程目录](curriculum.md) · [求解器笔记](solver-notes.md) · [赛线与速度规划](planning-notes.md) · [SAC 训练与部署](sac-notes.md)
 
+> 下文沿用原赛车实验 2.1–2.16 的编号，运行命令不变。 [新旧编号对照](experiment-index.md)
+
 **只想先看车怎么跑，打开 MATLAB 就够了。** 把当前文件夹设为含有 `chapter2_01.m` 的仓库根目录，保留 `+lab/+racing` 的目录结构。以下示例在 Windows MATLAB R2026a 下使用。选 [2.8](lesson-2.8.md)，看一条已经算出的转向指令怎样被丢弃。
 
 ```matlab

@@ -2,6 +2,8 @@
 
 [MATLAB 主循环](../+lab/+racing/opt_solve.m) · [单步预测](../+lab/+racing/opt_step.m) · [C++ 优化器](../racing/advanced/solver.hpp) · [部署包装](../racing/advanced/controller.hpp)
 
+> 本手册对应正式教材 [2.8](curriculum.md#s2-8)、[2.11](curriculum.md#s2-11)。下文沿用原赛车实验 2.1–2.16 的编号，运行命令不变。 [新旧编号对照](experiment-index.md)
+
 ## 一个不用启动仿真器的检查
 
 取 S 弯里程 29.25 m 处的一组固定输入，先从全零动作序列求解。下面 15 拍覆盖 0.60 s。两组使用同样的初态和代价。

@@ -2,6 +2,8 @@
 
 [地图提取](../+lab/+racing/lap_map.m) · [MATLAB 规划器](../+lab/+racing/lap_plan.m) · [C++ 规划器](../racing/lesson29/lap_plan.hpp) · [数值核对](../racing/lesson29/check.cpp)
 
+> 本手册对应正式教材 [2.13](curriculum.md#s2-13)。下文沿用原赛车实验 2.1–2.16 的编号，运行命令不变。 [新旧编号对照](experiment-index.md)
+
 ## 只给地图，怎样确定这一圈走哪条路？
 
 [占据图](../data/RCA2/RCA2.png)每个像素代表 5 cm，世界坐标原点偏移为 $(-24.252060,-8.117816)$ m。使用 RCA2 地图配置的首个起点及朝向选择连通区域、行驶方向和起终点截面。从这个步骤开始不再读取 2.1 的中线、预制赛线或速度文件，里程数字也就不能和 2.1 逐点对齐。

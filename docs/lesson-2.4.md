@@ -2,6 +2,8 @@
 
 [课程目录](curriculum.md) · [上一节](lesson-2.3.md) · [MATLAB 实验](../chapter2_04.m) · [C++ 控制器](../racing/lesson24/controller.cpp) · [INI 闭环](../racing/lesson24/tracking.py)
 
+> **原实验 2.4** 对应正式教材 [2.5](curriculum.md#s2-5)。文中节号与命令沿用原实验编号。 [新旧编号对照](experiment-index.md)
+
 **后轴正好压在中线上，车头偏左 3°，现在要打方向吗？**
 
 设前方是直道，前轮已回正，控制器在这一拍刚刚复位。2.1 的转向 PID 读到的横向偏差是零，积分和差分也是零。以 2.4 m/s 行驶，再过 40 ms，后轴会向左走约 $2.4\times0.04\times\sin 3^\circ=5.0$ mm。等下一拍 PID 看见偏差，舵机还要花时间转动。

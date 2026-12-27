@@ -2,6 +2,8 @@
 
 [课程目录](curriculum.md) · [总体规划](roadmap.md) · [MATLAB 入口](../chapter2_01.m) · [C++ 控制器](../racing/lesson21/controller.cpp)
 
+> **原实验 2.1** 对应正式教材 [2.1](curriculum.md#s2-1)、[2.2](curriculum.md#s2-2)。文中节号与命令沿用原实验编号。 [新旧编号对照](experiment-index.md)
+
 **同一条中线，同一套 PID，从 MATLAB 推演换到 F1Tenth-INI，还能沿线过弯吗？** 先让学生从一个驾驶任务中找出能观测的量、能操纵的量和衡量成败的量，再用两套闭环检验建模时做的取舍。
 
 ![左图是 RCA2 的连续弯。右图两车的后轴中心重合，车头分指中线切向的两侧，一辆正离开中线，另一辆正靠近。](lesson-2.1.svg)

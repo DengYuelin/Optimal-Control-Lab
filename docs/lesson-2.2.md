@@ -2,6 +2,8 @@
 
 [课程目录](curriculum.md) · [上一节](lesson-2.1.md) · [MATLAB 入口](../chapter2_02.m) · [INI 实验](../racing/lesson22/timing.py)
 
+> **原实验 2.2** 对应正式教材 [2.3](curriculum.md#s2-3)。文中节号与命令沿用原实验编号。 [新旧编号对照](experiment-index.md)
+
 在 2.1 中，我们把同一组状态交给两份 PID，630 拍的转角指令最大只差约 $4.4\times10^{-12}$ rad。换成 INI 之后，两档速度却都碰墙了。**如果让同一个控制器更频繁地看一次车、重新打一次方向，能救回哪一组？** 先做预测，再播放下面的对照。
 
 ## 在 MATLAB 里看两辆车

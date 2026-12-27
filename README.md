@@ -1,10 +1,18 @@
 # Optimal Control Lab
 
-[课程目录 · Curriculum](docs/curriculum.md) · [第二章上手与复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
+[课程目录 · Curriculum](docs/curriculum.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-This course links optimal control, model learning and autonomous racing. All 24 lessons include runnable MATLAB experiments or analysis. Chapter 2 moves from a steering PID to autonomous racing with C++ controllers in F1Tenth-INI. The course includes recordings of successful runs, collisions, timeouts and practice attempts.
+**课程共 43 节。** 第一章 23 节用 MATLAB 从小车停车讲到三维四旋翼飞行，逐步引入模型误差、约束与学习控制。第二章 20 节把控制器移植到 C++，用同一辆 F1Tenth-INI 仿真赛车检验实时性和可靠性。第三章的传感器融合、建图与规划列为后续工作。
 
-| Lessons | Scope | Status |
+**The 43-lesson curriculum** starts with 23 MATLAB lessons on control design, from stopping a cart to flying a 3D quadrotor. The next 20 lessons test C++ controllers in F1Tenth-INI under noise, delays and changing grip. Sensor fusion, mapping and planning are reserved for a future chapter.
+
+## 现有实验 · Available experiments
+
+**运行时请按原实验号查找。** 现有 24 个实验入口保留原编号，新大纲中的部分任务尚待实现。例如，教材 1.12 的滚动优化对照使用原实验 1.8 的 [`chapter08.m`](chapter08.m)。其他对应关系见[实验对照表](docs/experiment-index.md)。
+
+The tables and commands below use the original experiment IDs. Use the [experiment index](docs/experiment-index.md) to find existing materials for each lesson. The 24 original experiments include MATLAB examples and analyses, with racing logs for completed laps, collisions, timeouts and practice runs.
+
+| Experiment ID | Scope | Available materials |
 | --- | --- | --- |
 | 1.1–1.7 | Linear feedback, state estimation, trajectory optimization and GP-iLQG | MATLAB examples and tests available |
 | 1.8 | Receding-horizon control with iLQR and GP-iLQG | MATLAB demo and tests available |
@@ -29,7 +37,7 @@ disp(r.scores)
 book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
 ```
 
-### Racing · 2.1
+### Racing experiment 2.1 · PID tracking
 
 Run the same steering PID at 1.2 and 2.4 m/s. The animation compares two independent runs on one clock. The three plots use distance along the centreline, so each bend lines up. Press Space to pause, resume or replay. The arrow keys move by one control period.
 
@@ -49,7 +57,7 @@ The [lesson notes](docs/lesson-2.1.md) explain the rear-axle convention, gain se
 
 Both ideal runs finish. With the same gains, the INI car hits a wall at 39.47 m at the lower target speed and before scoring begins at the higher speed. For a fresh run in the prepared WSL environment, call `lab.racing.export_case()` in MATLAB, then `wsl.exe -d Ubuntu-24.04 --exec bash racing/lesson21/run.sh compare` in PowerShell from the repository root. The runner verifies both reference traces before starting the simulator. Use `lab.racing.compare_ini('results/lesson-2.1')` to inspect the new runs.
 
-### Racing · 2.2
+### Racing experiment 2.2 · Steering and timing
 
 Keep the PID gains fixed. First replay the actuator from the recorded steering commands. Then change the control period and see which car reaches the finish. The [lesson](docs/lesson-2.2.md) includes the experiment matrix and WSL reproduction steps.
 
@@ -60,7 +68,7 @@ lab.racing.replay(r.pairs(2))      % repeat at 2.4 m/s
 disp(r.yaw)                        % measured vs predicted yaw rate
 ```
 
-### Racing · 2.3
+### Racing experiment 2.3 · Tyre dynamics
 
 At 0.50 s the wheels point right while the car still turns left. Compare a geometric prediction with two tyre models. The [lesson](docs/lesson-2.3.md) separates prediction on recorded inputs from tracking with each model in the feedback loop.
 
@@ -72,7 +80,7 @@ disp(r.pulses)                              % independent steering reversals
 disp(r.closed)                              % frozen PID, four plants
 ```
 
-### Racing · 2.4
+### Racing experiment 2.4 · Feedback gains
 
 Can the same gain handle twice the speed? Keep the speed PI and 40 ms clock fixed. [Compare](docs/lesson-2.4.md) a change in feedback, the addition of steering feedforward, and gains designed for the speed and each bend.
 
@@ -85,9 +93,9 @@ disp(r.straight)                         % what the quadratic cost rewards
 disp(r.ini)                              % measured results by speed and controller
 ```
 
-### Racing · 2.5–2.16
+### Racing experiments 2.5–2.16 · Recorded runs
 
-Each lesson opens a results figure. Start with the [racing guide](docs/racing-run.md) for all 16 entry points. Run these examples from the repository root. They use the bundled logs and do not launch the simulator.
+Each experiment opens a results figure. Start with the [racing guide](docs/racing-run.md) for the 16 original racing entry points. Run these examples from the repository root. They use the bundled logs and do not launch the simulator.
 
 ```matlab
 r = chapter2_05();                        % noisy localization and controller design
@@ -98,7 +106,7 @@ disp(r.summary)
 lab.racing.replay_benchmark(r.pair)       % Space to pause, arrows to step by 40 ms
 ```
 
-To drive the simulator with a modified controller, follow the [WSL steps](docs/racing-run.md#advanced). Pass `'results/advanced'` as the second argument to lessons 2.6–2.16 to read the resulting logs, for example `r = chapter2_16('on','results/advanced');`. See the notes on [solving a local problem](docs/solver-notes.md), [building a line from the map](docs/planning-notes.md) and [training SAC](docs/sac-notes.md).
+To drive the simulator with a modified controller, follow the [WSL steps](docs/racing-run.md#advanced). Pass `'results/advanced'` as the second argument to experiments 2.6–2.16 to read the resulting logs, for example `r = chapter2_16('on','results/advanced');`. See the notes on [solving a local problem](docs/solver-notes.md), [building a line from the map](docs/planning-notes.md) and [training SAC](docs/sac-notes.md).
 
 ## What changes in each Chapter 1 experiment?
 
@@ -125,7 +133,7 @@ disp(book{8}.summary)
 
 States occupy columns. There are N states and N-1 commands. Angles are zero down and pi up. LQR and TVLQR subtract the gain times the error. The iterative solvers store signed gains. Execute an accepted plan with `Ug(k) + Kseq(:,:,k)*(xm-Xg(:,k))` and leave the last feedforward update out.
 
-## 1.8 · Replanning after a push
+## Experiment 1.8 · Replanning after a push (lesson 1.12)
 
 ```matlab
 chapter08                     % 20 N for 0.2 s, 10-step window
@@ -170,7 +178,7 @@ checks = runtests('tests');
 assert(~any([checks.Failed]))
 ```
 
-Tested with MATLAB R2026a. The lesson entry points use the included data. Rebuilding the lap geometry and running the full test suite require Image Processing Toolbox. The optional reference check calls `lqr` and `dlqr` from Control System Toolbox and skips when unavailable. The MATLAB tests include Chapter 1 training and rollout comparisons and Chapter 2 controller, policy and log checks. Fresh INI runs and SAC training use the WSL environment below.
+The original experiments were tested with MATLAB R2026a and use the included data. Rebuilding the lap geometry and running the full test suite require Image Processing Toolbox. The optional reference check calls `lqr` and `dlqr` from Control System Toolbox and skips when unavailable. The MATLAB tests include Chapter 1 training and rollout comparisons and Chapter 2 controller, policy and log checks. Fresh INI runs and SAC training use the WSL environment below.
 
 ## Local simulation workspace
 

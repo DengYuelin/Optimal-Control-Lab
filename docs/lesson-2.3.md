@@ -2,6 +2,8 @@
 
 [课程目录](curriculum.md) · [上一节](lesson-2.2.md) · [MATLAB 入口](../chapter2_03.m) · [C++ 预测器](../racing/lesson23/dynamics.hpp) · [INI 实验](../racing/lesson23/pulses.py)
 
+> **原实验 2.3** 对应正式教材 [2.4](curriculum.md#s2-4)。文中节号与命令沿用原实验编号。 [新旧编号对照](experiment-index.md)
+
 **前轮已经向右，车头还能继续向左转吗？** 在 2.2 中我们已经能从转向指令重放舵机。现在假设连实际轮角也知道。先把寻线 PID 的转向输出断开，让车以 2.4 m/s 起步，向左打轮，再向右打轮。把回放停在第 0.50 秒。
 
 ```matlab
