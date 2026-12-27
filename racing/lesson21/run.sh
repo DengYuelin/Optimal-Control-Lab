@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage from any directory: bash path/to/racing/lesson21/run.sh [replay|compare|timing]
+# Usage from any directory: bash path/to/racing/lesson21/run.sh [replay|compare|timing|dynamics]
 set -euo pipefail
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 repo="$(cd "$here/../.." && pwd -P)"
@@ -7,7 +7,9 @@ ws="${OCL_WS:-$repo/../../Optimal-Control-Lab-Workspace}"
 source "$ws/handoff/env.sh"
 build="$OCL_WS/controllers/lesson21/build"
 out="$repo/results/lesson-2.1"
-cmake -S "$here" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE="$PYTHON"
+dynamics=OFF
+if [[ "${1:-}" == dynamics ]]; then dynamics=ON; fi
+cmake -S "$here" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE="$PYTHON" -DWITH_DYNAMICS="$dynamics"
 cmake --build "$build" --parallel 4
 ctest --test-dir "$build" --output-on-failure
 export PYTHONPATH="$build:$PYTHONPATH"
@@ -16,6 +18,9 @@ cd "$F1_ROOT"
 if [[ "${1:-}" == timing ]]; then
     export PYTHONPATH="$here:$PYTHONPATH"
     "$PYTHON" "$here/../lesson22/timing.py" "$repo/results/lesson-2.2"
+elif [[ "${1:-}" == dynamics ]]; then
+    export PYTHONPATH="$here:$PYTHONPATH"
+    "$PYTHON" "$here/../lesson23/pulses.py" "$repo/results/lesson-2.3"
 else
     "$PYTHON" "$here/experiment.py" "${1:-replay}" "$out"
 fi

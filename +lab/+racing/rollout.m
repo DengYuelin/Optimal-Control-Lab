@@ -1,5 +1,7 @@
-function run = rollout(p,vRef,timing)
+function run = rollout(p,vRef,timing,model)
 %ROLLOUT  Closed loop. Two arguments preserve the lesson 2.1 ideal plant.
+    if nargin<4, model = "kinematic"; end
+    assert(ismember(model,["kinematic","linear","bounded"]),'Unknown model')
     if nargin<3
         timing = struct('periodMs',p.Ts*1000,'delayMs',0,'mode',"ideal",'missAt',inf);
     end
@@ -13,6 +15,8 @@ function run = rollout(p,vRef,timing)
     n = ceil(40/p.dt)+1;
     X = zeros(n,4);
     X(1,:) = p.x0;
+    q = lab.racing.tire_params(p);
+    lateral = [0 0];
     U = zeros(n-1,2);              % newly computed command, held for logging
     sent = zeros(n-1,2);           % accepted by the output stage
     applied = zeros(n-1,2);        % after the transport queue
@@ -53,7 +57,12 @@ function run = rollout(p,vRef,timing)
         else
             actual(k+1) = lab.racing.steer_step(actual(k),applied(k,1),p,timing.mode);
         end
-        X(k+1,:) = lab.racing.bicycle(x,[actual(k) applied(k,2)],p);
+        u = [actual(k) applied(k,2)];
+        if model=="kinematic"
+            X(k+1,:) = lab.racing.bicycle(x,u,p);
+        else
+            [X(k+1,:),lateral] = lab.racing.dynamic_step(x,lateral,u,p,q,model);
+        end
     end
     run.status = status;
     run.vRef = vRef;

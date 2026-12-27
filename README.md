@@ -2,7 +2,7 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-This course links optimal control, model learning and autonomous racing. The MATLAB experiments cover Chapter 1 and the first two racing lessons in Chapter 2.
+This course links optimal control, model learning and autonomous racing. The MATLAB experiments cover Chapter 1 and the first three racing lessons in Chapter 2.
 
 | Lessons | Scope | Status |
 | --- | --- | --- |
@@ -10,7 +10,8 @@ This course links optimal control, model learning and autonomous racing. The MAT
 | 1.8 | Receding-horizon control with iLQR and GP-iLQG | MATLAB demo and tests available |
 | [2.1](docs/lesson-2.1.md) | PID centreline tracking on RCA2 | [MATLAB](chapter2_01.m), [C++](racing/lesson21/controller.cpp) and [INI comparison](docs/lesson-2.1-comparison.png) available |
 | [2.2](docs/lesson-2.2.md) | Steering dynamics, sample period, delay and missed deadlines | [MATLAB experiments](chapter2_02.m) and [C++ / INI timing comparison](docs/lesson-2.2-timing.png) available |
-| 2.3–2.16 | Autonomous racing, from vehicle dynamics to learning control | Curriculum approved, implementation pending |
+| [2.3](docs/lesson-2.3.md) | Dynamic bicycle, tyre forces and yaw-rate prediction | [MATLAB](chapter2_03.m), [C++ predictors](racing/lesson23/dynamics.hpp) and [INI results](docs/lesson-2.3-dynamics.png) available |
+| 2.4–2.16 | Autonomous racing, from path feedback to learning control | Curriculum approved, implementation pending |
 
 ## Run the MATLAB experiments
 
@@ -52,6 +53,18 @@ Keep the PID gains fixed. First replay the actuator from the recorded steering c
 lab.racing.replay(r.pairs(1))      % 20 vs 40 ms, both at 1.2 m/s
 lab.racing.replay(r.pairs(2))      % repeat at 2.4 m/s
 disp(r.yaw)                        % measured vs predicted yaw rate
+```
+
+### Racing · 2.3
+
+At 0.50 s the wheels point right while the car still turns left. Compare a geometric prediction with two tyre models. The [lesson](docs/lesson-2.3.md) separates prediction on recorded inputs from tracking with each model in the feedback loop.
+
+```matlab
+[r,fig] = chapter2_03();                    % bundled INI data
+lab.racing.play_dynamics(r,'on','',.50)     % Space to play, arrow keys to step 10 ms
+disp(r.yaw)                                 % track yaw-rate RMSE
+disp(r.pulses)                              % independent steering reversals
+disp(r.closed)                              % frozen PID, four plants
 ```
 
 ## What changes in each Chapter 1 experiment?

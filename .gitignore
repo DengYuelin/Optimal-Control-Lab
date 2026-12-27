@@ -21,6 +21,12 @@
 !/racing/lesson21/experiment.py
 !/racing/lesson21/run.sh
 !/racing/lesson22/timing.py
+!/racing/lesson23/dynamics.hpp
+!/racing/lesson23/binding.cpp
+!/racing/lesson23/pulses.py
+!/data/RCA2/steering-pulses.csv
+!/docs/lesson-2.3.md
+!/docs/lesson-2.3*.png
 !/docs/lesson-2.2.md
 !/docs/lesson-2.2*.png
 !/data/RCA2/timing-summary.csv
