@@ -1,5 +1,6 @@
 function [results,fig] = chapter04(visible)
     % CHAPTER04   Can we find a swing from zero torque without a reference?
+    % Original experiment 1.4. See chapter1_06 for gradients and chapter1_07 for trials.
     if nargin < 1, visible = get(groot,'DefaultFigureVisible'); end
     results = lab.examples.pendulum_planning();
     t = results.problem.tseq;

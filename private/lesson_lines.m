@@ -1,5 +1,5 @@
-function lines = cart_lines(ax,t,rows,labels,units)
-    % CART_LINES   H commands are held over H intervals. States have H+1 samples.
+function lines = lesson_lines(ax,t,rows,labels,units)
+    % LESSON_LINES   H commands are held over H intervals. States have H+1 samples.
     styles = {'--','-',':','-.'};
     colors = ax.ColorOrder;
     lines = gobjects(size(rows,1),1);

@@ -17,7 +17,7 @@ classdef TestChapter1Cart < matlab.unittest.TestCase
         function selectByLessonNumber(t)
             names = ["chapter1_01.png" "chapter1_02.png" "chapter1_03.png"];
             t.verifyTrue(all(isfile(fullfile(t.folder,names))))
-            t.verifyError(@() run_lab("1.4"),'lab:Chapters')
+            t.verifyError(@() run_lab("1.0"),'lab:Chapters')
             t.verifyError(@() run_lab(["1.3" "1.3"]),'lab:Chapters')
             t.verifyEqual(t.book{1}.design.K,t.book{2}.design.K,AbsTol=1e-12)
             t.verifyEqual(t.book{1}.design.K,t.book{3}.design.K,AbsTol=1e-12)

@@ -1,6 +1,6 @@
 function [results,fig] = chapter03(visible)
     % CHAPTER03   Where does the upright gain work on a nonlinear swing?
-    % Original pendulum experiment. For the cart in lesson 1.3 use chapter1_03.
+    % Original experiment 1.3. For swing tracking with limits use chapter1_05.
     if nargin < 1, visible = get(groot,'DefaultFigureVisible'); end
     results = lab.examples.pendulum_tracking();
     sweep = results.balance.sweep;

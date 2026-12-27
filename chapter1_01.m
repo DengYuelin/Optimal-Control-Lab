@@ -42,11 +42,11 @@ function [r,fig] = chapter1_01(visible)
         disp(r.summary)
     end
 
-    [fig,ax,color] = cart_figure(visible,"1.1   Stopping a cart under a deadline",...
+    [fig,ax,color] = lesson_figure(visible,"1.1   Stopping a cart under a deadline",...
         ["A   What does the feedback penalize?" "B   Same terminal weights, two deadlines" ...
          "C   How far from the target?" "D   Is the cart at rest?"]);
     x = r.weights.runs;
-    cart_lines(ax(1),weights.problem.tseq,[x(1).X(1,:); x(2).X(1,:); x(3).X(1,:)],...
+    lesson_lines(ax(1),weights.problem.tseq,[x(1).X(1,:); x(2).X(1,:); x(3).X(1,:)],...
         [x.name],"Position (m)");
     t = p.tseq;
     tl = longer.problem.tseq;
@@ -61,8 +61,8 @@ function [r,fig] = chapter1_01(visible)
     legend(ax(2),[compose("%.2g s",[tl(end) t(end)]) "Stationary"],...
         'Location','southoutside','Orientation','horizontal','Box','off','FontSize',9)
     x = r.deadline.runs;
-    cart_lines(ax(3),t,[x(1).X(1,:);x(2).X(1,:)],[x.name],"Position (m)");
-    cart_lines(ax(4),t,[x(1).X(2,:);x(2).X(2,:)],[x.name],"Velocity (m/s)");
+    lesson_lines(ax(3),t,[x(1).X(1,:);x(2).X(1,:)],[x.name],"Position (m)");
+    lesson_lines(ax(4),t,[x(1).X(2,:);x(2).X(2,:)],[x.name],"Velocity (m/s)");
     ylim(ax(3),[0 1.05])
     for i = 1:2
         plot(ax(2+i),t(end),[x(1).X(i,end) x(2).X(i,end)],'o',...

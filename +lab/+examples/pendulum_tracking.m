@@ -38,6 +38,7 @@ function results = pendulum_tracking(offset)
     scores = renamevars(scores,["positionRMSE","rmsForce","peakForce"],...
                                ["angleRMSE","rmsTorque","peakTorque"]);
     results.tracking.problem = p;
+    results.tracking.policies = policies;
     results.tracking.Kseq = Kseq;
     results.tracking.runs = runs;
     results.tracking.scores = scores;

@@ -29,20 +29,20 @@ function [r,fig] = chapter1_03(visible,probBias,seed)
         disp(r.bayes.scores)
     end
 
-    [fig,ax,color] = cart_figure(visible,"1.3   What can one position encoder tell us?",...
+    [fig,ax,color] = lesson_figure(visible,"1.3   What can one position encoder tell us?",...
         ["A   Reconstructing velocity" "B   Two identical readings" "C   Which position is more likely?" ...
          "D   Same gain, different commands" "E   Where is each cart?" "F   Which estimate minimizes risk?"]);
     t = r.position.problem.tseq;
     x = r.position.runs;
-    cart_lines(ax(1),t,[x(2).Xfbk(2,:)-x(2).X(2,:);x(3).Xfbk(2,:)-x(3).X(2,:)],...
+    lesson_lines(ax(1),t,[x(2).Xfbk(2,:)-x(2).X(2,:);x(3).Xfbk(2,:)-x(3).X(2,:)],...
         [x(2:3).name],"Velocity error (m/s)");
-    cart_lines(ax(4),t,[x(2).U;x(3).U],[x(2:3).name],"Commanded force (N)");
+    lesson_lines(ax(4),t,[x(2).U;x(3).U],[x(2:3).name],"Commanded force (N)");
     labels = ["Biased encoder" "Displaced cart"];
-    lines = cart_lines(ax(2),t,100*[a.Z;b.Z],labels,"Encoder reading (cm)");
+    lines = lesson_lines(ax(2),t,100*[a.Z;b.Z],labels,"Encoder reading (cm)");
     % Open circles expose the coincident trace beneath them.
     set(lines(2),'LineStyle','none','Marker','o','MarkerSize',4,'LineWidth',1)
     set(lines(1),'LineStyle','-','LineWidth',1)
-    cart_lines(ax(5),t,100*[a.X(1,:);b.X(1,:)],labels,"True position (cm)");
+    lesson_lines(ax(5),t,100*[a.X(1,:);b.X(1,:)],labels,"True position (cm)");
 
     %% The same posterior is scored two ways. Axes are in cm for readability.
     cm = 100*r.bayes.position;

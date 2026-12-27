@@ -1,5 +1,5 @@
-function [fig,ax,color] = cart_figure(visible,heading,panels)
-    % CART_FIGURE   A common two-row layout for lessons 1.1-1.3.
+function [fig,ax,color] = lesson_figure(visible,heading,panels)
+    % LESSON_FIGURE   A common two-row layout for the Chapter 1 experiments.
     cols = numel(panels)/2;
     fig = figure('Name',"Optimal Control Lab | "+heading,'NumberTitle','off',...
         'Color','w','Visible',visible,'Position',[35 45 690+175*cols 680]);

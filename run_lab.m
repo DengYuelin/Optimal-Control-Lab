@@ -9,7 +9,8 @@ function results = run_lab(chapters,outputDir)
         outputDir (1,1) string = ""
     end
     if isstring(chapters) || ischar(chapters)
-        lessons = {@chapter1_01,@chapter1_02,@chapter1_03};
+        lessons = {@chapter1_01,@chapter1_02,@chapter1_03,@chapter1_04,...
+                   @chapter1_05,@chapter1_06,@chapter1_07};
         ids = "1." + string(1:numel(lessons));
         [found,chapters] = ismember(string(chapters),ids);
         assert(all(found),'lab:Chapters','Available lessons: %s.',strjoin(ids,', '))

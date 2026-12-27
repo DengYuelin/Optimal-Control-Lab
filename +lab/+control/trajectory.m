@@ -52,7 +52,7 @@ function plan = trajectory(p,U0,method,maxiter)
         better = false;
         if ok
             for a = 2.^(0:-1:-10)
-                [Xnew,Unew] = forward_pass(p,X,U,kseq,Kseq,a);
+                [Xnew,Unew] = lab.control.trajectory_step(p,X,U,kseq,Kseq,a);
                 Jnew = lab.getCost(Xnew,Unew,p);
                 if isfinite(Jnew) && Jnew<J
                     better = true;
@@ -134,15 +134,4 @@ function [kseq,Kseq,ok] = backward_pass(p,X,U,method,lambda)
         P = (P+P')/2;
     end
     ok = all(isfinite(kseq),'all') && all(isfinite(Kseq),'all');
-end
-
-function [Xnew,Unew] = forward_pass(p,X,U,kseq,Kseq,alpha)
-    Xnew = zeros(size(X));
-    Unew = zeros(size(U));
-    Xnew(:,1) = p.x0;
-    for k = 1:numel(U)
-        dx = Xnew(:,k)-X(:,k);
-        Unew(k) = U(k) + alpha*kseq(1,1,k) + Kseq(:,:,k)*dx;
-        Xnew(:,k+1) = p.step(Xnew(:,k),Unew(k));
-    end
 end

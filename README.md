@@ -8,19 +8,25 @@
 
 ## 从第一章开始 · Start here
 
-在 MATLAB 中把仓库根目录设为当前文件夹。前三节共用[同一辆小车](+lab/+examples/cart_setup.m)，可独立运行。单独运行命令会打开图窗并打印对照表。
+在 MATLAB 中把仓库根目录设为当前文件夹。1.1–1.3 共用[同一辆小车](+lab/+examples/cart_setup.m)，1.4–1.7 使用[同一个单摆](+lab/+systems/pendulum.m)。每节都可独立运行，直接输入入口名会打开图窗并打印对照表。
 
 | 教材与讲义 | MATLAB 入口 | 要验证的问题 |
 |---|---|---|
 | [1.1　限时停车与 LQR](docs/lesson-1.1.md) | [`chapter1_01`](chapter1_01.m) | 只给 0.8 s，车离线更近时是否已经停稳？ |
 | [1.2　跟车与抗恒力](docs/lesson-1.2.md) | [`chapter1_02`](chapter1_02.m) | 前馈和积分分别能消除哪种偏差？ |
 | [1.3　读数不等于位置](docs/lesson-1.3.md) | [`chapter1_03`](chapter1_03.m) | 编码器能否区分车偏了和表偏了？同一读数为何会给出两种指令？ |
+| [1.4　自由摆的能量](docs/lesson-1.4.md) | [`chapter1_04`](chapter1_04.m) | 电机没有出力，模拟的单摆为何能越过顶部？ |
+| [1.5　沿起摆轨迹纠偏](docs/lesson-1.5.md) | [`chapter1_05`](chapter1_05.m) | 直立点的增益能否管整个起摆？电机限幅后还能恢复吗？ |
+| [1.6　一拍动作的长期影响](docs/lesson-1.6.md) | [`chapter1_06`](chapter1_06.m) | 首拍力矩为零，总代价对它的导数为什么不为零？ |
+| [1.7　自己求起摆动作](docs/lesson-1.7.md) | [`chapter1_07`](chapter1_07.m) | iLQR 与 DDP 从相同的第一步出发，什么时候开始不同？ |
 
 ```matlab
 chapter1_01
 [r,fig] = chapter1_02(); disp(r.summary)
 [s,f] = chapter1_03(); disp(s.bayes.scores)
-book = run_lab(["1.1" "1.2" "1.3"],"results/chapter1"); % export without opening windows
+[swing,f] = chapter1_05(); disp(swing.summary)
+lab.examples.replay_pendulum(swing)          % Play, pause and seek in 1.4, 1.5 or 1.7
+book = run_lab("1." + string(1:7),"results/chapter1"); % export without opening windows
 ```
 
 Use string IDs for the new lessons. For example, `run_lab("1.3")` runs the encoder experiment. Numeric IDs keep their original meaning, so `run_lab(3)` still runs the pendulum.
