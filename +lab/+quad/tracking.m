@@ -22,6 +22,7 @@ function r = tracking()
     start = lab.quad.offset(X(:,1),perturbation);
     [Xt,Ut] = lab.quad.rollout(start,nom,K,m);
     tv = struct('X',Xt,'U',Ut,'h',h);
+    % The shared rollout subtracts L*dx. The signed iLQR gain is -L.
     [il,L,history] = lab.quad.improve(tv,nom,m,Q,R,Qf,5);
 
     policy = ["Nominal";"TVLQR";"iLQR"];
@@ -49,7 +50,7 @@ function r = tracking()
     end
     demands = array2table(ratings,'VariableNames',{'seconds','peakAccel','peakTiltDeg','minN','maxN'});
     demands.pass = demands.peakTiltDeg<=rad2deg(m.maxTilt) & demands.minN>=0 & demands.maxN<=m.fmax;
-    r = struct('model',m,'ref',ref,'fast',fast,'runs',runs,'K',K,'L',L,...
+    r = struct('model',m,'ref',ref,'fast',fast,'runs',runs,'K',K,'L',L,'Kilqr',-L,...
         'history',history,'summary',summary,'demands',demands,'start',start,...
         'Q',Q,'R',R,'Qf',Qf);
 end

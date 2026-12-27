@@ -1,5 +1,5 @@
 function [K,P] = riccati_step(A,B,Q,R,Pnext)
-    % The input sees the next value Hessian through B.
+    % RICCATI_STEP   The input sees the next value Hessian through B.
     % Solve G*K = F. The minus sign belongs in the feedback command.
     G = R + B'*Pnext*B;
     F = B'*Pnext*A;

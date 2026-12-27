@@ -1,8 +1,8 @@
 function fig = play_dynamics(r,visible,filename,at)
-%PLAY_DYNAMICS  Examine the large steering reversal at 2.4 m/s.
-%   lab.racing.play_dynamics(r)                       Space / arrows / 0
-%   f = lab.racing.play_dynamics(r,'on','',.50);      start paused
-%   lab.racing.play_dynamics(r,'off','turn.mp4')      1/5 speed
+    % PLAY_DYNAMICS   Examine the large steering reversal at 2.4 m/s.
+    %   lab.racing.play_dynamics(r)                       Space / arrows / 0
+    %   f = lab.racing.play_dynamics(r,'on','',.50);      start paused
+    %   lab.racing.play_dynamics(r,'off','turn.mp4')      1/5 speed
     if nargin<2, visible = 'on'; end
     if nargin<3, filename = ''; end
     if nargin<4, at = []; end
@@ -78,10 +78,10 @@ end
 function [fig,h] = dashboard(a,b,q,visible,exporting)
     ink = [.07 .16 .28]; muted = [.32 .40 .51]; orange = [.85 .32 .06];
     blue = [.07 .36 .76]; green = [0 .51 .41]; gray = [.87 .90 .94];
-    fig = figure('Name','2.3  |  Steering reversal','Color','w','NumberTitle','off',...
+    fig = figure('Name','2.4  |  Steering reversal','Color','w','NumberTitle','off',...
         'MenuBar','none','ToolBar','none','Visible',visible,'Position',[40 60 1220 680]);
     panel = axes(fig,'Position',[0 0 1 1],'Visible','off','XLim',[0 1],'YLim',[0 1]);
-    text(panel,.04,.935,'2.3    前轮已经向右，车头还在向左转？','Color',ink,...
+    text(panel,.04,.935,'2.4    前轮已经向右，车头还在向左转？','Color',ink,...
         'FontSize',19,'FontWeight','bold')
     h.clock = text(panel,.96,.935,'','Color',ink,'FontSize',15,'HorizontalAlignment','right');
     text(panel,.04,.835,'车身坐标系    /    车头朝右，向上为车辆左侧','Color',muted,'FontSize',12)

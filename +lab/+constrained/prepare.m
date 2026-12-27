@@ -1,6 +1,7 @@
 function q = prepare(p,U)
     % PREPARE   Condense a linearization BEFORE the new measurement.
-    % Each 2-row block satisfies dx_i = T_i*dx0 + S_i*dU.
+    % Rows 2*k-1:2*k map the initial perturbation and control stack to dx_(k+1).
+    % q.H is the QP Hessian. The number of control intervals is numel(U).
     n = numel(U);
     r = lab.constrained.rollout(p,U);
     S = zeros(2*n,n);

@@ -1,5 +1,6 @@
-function [results,fig] = chapter1_12(visible,pushN,H)
+function [r,fig] = chapter1_12(visible,pushN,H)
     % CHAPTER1_12   When does solving again help a feedback controller?
+    % H is the MPC lookahead, measured in control intervals.
     % chapter1_12()           20 N push, short MPC looks ahead 10 samples
     % chapter1_12('on',0)     same model mismatch, no external force
     % chapter1_12('on',20,50) extend the moving window to 2.5 seconds
@@ -40,17 +41,17 @@ function [results,fig] = chapter1_12(visible,pushN,H)
 
     %% Score each execution once, regardless of how often it was planned.
     after = t>=6.2;
-    angleRMS = @(r) sqrt(mean((r.X(2,after)-task.Xref(2,after)).^2));
+    angleRMS = @(trial) sqrt(mean((trial.X(2,after)-task.Xref(2,after)).^2));
     modes = ["Plan once + K(t)";"Replan to 9 s";"H = "+H];
     summary = table(repelem([plans.name]',3),repmat(modes,2,1),[runs.J]',...
-        arrayfun(angleRMS,runs(:)),arrayfun(@(r) max(abs(r.U)),runs(:)),...
-        arrayfun(@(r) mean(r.ms),runs(:)),arrayfun(@(r) max(r.ms),runs(:)),...
+        arrayfun(angleRMS,runs(:)),arrayfun(@(trial) max(abs(trial.U)),runs(:)),...
+        arrayfun(@(trial) mean(trial.ms),runs(:)),arrayfun(@(trial) max(trial.ms),runs(:)),...
         'VariableNames',{'solver','policy','J','postAngleRMS','peakN','meanMs','maxMs'});
-    results = struct('summary',summary,'tseq',t,'Xref',task.Xref,'push',push,...
+    r = struct('summary',summary,'tseq',t,'Xref',task.Xref,'push',push,...
         'plans',plans,'runs',runs,'gainError',gainError,'GP',gp.GP);
-    results.replay = struct('trace',runs(3,1),'plant',plant,'dt',p.dt,...
+    r.replay = struct('trace',runs(3,1),'plant',plant,'dt',p.dt,...
         'title',"1.12   iLQR MPC | starts at 4 s",'push',push);
-    fig = plotComparison(results,visible,modes);
+    fig = plotComparison(r,visible,modes);
     if nargout==0
         fprintf('Upright LQR vs first MPC gain, infinity norm = %.2g\n',gainError)
         disp(summary)

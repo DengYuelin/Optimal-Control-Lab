@@ -1,8 +1,8 @@
 # 教材与原实验对照
 
-[课程目录](curriculum.md) · [课程图册 PDF](course-map.pdf) · [赛车复现指南](racing-run.md) · [项目首页](../README.md)
+[课程目录](curriculum.md) · [符号约定](notation.md) · [课程图册 PDF](course-map.pdf) · [赛车复现指南](racing-run.md) · [项目首页](../README.md)
 
-**教材按 43 节组织，第一章 1.1–1.23 均有独立讲义与 MATLAB 入口。** 从新讲义开始时使用下表的入口。复现旧讲义、图片或日志时，往下查原 24 个实验号。
+**教材按 43 节组织，第一章和第二章均有独立讲义与 MATLAB 入口。** 从新讲义开始时使用下表的入口。复现旧讲义、图片或日志时，往下查原 24 个实验号。
 
 | 正式教材 | 新入口 | 复用与新增 |
 |---|---|---|
@@ -32,11 +32,40 @@
 
 用 `run_lab("1." + string(1:23),"results/chapter1")` 导出第一章全部结果图。只跑新增部分可用 `run_lab("1." + string(13:23))`。[章末练习](chapter1-review.md)使用 1.21 的返回值。旧版 `run_lab(1:8)` 仍按原编号运行，原 `chapter03.m` 是单摆实验。
 
+<a id="additions"></a>
+
+## 第二章 20 节的正式入口
+
+| 教材与讲义 | MATLAB 入口 | 对照实验 |
+|---|---|---|
+| [2.1　把循迹写成控制问题](lesson-2.1.md) | [chapter2_01.m](../chapter2_01.m) | 给定中线，冻结 PID，按相同里程比较两档速度。 |
+| [2.2　逐拍移植到 C++](lesson-2.2.md) | [chapter2_02.m](../chapter2_02.m) | 重放 630 拍，核对指令、投影与控制器记忆，再换车。 |
+| [2.3　命令什么时候生效？](lesson-2.3.md) | [chapter2_03.m](../chapter2_03.m) | 分开测试积分步长、接口收发、控制周期和传输延迟。 |
+| [2.4　什么时候需要轮胎模型？](lesson-2.4.md) | [chapter2_04.m](../chapter2_04.m) | 同一转向脉冲下核对几何、线性和饱和轮胎的预测。 |
+| [2.5　把误差反馈装上车](lesson-2.5.md) | [chapter2_05.m](../chapter2_05.m) | 固定增益、加前馈、按车速和里程更新增益。 |
+| [2.6　定位只能给估计值](lesson-2.6.md) | [chapter2_06.m](../chapter2_06.m) | 同为 2 cm 的抖动与偏置，分别怎样影响指令？ |
+| [2.7　刹车和转向一起算](lesson-2.7.md) | [chapter2_07.m](../chapter2_07.m) | 联合优化转向与制动，部署 iLQR 和 iLQG。 |
+| [2.8　预测满足边界吗？](lesson-2.8.md) | [chapter2_08.m](../chapter2_08.m) | 从软惩罚到显式边界，区分违规、无解与碰墙。 |
+| [2.9　求解器怎么部署？](lesson-2.9.md) | [chapter2_09.m](../chapter2_09.m) | 对照手写与自动微分，生成 C 代码，测 SQP 和 RTI。 |
+| [2.10　把采样放进同一预算](lesson-2.10.md) | [chapter2_10.m](../chapter2_10.m) | 把 MPPI 与导数法放在同一模型与计算期限下。 |
+| [2.11　解没来或不可用](lesson-2.11.md) | [chapter2_11.m](../chapter2_11.m) | 按故障类型拒发、保持、制动，检查恢复。 |
+| [2.12　按时也可能有危险](lesson-2.12.md) | [chapter2_12.m](../chapter2_12.m) | 用 CBF-QP 检查制动余量、延迟和接管。 |
+| [2.13　参考还是可行的吗？](lesson-2.13.md) | [chapter2_13.m](../chapter2_13.m) | 从地图得到基准，只换路面、模型或速度计划。 |
+| [2.14　偏离赛线一定是错吗？](lesson-2.14.md) | [chapter2_14.m](../chapter2_14.m) | 给 MPCC 走线自由，比较已知与隐藏附着。 |
+| [2.15　同一份 GP 放在哪里？](lesson-2.15.md) | [chapter2_15.m](../chapter2_15.m) | 固定 GP，比较离线与滚动求解，另测小型残差网络。 |
+| [2.16　成功圈能否和 GP 互补？](lesson-2.16.md) | [chapter2_16.m](../chapter2_16.m) | 检查历史能否沿用，再组合 GP 与 LMPC。 |
+| [2.17　训练策略并移植](lesson-2.17.md) | [chapter2_17.m](../chapter2_17.m) | 三种训练条件，逐拍核对 JAX 和 C++，再跑整圈。 |
+| [2.18　策略与 MPC 如何分工？](lesson-2.18.md) | [chapter2_18.m](../chapter2_18.m) | 策略给速度与直接给动作，分别开关安全过滤。 |
+| [2.19　第一次和练习后谁能跑完？](lesson-2.19.md) | [chapter2_19.m](../chapter2_19.m) | 对照首次与等量练习后的完赛、有效圈时和侧滑。 |
+| [2.20　还有哪些场景会失败？](lesson-2.20.md) | [chapter2_20.m](../chapter2_20.m) | 主动找反例，冻结回归场景，另用独立抽样估计失败率。 |
+
+`run_lab("2." + string(1:20),"results/chapter2")` 导出 20 张结果图。[章末检验](chapter2-review.md)使用 2.20 的碰撞记录。旧讲义中的原赛车实验改用 `experiment2_XX` 调用，原有 C++ 文件夹和结果路径保持不变。
+
 > 例如原 1.8 是 MPC，对应新 1.12。原 2.8 是超时处理，对应新 2.11。新 2.8 讨论边界约束，可先运行原 2.7。
 
 ## 双积分器、单摆和倒立摆 · 8 个原实验
 
-| 原实验与资料 | MATLAB 入口 | 正式教材 | 已有内容和差距 |
+| 原实验与资料 | MATLAB 入口 | 正式教材 | 原实验内容与教材补充 |
 |---|---|---|---|
 | <a id="e1-1"></a>1.1　双积分器的六种反馈实验 | [chapter01.m](../chapter01.m) | [1.1](curriculum.md#s1-1)、[1.2](curriculum.md#s1-2)、[1.3](curriculum.md#s1-3) | 线性反馈、限时、前馈、积分和带噪反馈。 |
 | <a id="e1-2"></a>1.2　有限观测与编码器零偏 | [chapter02.m](../chapter02.m) | [1.3](curriculum.md#s1-3) | 差分、卡尔曼估速与不可观测性。新 1.3 已补充估计准则对照。 |
@@ -51,36 +80,21 @@
 
 ## F1Tenth-INI 赛车 · 16 个原实验
 
-| 原实验与资料 | MATLAB 入口 | 正式教材 | 已有内容和差距 |
+| 原实验与资料 | MATLAB 入口 | 正式教材 | 原实验内容与教材补充 |
 |---|---|---|---|
-| <a id="e2-1"></a>[2.1　运动学模型与 PID](lesson-2.1.md) | [chapter2_01.m](../chapter2_01.m) | [2.1](curriculum.md#s2-1)、[2.2](curriculum.md#s2-2) | 中线循迹、两档速度、C++ 逐拍移植和 INI 闭环。 |
-| <a id="e2-2"></a>[2.2　舵机、采样与延迟](lesson-2.2.md) | [chapter2_02.m](../chapter2_02.m) | [2.3](curriculum.md#s2-3) | 对齐请求、下发与实际轮角。FMI 作为新增背景。 |
-| <a id="e2-3"></a>[2.3　动力学自行车模型](lesson-2.3.md) | [chapter2_03.m](../chapter2_03.m) | [2.4](curriculum.md#s2-4) | 用转向脉冲比较轮胎力模型，保留原 PID。 |
-| <a id="e2-4"></a>[2.4　路径误差与反馈增益](lesson-2.4.md) | [chapter2_04.m](../chapter2_04.m) | [2.5](curriculum.md#s2-5) | 前馈、固定 LQR、TVLQR 与纵向 PI。 |
-| <a id="e2-5"></a>[2.5　带噪状态反馈](lesson-2.5.md) | [chapter2_05.m](../chapter2_05.m) | [2.6](curriculum.md#s2-6) | 分别改变随机抖动与持续偏差。 |
-| <a id="e2-6"></a>[2.6　非线性联合跟踪](lesson-2.6.md) | [chapter2_06.m](../chapter2_06.m) | [2.7](curriculum.md#s2-7) | 离线规划，再按里程执行转向与速度反馈。 |
-| <a id="e2-7"></a>[2.7　线性与非线性 MPC](lesson-2.7.md) | [chapter2_07.m](../chapter2_07.m) | [2.8](curriculum.md#s2-8) | 已限制输入，对越界加罚。显式路径约束与不可行初态为新增。 |
-| <a id="e2-8"></a>[2.8　热启动与超时处理](lesson-2.8.md) | [chapter2_08.m](../chapter2_08.m) | [2.11](curriculum.md#s2-11) | 已有迟到、拒发和异常输入对照。未收敛与无解需另测。 |
-| <a id="e2-9"></a>[2.9　地图到赛线和速度](lesson-2.9.md) | [chapter2_09.m](../chapter2_09.m) | [2.13](curriculum.md#s2-13) | 提供基准参考。规划细节可作第三章的预备材料。 |
-| <a id="e2-10"></a>[2.10　附着与速度重规划](lesson-2.10.md) | [chapter2_10.m](../chapter2_10.m) | [2.13](curriculum.md#s2-13) | 比较只改预测附着与同时重算参考速度。 |
-| <a id="e2-11"></a>[2.11　简化 MPCC](lesson-2.11.md) | [chapter2_11.m](../chapter2_11.m) | [2.14](curriculum.md#s2-14) | 允许自主选线，观察进度与偏差之间的权衡。 |
-| <a id="e2-12"></a>[2.12　GP-iLQG 与 GP-MPC](lesson-2.12.md) | [chapter2_12.m](../chapter2_12.m) | [2.15](curriculum.md#s2-15) | 固定参考，比较 GP 修正、滚动求解与边界余量。 |
-| <a id="e2-13"></a>[2.13　GP-MPC 与 LMPC](lesson-2.13.md) | [chapter2_13.m](../chapter2_13.m) | [2.16](curriculum.md#s2-16) | 加入成功圈的终端评价。当前为软惩罚。 |
-| <a id="e2-14"></a>[2.14　GP 与终端学习的组合](lesson-2.14.md) | [chapter2_14.m](../chapter2_14.m) | [2.16](curriculum.md#s2-16) | 按两个独立开关比较四组竞速结果。 |
-| <a id="e2-15"></a>[2.15　SAC 训练与 C++ 推理](lesson-2.15.md) | [chapter2_15.m](../chapter2_15.m) | [2.17](curriculum.md#s2-17) | 已随机化初态和两档附着。新增延迟和舵机参数对照。 |
-| <a id="e2-16"></a>[2.16　陌生路面的九种方法](lesson-2.16.md) | [chapter2_16.m](../chapter2_16.m) | [2.19](curriculum.md#s2-19) | 固定预算、练习前后与侧滑复盘。场景反例搜索见新 2.20。 |
-
-<a id="additions"></a>
-
-## 第二章哪些新节暂时没有独立的对应实验？
-
-这些节次尚无同题的原实验。可以借用下列材料理解前置知识，不要根据教材节号猜测脚本名。
-
-| 教材范围 | 本次纳入的主题 | 可先查看 |
-|---|---|---|
-| [2.9–2.10](curriculum.md#s2-9) | 生成求解器、实时迭代和同预算采样对比 | [现有非线性 MPC](lesson-2.7.md) |
-| [2.12](curriculum.md#s2-12) | 命令安全过滤与回退 | [已有的迟到与非法输入处理](lesson-2.8.md) |
-| [2.18](curriculum.md#s2-18) | 策略给速度、MPC 执行与残差策略 | [直接输出动作的 SAC](sac-notes.md) |
-| [2.20](curriculum.md#s2-20) | 反例搜索、回归集和独立失效率估计 | [陌生路面评分](lesson-2.16.md) |
-
-[回到课程目录](curriculum.md) · [查看完整运行步骤](racing-run.md)
+| <a id="e2-1"></a>[2.1　运动学模型与 PID](experiment-2.1.md) | [experiment2_01.m](../experiment2_01.m) | [2.1](curriculum.md#s2-1)、[2.2](curriculum.md#s2-2) | 中线循迹、两档速度、C++ 逐拍移植和 INI 闭环。 |
+| <a id="e2-2"></a>[2.2　舵机、采样与延迟](experiment-2.2.md) | [experiment2_02.m](../experiment2_02.m) | [2.3](curriculum.md#s2-3) | 对齐请求、下发与实际轮角。FMI 作为新增背景。 |
+| <a id="e2-3"></a>[2.3　动力学自行车模型](experiment-2.3.md) | [experiment2_03.m](../experiment2_03.m) | [2.4](curriculum.md#s2-4) | 用转向脉冲比较轮胎力模型，保留原 PID。 |
+| <a id="e2-4"></a>[2.4　路径误差与反馈增益](experiment-2.4.md) | [experiment2_04.m](../experiment2_04.m) | [2.5](curriculum.md#s2-5) | 前馈、固定 LQR、TVLQR 与纵向 PI。 |
+| <a id="e2-5"></a>[2.5　带噪状态反馈](experiment-2.5.md) | [experiment2_05.m](../experiment2_05.m) | [2.6](curriculum.md#s2-6) | 分别改变随机抖动与持续偏差。 |
+| <a id="e2-6"></a>[2.6　非线性联合跟踪](experiment-2.6.md) | [experiment2_06.m](../experiment2_06.m) | [2.7](curriculum.md#s2-7) | 离线优化，再按估计里程插值，用反馈修正目标转角与纵向加速度。 |
+| <a id="e2-7"></a>[2.7　线性与非线性 MPC](experiment-2.7.md) | [experiment2_07.m](../experiment2_07.m) | [2.8](curriculum.md#s2-8) | 已限制输入，对越界加罚。显式路径约束与不可行初态为新增。 |
+| <a id="e2-8"></a>[2.8　热启动与超时处理](experiment-2.8.md) | [experiment2_08.m](../experiment2_08.m) | [2.11](curriculum.md#s2-11) | 原实验人为判定一次迟到，检查拒发和异常输入回退。新 2.11 另测未收敛与无解。 |
+| <a id="e2-9"></a>[2.9　地图到赛线和速度](experiment-2.9.md) | [experiment2_09.m](../experiment2_09.m) | [2.13](curriculum.md#s2-13) | 提供基准参考。规划细节可作第三章的预备材料。 |
+| <a id="e2-10"></a>[2.10　附着与速度重规划](experiment-2.10.md) | [experiment2_10.m](../experiment2_10.m) | [2.13](curriculum.md#s2-13) | 比较只改预测附着与同时重算参考速度。 |
+| <a id="e2-11"></a>[2.11　简化 MPCC](experiment-2.11.md) | [experiment2_11.m](../experiment2_11.m) | [2.14](curriculum.md#s2-14) | 允许自主选线，观察进度与偏差之间的权衡。 |
+| <a id="e2-12"></a>[2.12　GP-iLQG 与 GP-MPC](experiment-2.12.md) | [experiment2_12.m](../experiment2_12.m) | [2.15](curriculum.md#s2-15) | 固定参考，比较 GP 修正、滚动求解与边界余量。 |
+| <a id="e2-13"></a>[2.13　GP-MPC 与 LMPC](experiment-2.13.md) | [experiment2_13.m](../experiment2_13.m) | [2.16](curriculum.md#s2-16) | 加入成功圈的终端评价。当前为软惩罚。 |
+| <a id="e2-14"></a>[2.14　GP 与终端学习的组合](experiment-2.14.md) | [experiment2_14.m](../experiment2_14.m) | [2.16](curriculum.md#s2-16) | 按两个独立开关比较四组竞速结果。 |
+| <a id="e2-15"></a>[2.15　SAC 训练与 C++ 推理](experiment-2.15.md) | [experiment2_15.m](../experiment2_15.m) | [2.17](curriculum.md#s2-17) | 已随机化初态和两档附着。新增延迟和舵机参数对照。 |
+| <a id="e2-16"></a>[2.16　陌生路面的九种方法](experiment-2.16.md) | [experiment2_16.m](../experiment2_16.m) | [2.19](curriculum.md#s2-19) | 固定预算、练习前后与侧滑复盘。场景反例搜索见新 2.20。 |

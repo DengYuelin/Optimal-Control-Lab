@@ -1,6 +1,6 @@
-function [cmd,memory] = controller(ey,v,vRef,p,memory)
-%CONTROLLER  One control sample. Pass [] at reset. Outputs [rad, m/s^2].
-    e = [-ey, vRef-v];
+function [cmd,memory] = controller(ey,vx,vRef,p,memory)
+    % CONTROLLER   One control sample. Pass [] at reset. Outputs [rad, m/s^2].
+    e = [-ey, vRef-vx];
     if isempty(memory)
         memory = struct('integral',[0 0],'previous',e(1));
     end

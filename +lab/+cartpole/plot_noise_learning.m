@@ -1,5 +1,5 @@
 function fig = plot_noise_learning(curve,visibility)
-    % plot_noise_learning  Compare one-step process covariance estimates.
+    % PLOT_NOISE_LEARNING   Compare one-step process covariance estimates.
     % Each row is a query at the same force for all three models. The
     % simulator curve is available only for scoring, after training ends.
     if nargin < 2, visibility = get(groot,'DefaultFigureVisible'); end

@@ -1,22 +1,22 @@
 function fig = plot_horizon(r,visible)
-%PLOT_HORIZON  Compare planning, replanning and delivery in 2.6–2.8.
+    % PLOT_HORIZON   Compare planning, replanning and delivery in lessons 2.7, 2.8 and 2.11.
     if nargin<2, visible = get(groot,'DefaultFigureVisible'); end
     fig = figure('Color','w','Visible',visible,'NumberTitle','off',...
         'Name',sprintf('2.%d  |  RCA2',r.lesson),'Position',[40 50 1280 790]);
     layout = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
     palette = [.09 .35 .73;0 .50 .40;.83 .30 .05;.12 .18 .25];
-    switch r.lesson
+    switch r.experiment
         case 6
-            title(layout,'2.6    车速还低于目标，为什么已经刹车？','FontSize',18)
+            title(layout,"2."+r.lesson+"    车速还低于目标，为什么已经刹车？",'FontSize',18)
             feedback(layout,r,palette)
         case 7
-            title(layout,'2.7    每 40 ms 重算一次，换来了什么？','FontSize',18)
+            title(layout,"2."+r.lesson+"    每 40 ms 重算一次，换来了什么？",'FontSize',18)
             rolling(layout,r,palette)
         case 8
-            title(layout,'2.8    这一拍算出的动作，车收到了吗？','FontSize',18)
+            title(layout,"2."+r.lesson+"    这一拍算出的动作，车收到了吗？",'FontSize',18)
             deadline(layout,r,palette)
         otherwise
-            error('lab:Lesson','Expected lesson 2.6, 2.7 or 2.8.')
+            error('lab:Lesson','Expected original racing experiment 6, 7 or 8.')
     end
     set(findall(fig,'-property','FontName'),'FontName','Microsoft YaHei UI')
     set(findall(fig,'Type','axes'),'FontSize',11,'GridAlpha',.13)
@@ -125,7 +125,7 @@ function deadline(t,r,c)
     grouped(ax,times',{'均值','P95','最大值'},c([4 1],:),'%.1f')
     key(ax,{'冷启动','热启动'})
 
-    ax = tile(t,'B    候选已算出，迟到后仍保持旧值   /   第 82 拍',...
+    ax = tile(t,'B    候选已算出，迟到后仍保持旧值   /   tick 82',...
         '时间 (s)','转向目标 (rad)');
     stairs(ax,b.t,b.steer,'Color',c(1,:),'LineWidth',2.8)
     stairs(ax,b.t,b.sent,'--','Color',c(3,:),'LineWidth',2.1)

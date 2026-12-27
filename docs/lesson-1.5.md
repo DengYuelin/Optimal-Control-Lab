@@ -1,6 +1,6 @@
 # 1.5　沿起摆轨迹纠偏
 
-[课程目录](curriculum.md#s1-5) · [上一节　自由摆的能量](lesson-1.4.md) · [MATLAB 入口](../chapter1_05.m) · [下一节　一拍动作的长期影响](lesson-1.6.md)
+[课程目录](curriculum.md#s1-5) · [符号约定](notation.md) · [上一节　自由摆的能量](lesson-1.4.md) · [MATLAB 入口](../chapter1_05.m) · [下一节　一拍动作的长期影响](lesson-1.6.md)
 
 **已经知道哪一串力矩能把单摆送到顶部。如果释放时多偏了 0.05 rad，还能照着做吗？** 先给一条可执行的轨迹，观察三种反馈，再保持控制器不变，逐步降低电机能力。
 
@@ -17,29 +17,29 @@ lab.examples.replay_pendulum(r)
 
 ## 一条能逐拍执行的参考
 
-在最低点静止起步，2 s 内转到直立，再保持到 5 s。用平滑曲线指定角度，$s=\min(t/2,1)$。
+在最低点静止起步，2 s 内转到直立，再保持到 5 s。用平滑曲线指定角度，$\tau=\min(t/(2\,\mathrm{s}),1)$。
 
 $$
-\bar\theta(t)=\pi(10s^3-15s^4+6s^5).
+\theta_{\mathrm{ref}}(t)=\pi(10\tau^3-15\tau^4+6\tau^5).
 $$
 
-角度曲线本身还不够。1.4 的半隐式欧拉用下一拍的速度更新角度，因此可以倒推每拍的速度和所需力矩。取 $\bar\omega_0=0$，
+角度曲线本身还不够。1.4 的半隐式欧拉用下一拍的速度更新角度，因此可以倒推每拍的速度和所需力矩。取 $\omega_{\mathrm{ref},1}=0$，
 
 $$
-\bar\omega_{k+1}=\frac{\bar\theta_{k+1}-\bar\theta_k}{h},\qquad
-\bar u_k=I\frac{\bar\omega_{k+1}-\bar\omega_k}{h}
-          +mg\ell\sin\bar\theta_k .
+\omega_{\mathrm{ref},k+1}=\frac{\theta_{\mathrm{ref},k+1}-\theta_{\mathrm{ref},k}}{h},\qquad
+u_{\mathrm{ref},k}=I\frac{\omega_{\mathrm{ref},k+1}-\omega_{\mathrm{ref},k}}{h}
+          +mg\ell\sin\theta_{\mathrm{ref},k} .
 $$
 
 [原参考生成器](../+lab/+examples/pendulum_tracking.m)按这个顺序计算。两秒时角度到达 $\pi$，再经过一拍保持不动后，离散速度也为零。参考的峰值力矩约 **10.62 N·m**。它满足离散动力学，电机还得给得出这些力矩。
 
 ## 从直立 LQR 到 TVLQR
 
-沿用 1.2 的思路，前馈负责产生计划动作，反馈修正偏差。令 $\delta x_k=x_k-\bar x_k$，对半隐式离散映射 $F$ 在每个参考点附近展开。
+沿用 1.2 的思路，前馈负责产生计划动作，反馈修正偏差。令 $\mathbf{e}_k=\mathbf{x}_k-\mathbf{x}_{\mathrm{ref},k}$，$\Delta u_k=u_k-u_{\mathrm{ref},k}$，对半隐式离散映射 $F$ 在每个参考点附近展开。
 
 $$
-\delta x_{k+1}\approx A_k\delta x_k+B_k\delta u_k,\qquad
-a_k=-\frac{g}{\ell}\cos\bar\theta_k,
+\mathbf{e}_{k+1}\approx A_k\mathbf{e}_k+B_k\Delta u_k,\qquad
+a_k=-\frac{g}{\ell}\cos\theta_{\mathrm{ref},k},
 $$
 
 $$
@@ -51,11 +51,11 @@ $$
 
 | 方案 | 指令 | 与上一组的差别 |
 |---|---|---|
-| 重放 | $\bar u_k$ | 只给同一串前馈力矩 |
-| 直立 LQR | $\bar u_k-K_{\rm up}\delta x_k$ | 从起点起就使用最高点的固定增益 |
-| TVLQR | $\bar u_k-K_k\delta x_k$ | 沿给定参考反推整串增益，执行时按时间取用 |
+| 重放 | $u_{\mathrm{ref},k}$ | 只给同一串前馈力矩 |
+| 直立 LQR | $u_{\mathrm{ref},k}-K_{\mathrm{up}}\mathbf{e}_k$ | 从起点起就使用最高点的固定增益 |
+| TVLQR | $u_{\mathrm{ref},k}-K_k\mathbf{e}_k$ | 沿给定参考反推整串增益，执行时按时间取用 |
 
-直立反馈为 $K_{\rm up}=[18.5731,5.5431]$，TVLQR 起始增益约为 $[0.8812,1.3260]$。图 C 中，摆进入直立保持段后两者重合。所有策略都在完整非线性模型上执行。
+直立反馈为 $K_{\mathrm{up}}=[18.5731,5.5431]$，TVLQR 起始增益约为 $[0.8812,1.3260]$。图 C 中，摆进入直立保持段后两者重合。所有策略都在完整非线性模型上执行。
 
 ## 如何判断哪组跟得好
 
@@ -67,7 +67,7 @@ $$
 | 直立 LQR | 0.00937 | 0.16081 | 0.73381 |
 | TVLQR | 0.01246 | 0.07961 | 0.25711 |
 
-这里角度按参考指定的转向连续计数，跨过一圈也不折回。代价包括角度、角速度、终端误差以及**偏离前馈的力矩** $u-\bar u$。TVLQR 用较小的反馈修正换取较低的总代价。实际总力矩的 RMS 则分别约为 4.00 和 4.02 N·m，不能据此说电机总用力减半。
+这里角度按参考指定的转向连续计数，跨过一圈也不折回。代价包括角度、角速度、终端误差以及**偏离前馈的力矩** $u_k-u_{\mathrm{ref},k}$。TVLQR 用较小的反馈修正换取较低的总代价。实际总力矩的 RMS 则分别约为 4.00 和 4.02 N·m，不能据此说电机总用力减半。
 
 ## 只改电机上限
 

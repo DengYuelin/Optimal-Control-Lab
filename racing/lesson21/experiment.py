@@ -12,7 +12,7 @@ FIELDS = ("s_m", "ey_m", "epsi_rad", "delta_rad", "a_mps2")
 TOL = 1e-6
 
 
-def replay(folder, cfg, controller):
+def replay(folder, cfg, controller, check_memory=False):
     reports = []
     if cfg["speeds"] != [1.2, 2.4] or len(cfg["ticks"]) != 2:
         raise ValueError("Expected both lesson 2.1 reference speeds")
@@ -24,7 +24,12 @@ def replay(folder, cfg, controller):
         t = np.arange(expected) * cfg["Ts"]
         np.testing.assert_allclose(data[:, 0], t, atol=1e-10, rtol=0)
         # Only pose and longitudinal velocity enter step. No error, station or action.
-        outputs = np.array([controller.step(*obs, target) for obs in data[:, 1:5]])
+        records = []
+        for obs in data[:, 1:5]:
+            result = controller.step(*obs, target)
+            records.append([*result, *controller.memory()] if check_memory else result)
+        records = np.array(records)
+        outputs = records[:, :5]
         diff = np.abs(outputs - data[:, 5:])
         failed = np.argwhere(~np.isfinite(diff) | (diff > TOL))
         if len(failed):
@@ -32,6 +37,15 @@ def replay(folder, cfg, controller):
             raise RuntimeError(f"{target} m/s tick {i} t={t[i]:.3f} {FIELDS[col]}: "
                                f"C++ {outputs[i,col]} vs MATLAB {data[i,col+5]}")
         maxima = dict(zip(FIELDS, diff.max(axis=0)))
+        if check_memory:
+            ref = np.loadtxt(folder / f"memory-{target:.1f}.csv", delimiter=",")
+            if ref.shape != (expected,3) or not np.isfinite(ref).all():
+                raise ValueError("Missing or invalid MATLAB PID state")
+            np.testing.assert_allclose(records[:,5:], ref, atol=TOL, rtol=0, equal_nan=False)
+            maxima.update(zip(("lateralI", "speedI", "previous"), np.max(np.abs(records[:,5:]-ref),axis=0)))
+            np.savetxt(folder / f"port-{target:.1f}.csv", np.column_stack((t, records)),
+                       delimiter=",", fmt="%.17g", comments="",
+                       header="t_s,s_m,ey_m,epsi_rad,delta_rad,a_mps2,lateralI,speedI,previous")
         print(f"PASS {target} m/s, {expected} ticks, max absolute errors: {maxima}")
         reports.append(dict(target=target, ticks=expected, max_abs=maxima))
     (folder / "replay.json").write_text(json.dumps(reports, indent=2) + "\n")
@@ -143,7 +157,7 @@ def main():
     args = ap.parse_args()
     cfg = json.loads((args.folder / "scenario.json").read_text())
     controller = make_controller(cfg)
-    replay(args.folder, cfg, controller)
+    replay(args.folder, cfg, controller, check_memory=True)
     if args.mode == "compare":
         simulate(args.folder, cfg, controller)
 

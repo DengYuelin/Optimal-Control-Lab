@@ -1,5 +1,5 @@
 function [xnext_ground_truth, xnext_sensor] = take_step(x, u, obj, dt, method, V, W, disturbance, animate)
-    % TAKE_STEP Replay one step of the original cart-pole demonstration.
+    % TAKE_STEP   Replay one step of the original cart-pole demonstration.
     % V and W multiply independent standard normal vectors. Their
     % covariances are V*V' and W*W'. Pass animate=false for headless use.
     arguments

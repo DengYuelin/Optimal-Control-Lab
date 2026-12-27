@@ -1,6 +1,6 @@
 function tape = noise_tape(d,mode,seed,n)
-%NOISE_TAPE  Fixed exogenous errors. No dependency on the vehicle trajectory.
-% Columns: five global measurement errors, body-left offset, actuator error.
+    % NOISE_TAPE   Fixed exogenous errors. No dependency on the vehicle trajectory.
+    % Columns: five global measurement errors, body-left offset, actuator error.
     rngLocal = RandStream('mt19937ar','Seed',seed);
     w = randn(rngLocal,5,n)';
     tape = zeros(n,7);

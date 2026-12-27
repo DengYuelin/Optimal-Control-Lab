@@ -1,9 +1,9 @@
 function fig = plot_noise(r,visible)
-%PLOT_NOISE  Observation time structure and the cost of quieter feedback.
-    fig = figure('Color','w','Name','2.5  |  RCA2  •  Observation errors',...
+    % PLOT_NOISE   Observation time structure and the cost of quieter feedback.
+    fig = figure('Color','w','Name','2.6  |  RCA2  •  Observation errors',...
         'Visible',visible,'Position',[40 55 1280 790],'NumberTitle','off');
     layout = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
-    title(layout,'2.5    定位误差同为 2 cm，转向指令会一样吗？','FontSize',18)
+    title(layout,'2.6    定位误差同为 2 cm，转向指令会一样吗？','FontSize',18)
     ink = [.12 .18 .25]; blue = [.09 .35 .73]; teal = [0 .50 .40]; orange = [.83 .30 .05];
     colors = [blue;orange;teal];
     a = r.runs(1).white;
@@ -23,7 +23,7 @@ function fig = plot_noise(r,visible)
     plot(ax,b.s,100*b.ey,'Color',orange,'LineWidth',2.2)
     yline(ax,0,':','Color',ink)
     xlim(ax,[28 44])
-    xlabel(ax,'真实里程 (m)'), ylabel(ax,'横向偏差 (cm)')
+    xlabel(ax,'中线里程 (m)'), ylabel(ax,'横向偏差 (cm)')
     title(ax,'B    车以为自己在哪里？   /   持续 +2 cm')
     key(ax,{'控制器看到的偏差','真实偏差'})
 

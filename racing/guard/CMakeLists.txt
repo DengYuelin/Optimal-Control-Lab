@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.19)
+project(guard LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+find_package(Python 3.11 COMPONENTS Interpreter Development.Module REQUIRED)
+execute_process(COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
+ OUTPUT_VARIABLE nanobind_ROOT OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+find_package(nanobind CONFIG REQUIRED)
+nanobind_add_module(ocl_guard binding.cpp NOMINSIZE)
+enable_testing()
+add_executable(checkguard check.cpp)
+add_test(NAME guard COMMAND checkguard)

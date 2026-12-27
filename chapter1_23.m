@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_23(visible,seed)
     % CHAPTER1_23   Learn an action distribution and evaluate its return.
     % [r,fig] = chapter1_23('off',23); disp(r.summary)
+    % The actor stores theta as a row. The gains in r.summary use the sign convention K = -theta.
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     if nargin<2, seed = 23; end
     r = lab.examples.cart_sac(seed);

@@ -59,14 +59,14 @@ classdef TestLearning < matlab.unittest.TestCase
             % With Pnext=100*I each independent GP standard deviation
             % contributes a row outer product. Isolate that term by
             % disabling both physical noise sources in this example.
-            H = diag([100 100 100 100 1]) + 100*(F'*F + useVariance*(G'*G));
+            Qk = diag([100 100 100 100 1]) + 100*(F'*F + useVariance*(G'*G));
             q = [zeros(4,1);U] + 100*(F'*(X(:,2)-Xd(2,:)') + useVariance*(G'*sigma));
-            expectedValue = J + 50*useVariance*sum(sigma.^2) - 0.5*q(5)^2/H(5,5);
+            expectedValue = J + 50*useVariance*sum(sigma.^2) - 0.5*q(5)^2/Qk(5,5);
             t.verifyGreaterThan(norm(mu),1e-3)
             t.verifyGreaterThan(norm(G(:,5)),1e-3)
             t.verifyEqual(X(:,2),sim+mu,AbsTol=1e-12)
-            t.verifyEqual(K,-H(5,1:4)/H(5,5),AbsTol=1e-8)
-            t.verifyEqual(d,-q(5)/H(5,5),AbsTol=1e-8)
+            t.verifyEqual(K,-Qk(5,1:4)/Qk(5,5),AbsTol=1e-8)
+            t.verifyEqual(d,-q(5)/Qk(5,5),AbsTol=1e-8)
             t.verifyEqual(info.localValue,expectedValue,AbsTol=1e-8)
         end
 

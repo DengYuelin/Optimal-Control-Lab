@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_13(visible)
     % CHAPTER1_13   Tilt to translate. Can the vehicle stay level in height?
     % r = chapter1_13(); lab.quad.replay(r)
+    % X(:,k) = [p_W; q_WB; v_W; omega_B]. U(:,k) gives front, left, rear and right thrusts (N).
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     m = lab.quad.model();
     h = 0.01;

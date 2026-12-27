@@ -1,6 +1,6 @@
 function d = noise_design(p)
-%NOISE_DESIGN  Observation contract and a steering jitter budget (lesson 2.5).
-% [xCG, yCG, yaw, vx, wheel], SI units, independent per control instant.
+    % NOISE_DESIGN   Observation contract and a steering jitter budget (lesson 2.6).
+    % [xCG, yCG, yaw, vx, wheel], SI units, independent per control instant.
     d.sigma = [.020 .020 .010 .030 .005];
     d.v = 2.4;
     d.seed = [2501 2502 2503];
@@ -9,7 +9,7 @@ function d = noise_design(p)
     d.budget = .5*3.2*p.Ts;
     d.target = lab.racing.tracking_design(p,d.v);
     d.base = d.target.feed;
-    % Keep the same straight design speed and feedforward as the 2.4 winner.
+    % Keep the same straight design speed and feedforward as the 2.5 winner.
     [A,B] = lab.racing.path_linearization(p,p.speeds(1),0);
     [Av,Bv] = lab.racing.path_linearization(p,d.v,0);
     Q = d.target.Q;
@@ -24,16 +24,16 @@ function d = noise_design(p)
         % First-order error of the rear point includes -lr*angular error.
         % Compare independently noisy measurements of the SAME straight state.
         sd = [K(1)*d.sigma(1) (K(2)-p.lr*K(1))*d.sigma(3) K(3)*d.sigma(5)];
-        variance = sd*sd';
-        jitter(j) = sqrt(2*variance);
+        Veta = sd*sd';
+        jitter(j) = sqrt(2*Veta);
         % Include feedback of previous noisy commands in a straight-line
-        % small-signal model at TEST speed. P = F*P*F' + variance*B*B'.
-        F = Av-Bv*K;
-        assert(max(abs(eig(F)))<1,'Steady covariance requires stable feedback.')
-        W = variance*(Bv*Bv');
-        P = reshape((eye(9)-kron(F,F))\W(:),3,3);
-        L = K*(F-eye(3));
-        closed(j) = sqrt(L*P*L'+((1+K*Bv)^2+1)*variance);
+        % small-signal model at TEST speed. Sigma = Acl*Sigma*Acl' + Veta*B*B'.
+        Acl = Av-Bv*K;
+        assert(max(abs(eig(Acl)))<1,'Steady covariance requires stable feedback.')
+        W = Veta*(Bv*Bv');
+        Sigma = reshape((eye(9)-kron(Acl,Acl))\W(:),3,3);
+        D = K*(Acl-eye(3));
+        closed(j) = sqrt(D*Sigma*D'+((1+K*Bv)^2+1)*Veta);
     end
     d.search = array2table([grid gains jitter closed],'VariableNames',...
         {'scaleM','Ky','Kpsi','Kdelta','directRad','closedRad'});

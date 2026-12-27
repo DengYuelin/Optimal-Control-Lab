@@ -1,11 +1,9 @@
-function [r,fig] = chapter2_07(visible,folder)
-%CHAPTER2_07  One linearized pass versus nonlinear receding horizons.
-%   [r,fig] = chapter2_07();           % bundled INI logs and MATLAB calculations
-%   lab.racing.replay_benchmark(r.pair)
-%   chapter2_07('on','results/advanced')  % use local simulations
-    if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
-    if nargin<2, folder = fullfile(fileparts(mfilename('fullpath')),'data','RCA2','advanced'); end
-    r = lab.racing.benchmark(7,folder);
-    fig = lab.racing.plot_benchmark(r,visible);
-    if nargout==0, disp(r.summary); end
+function [r,fig] = chapter2_07(varargin)
+    % CHAPTER2_07   Compare joint offline policies on the fixed section.
+    % [r,fig] = chapter2_07('off'); disp(r.summary)
+    [r,fig] = experiment2_06(varargin{:});
+    checks = readtable(fullfile(r.folder,'parity.csv'),'TextType','string');
+    r.parity = checks(ismember(checks.mode,["ilqr","ilqg"]),:);
+    assert(height(r.parity)==2 && all(r.parity.maxAbs<1e-6),'lab:PolicyReplay','Check both policy ports.')
+    if nargout==0, disp(r.parity); disp(r.summary); end
 end

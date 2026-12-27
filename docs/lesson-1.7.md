@@ -1,6 +1,6 @@
 # 1.7　自己求起摆动作
 
-[课程目录](curriculum.md#s1-7) · [上一节　一拍动作的长期影响](lesson-1.6.md) · [MATLAB 入口](../chapter1_07.m) · [下一节　起摆与接管](lesson-1.8.md)
+[课程目录](curriculum.md#s1-7) · [符号约定](notation.md) · [上一节　一拍动作的长期影响](lesson-1.6.md) · [MATLAB 入口](../chapter1_07.m) · [下一节　起摆与接管](lesson-1.8.md)
 
 **只告诉控制器从最低点静止出发，尽快接近直立，3 s 后尽量停稳。撤掉 1.5 的参考曲线，第一串力矩从哪里来？**
 
@@ -27,37 +27,37 @@ lab.examples.replay_pendulum(r)
 
 ### 一轮更新的四个动作
 
-1. **向前推。** 从给定初态按当前力矩 $\bar U$ 推出 $\bar X$，计算原问题的 $J$。
-2. **向后算。** 在每拍附近展开动力学和剩余代价，求前馈修正 $k_k$ 和局部反馈 $K_k$。
+1. **向前推。** 从给定初态按当前力矩 $\bar{\mathbf{U}}$ 推出 $\bar{\mathbf{X}}$，计算原问题的 $J$。
+2. **向后算。** 在每拍附近展开动力学和剩余代价，求前馈修正 $k_k$ 和局部反馈 $K_k$。这里的下标是时间拍，两个量在代码中分别是 `kseq(1,1,k)` 和 `Kseq(:,:,k)`。
 3. **试走一步。** 固定初态，重新运行非线性模型。前馈修正乘步长 $\alpha$，反馈针对试走时已经产生的状态偏差。
 4. **决定是否接受。** 新代价严格下降时保存新的状态与力矩，下一轮重新线性化。若整步过大就减半。若输入方向曲率不为正，或多次减半仍未改善，则增大正则项再倒推。
 
 [求解器](../+lab/+control/trajectory.m)和本节试步实验共用[同一段正向计算](../+lab/+control/trajectory_step.m)。注意代码把负号存进了两个增益。
 
 $$
-u_k^{\rm trial}=\bar u_k+\alpha k_k+K_k(x_k^{\rm trial}-\bar x_k).
+u_k^{\mathrm{new}}=\bar u_k+\alpha k_k+K_k\delta\mathbf{x}_k,\qquad \delta\mathbf{x}_k=\mathbf{x}^{\mathrm{new}}_k-\bar{\mathbf{x}}_k.
 $$
 
-1.5 写作 $\bar u-K\delta x$，这里写加号。若再人为减一次，就会把纠偏方向反过来。求解结束后，已接受的力矩是 `plan.U`，`plan.kseq` 是围绕最后轨迹算出的下一次修正，不能再无条件加一遍。
+1.5 的 TVLQR 用 $u_{\mathrm{ref},k}-K_k\mathbf{e}_k$ 跟踪给定参考。这里 $\bar{\mathbf{x}}_k$ 来自当前试算轨迹，$K_k$ 已含负号，用加号修正。起点下垂时，$\delta\mathbf{x}_1=\mathbf{0}$，但相对直立目标的角度误差仍是 $-\pi$。若再人为减一次，就会把纠偏方向反过来。求解结束后，已接受的力矩是 `plan.U`，`plan.kseq` 是围绕最后轨迹算出的下一次修正，不能再无条件加一遍。
 
 ## iLQR 和 DDP 到底差在哪里
 
-令 $z=[x^\mathsf{T},u]^\mathsf{T}$，$L=[A\ B]$，$v,P$ 分别是下一拍局部剩余代价的一阶、二阶导数。当前阶段代价为 $\ell$。在相同名义点和相同 $v,P$ 下，局部动作价值的一阶项为 $q_z=\ell_z+L^\mathsf{T}v$。二阶项的构造有一个区别。
+令 $\mathbf{s}_k=[\mathbf{x}_k^\top,u_k]^\top$，$F_k=[A_k\ B_k]$ 是一步映射 $F$ 在名义点的雅可比。记下一拍剩余代价的梯度、Hessian 为 $\mathbf{p}_{k+1},P_{k+1}$。对当前阶段代价 $\ell_k$ 也在同一点求导，局部动作价值的一阶项为 $\mathbf{q}_k=\nabla_{\mathbf{s}}\ell_k+F_k^\top\mathbf{p}_{k+1}$。二阶项记作 $\mathcal{Q}_k$，与状态权重 $Q$ 分开。
 
 $$
 \begin{aligned}
-Q_{zz}^{\rm iLQR}&=\ell_{zz}+L^\mathsf{T}PL,\\
-Q_{zz}^{\rm DDP}&=\ell_{zz}+L^\mathsf{T}PL+\sum_i v_i\,\nabla_z^2 F_i .
+\mathcal{Q}_k^{\mathrm{iLQR}}&=\nabla_{\mathbf{s}}^2\ell_k+F_k^\top P_{k+1}F_k,\\
+\mathcal{Q}_k^{\mathrm{DDP}}&=\mathcal{Q}_k^{\mathrm{iLQR}}+\sum_i (\mathbf{p}_{k+1})_i\,\nabla_{\mathbf{s}}^2 F^{(i)}.
 \end{aligned}
 $$
 
-iLQR 使用动力学的一阶近似。DDP 还保留了下一步状态对当前状态、动作的二阶导数。两者都将这个二次模型按状态与动作分块。考虑正则量 $\rho$，令 $G=Q_{uu}+\rho I$。当 $G$ 正定时，
+$F^{(i)}$ 是下一状态的第 $i$ 个分量。iLQR 使用动力学的一阶近似。DDP 还保留了下一步状态对当前状态、动作的二阶导数。两者都将这个二次模型按状态与动作分块。取正则量 $\rho$，令 $G_k=\mathcal{Q}_{uu,k}+\rho I$。这里 $q_{u,k}$ 是 $\mathbf{q}_k$ 的最后一项，$\mathcal{Q}_{ux,k}$ 是最后一行中的状态列。$G_k$ 正定时，
 
 $$
-k=-G^{-1}q_u,\qquad K=-G^{-1}Q_{ux}.
+k_k=-G_k^{-1}q_{u,k},\qquad K_k=-G_k^{-1}\mathcal{Q}_{ux,k}.
 $$
 
-把这组修正代回局部二次模型，可以继续向前一拍倒推。这里的 $v$ 对应局部优化过后续动作的剩余代价，1.6 的协态则沿固定的开环动作序列传播。
+把这组修正代回局部二次模型，可以继续向前一拍倒推。这里的 $\mathbf{p}_{k+1}$ 对应局部优化过后续动作的剩余代价，1.6 的协态则沿固定的开环动作序列传播。
 
 **为什么第一次两条曲线重合？** 本题半隐式单摆的非零动力学二阶项只来自 $\sin\theta$ 的曲率，均含 $\sin\theta$ 因子。零力矩初始轨迹始终有 $\theta=0$，额外项消失。两种方法第一次得到相同的动作，代价都降至 1738.55。沿新轨迹再倒推时，两串前馈修正的最大差已经约为 1.160 N·m。
 

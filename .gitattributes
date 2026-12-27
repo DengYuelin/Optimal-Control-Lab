@@ -3,3 +3,8 @@
 /racing/**/*.sh text eol=lf
 /docs/course-map.pdf binary
 /data/RCA2/**/*.csv text eol=lf
+*.m text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf

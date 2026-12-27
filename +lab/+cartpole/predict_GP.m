@@ -1,16 +1,16 @@
 function [mu, sigma, Jmu, Jsigma] = predict_GP(GP, S)
-%PREDICT_GP Predict one-step residuals and their latent standard deviations.
-%   S is 5-by-n with columns [p; theta; pdot; thetadot; force].
-%   mu and sigma are 4-by-n in physical units. sigma excludes observation
-%   noise. For the mean dynamics, add mu to the simulator prediction once.
-%   For model uncertainty, use diag(sigma(:,k)) as the discrete noise
-%   factor. It already has the units of a one-step state increment.
-%
-%   Jmu(:,:,k) and Jsigma(:,:,k) are the 4-by-5 query Jacobians at S(:,k).
-%   Their last columns are the derivatives with respect to commanded force.
-%   Request just mu in the forward rollout to skip the covariance solves.
-%
-%   See also train_GP.
+    % predict_GP   Predict one-step residuals and their latent standard deviations.
+    %   S is 5-by-n with columns [p; theta; v; omega; u].
+    %   mu and sigma are 4-by-n in physical units. sigma excludes observation
+    %   noise. For the mean dynamics, add mu to the simulator prediction once.
+    %   For model uncertainty, use diag(sigma(:,k)) as the discrete noise
+    %   factor. It already has the units of a one-step state increment.
+    %
+    %   Jmu(:,:,k) and Jsigma(:,:,k) are the 4-by-5 query Jacobians at S(:,k).
+    %   Their last columns are the derivatives with respect to commanded force.
+    %   Request just mu in the forward rollout to skip the covariance solves.
+    %
+    %   See also train_GP.
 
     arguments
         GP (1,1) struct

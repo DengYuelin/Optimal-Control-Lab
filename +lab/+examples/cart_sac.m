@@ -38,6 +38,7 @@ function r = cart_sac(seed)
     for j = 1:numel(names)
         r.runs(j) = evaluate(env,r.x0,controllers(j,:),spreads(j),noise,r.gamma,names(j));
     end
+    % Report Kp and Kv in the subtractive LQR convention, not actor coefficients.
     r.summary = table(names',-controllers(:,1),-controllers(:,2),spreads',...
         [r.runs.meanJ]',[r.runs.stdJ]',[r.runs.endRMS]',...
         'VariableNames',{'policy','Kp','Kv','stdN','meanJ','stdJ','endPositionRMS'});
@@ -60,7 +61,7 @@ function a = train(env,gamma,alpha,seed)
     batch = 192;
     replay = zeros(6,capacity);
     count = 0;
-    theta = [0 0];                 % mean force = theta*x
+    theta = [0 0];                 % theta stores a row; mean = theta*x = -K*x
     logStd = 0;
     target = zeros(7,2);
     history = zeros(iterations,4);

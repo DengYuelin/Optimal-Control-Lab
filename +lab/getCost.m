@@ -1,5 +1,5 @@
 function J = getCost(X,U,p)
-    % GETCOST   The same external score applies to every controller.
+    % getCost   The same external score applies to every controller.
     % U contains commanded inputs. The disturbance does not incur effort.
     % Change only p.Uref if you want to penalize deviations from feedforward.
     assert(isequal(size(X),size(p.Xref)) && isequal(size(U),size(p.Uref)) ...

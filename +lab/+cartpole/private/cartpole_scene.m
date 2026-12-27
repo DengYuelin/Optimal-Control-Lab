@@ -1,7 +1,7 @@
 function scene = cartpole_scene(fig,position,l,xRange,forceMax)
-% CARTPOLE_SCENE Build the same mechanism for a live step or a saved replay.
-%   The dimensions below are in metres. The cart is illustrative. The
-%   distance from the pivot to the centre of the bob is exactly l.
+    % CARTPOLE_SCENE   Build the same mechanism for a live step or a saved replay.
+    %   The dimensions below are in metres. The cart is illustrative. The
+    %   distance from the pivot to the centre of the bob is exactly l.
     c.bg      = [10 21 33]/255;
     c.white   = [238 246 251]/255;
     c.muted   = [156 180 199]/255;

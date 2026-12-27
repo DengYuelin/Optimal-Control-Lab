@@ -9,9 +9,9 @@ function d = difference(x,ref)
         flip(k) = q(i,k)<0;
     end
     q(:,flip) = -q(:,flip);
-    v = q(2:4,:);
-    n = vecnorm(v);
+    qVec = q(2:4,:);
+    n = vecnorm(qVec);
     scale = 2*atan2(n,q(1,:))./max(n,eps);
     scale(n<1e-8) = 2;
-    d = [x(1:3,:)-ref(1:3,:);v.*scale;x(8:13,:)-ref(8:13,:)];
+    d = [x(1:3,:)-ref(1:3,:);qVec.*scale;x(8:13,:)-ref(8:13,:)];
 end

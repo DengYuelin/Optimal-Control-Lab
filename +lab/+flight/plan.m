@@ -70,6 +70,7 @@ function best = plan(x,t,c)
     weights = c.weight;
     previous = s;
     backwards = zeros(size(n));
+    % At tick k, step i uses u_(k+i-1|k) and scores the position at k+i.
     for i = 1:H
         live = (i<=n);
         a = (meanA+slope.*((n+1)/2-i)).*live;
@@ -123,7 +124,7 @@ function best = plan(x,t,c)
     best.score = score;
     best.feasible = ok(j);
     best.future = finish(j);
-    best.source = index(j);
+    best.source = index(j);  % One-based history column; 0 means no history target.
     best.steps = n(j);
     best.value = value(j);
     best.count = nnz(ok);

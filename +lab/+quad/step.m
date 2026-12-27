@@ -1,7 +1,8 @@
 function Y = step(X,U,h,m)
     % STEP   Hold the four thrusts for h seconds. Columns are independent.
-    % X = [world p; unit q, body to world; world v; body omega].
+    % X = [world p; unit q_WB, scalar first; world v; body omega].
     % Use midpoint angular velocity and half-step thrust direction.
+    % U = four thrusts (N). Wrench = [total thrust (N); body torque (N m)].
     wrench = m.mix*U;
     torque = wrench(2:4,:);
     w = X(11:13,:);

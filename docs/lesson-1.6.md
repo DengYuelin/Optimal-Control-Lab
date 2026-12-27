@@ -1,18 +1,18 @@
 # 1.6　一拍动作的长期影响
 
-[课程目录](curriculum.md#s1-6) · [上一节　沿起摆轨迹纠偏](lesson-1.5.md) · [MATLAB 入口](../chapter1_06.m) · [下一节　自己求起摆动作](lesson-1.7.md)
+[课程目录](curriculum.md#s1-6) · [符号约定](notation.md) · [上一节　沿起摆轨迹纠偏](lesson-1.5.md) · [MATLAB 入口](../chapter1_06.m) · [下一节　自己求起摆动作](lesson-1.7.md)
 
 **把第一拍力矩从 0 增加到 0.1 N·m，后面 59 拍一律不动。** 第一拍多花了一点力，但 3 s 后的位置也跟着变了。这一改到底值不值？如果把 60 个动作都问一遍，需要从头跑 60 次吗？
 
 ## 从给定路线到给定目标
 
-沿用 1.5 的半隐式欧拉，采样周期 0.05 s。现在只给初态 $x_0=[0,0]^\mathsf{T}$ 和直立目标 $x^*=[\pi,0]^\mathsf{T}$。摆从静止下垂出发，关节力矩暂不限幅。1.6 和 1.7 共用[同一道题](../+lab/+examples/pendulum_target.m)。
+沿用 1.5 的半隐式欧拉，采样周期 0.05 s。现在只给初态 $\mathbf{x}_1=[0,0]^\top$ 和直立目标 $\mathbf{x}_{\mathrm{ref},k}=[\pi,0]^\top$。摆从静止下垂出发，关节力矩暂不限幅。1.6 和 1.7 共用[同一道题](../+lab/+examples/pendulum_target.m)。
 
-设 $H=60$，$x_{k+1}=F(x_k,u_k)$，$e_k=x_k-x^*$，代价为
+设 $H=60$，$N=61$，$\mathbf{x}_{k+1}=F(\mathbf{x}_k,u_k)$，$\mathbf{e}_k=\mathbf{x}_k-\mathbf{x}_{\mathrm{ref},k}$，代价为
 
 $$
-J(U)=\sum_{k=0}^{H-1}\underbrace{\tfrac12(e_k^\mathsf{T}Qe_k+u_k^\mathsf{T}Ru_k)}_{\ell_k}
-   +\underbrace{\tfrac12 e_H^\mathsf{T}Q_f e_H}_{\phi(x_H)}.
+J(\mathbf{U})=\sum_{k=1}^{H}\underbrace{\tfrac12(\mathbf{e}_k^\top Q\mathbf{e}_k+R u_k^2)}_{\ell_k}
+   +\underbrace{\tfrac12 \mathbf{e}_N^\top Q_f\mathbf{e}_N}_{\phi(\mathbf{x}_N)}.
 $$
 
 取 $Q=\operatorname{diag}(5,1)$，$R=0.5$，$Q_f=\operatorname{diag}(300,30)$。过程也鼓励接近直立，动作项按完整力矩计分。代码里 `p.Xref` 每列都写着目标，摆不可能一开始就在那里。
@@ -29,7 +29,7 @@ disp(r.kick([11 22 31],:))       % 首拍分别改变 -1、+0.1、+1 N·m
 
 ## 先做一个可以验算的预测
 
-原始总成本约为 2386.6。首拍的直接导数 $R u_0=0$，但实测总代价导数约为 **−5.104 / (N·m)**。图 A、B 对应下面的实验。每次都从原初态重新推演，改变的是首拍力矩本身，后续没有反馈替我们补偿。
+原始总代价约为 2386.6。首拍的直接导数 $R u_1=0$，但实测总代价导数约为 **−5.104 / (N·m)**。图 A、B 对应下面的实验。每次都从原初态重新推演，改变的是首拍力矩本身，后续没有反馈替我们补偿。
 
 | 首拍改变量（N·m） | 末端角度改变量（rad） | 一阶预测 $\Delta J$ | 非线性推演 $\Delta J$ |
 |---:|---:|---:|---:|
@@ -59,35 +59,35 @@ $$
 
 ## 第二步，沿时间倒推协态
 
-在离散优化问题里，每个 $x_{k+1}$ 都受上一拍动力学约束。给每条等式配一个乘子 $\lambda_{k+1}$，采用如下符号约定
+在离散优化问题里，每个 $\mathbf{x}_{k+1}$ 都受上一拍动力学约束。给每条等式配一个乘子 $\boldsymbol{\lambda}_{k+1}$，采用如下符号约定
 
 $$
-\mathcal L=J+\sum_{k=0}^{H-1}\lambda_{k+1}^\mathsf{T}
-\left(F(x_k,u_k)-x_{k+1}\right).
+\mathcal{L}=J+\sum_{k=1}^{H}\boldsymbol{\lambda}_{k+1}^\top
+\left(F(\mathbf{x}_k,u_k)-\mathbf{x}_{k+1}\right).
 $$
 
-对末端 $x_H$ 和中间状态求驻值条件，可以消去状态变化对总代价的间接影响。再对动作求导，就得到
+对末端 $\mathbf{x}_N$ 和中间状态求驻值条件，可以消去状态变化对总代价的间接影响。再对动作求导，就得到
 
 $$
 \begin{aligned}
-\lambda_H &= Q_f e_H,\\
-\lambda_k &= Qe_k+A_k^\mathsf{T}\lambda_{k+1},\\
-g_k=\frac{dJ}{du_k} &= Ru_k+B_k^\mathsf{T}\lambda_{k+1}.
+\boldsymbol{\lambda}_N &= Q_f\mathbf{e}_N,\\
+\boldsymbol{\lambda}_k &= Q\mathbf{e}_k+A_k^\top \boldsymbol{\lambda}_{k+1},\\
+g_k=\frac{dJ}{du_k} &= Ru_k+B_k^\top \boldsymbol{\lambda}_{k+1}.
 \end{aligned}
 $$
 
-- $\lambda_k$ 是从这一拍开始、后续动作固定时，剩余代价对当前状态的敏感度。末端先算好，再从 $H-1$ 递推到 0。初态已固定，$\lambda_0$ 可用于分析初态变化。
-- $Ru_k$ 是当前动作的直接代价导数。$B_k^\mathsf{T}\lambda_{k+1}$ 是动作经过下一状态影响未来的部分。图 C 给出直接项和两者之和。
-- 这组方程来自离散等式约束的 KKT 条件，也可以用离散极小值原理（PMP）的哈密顿量 $\mathcal H_k=\ell_k+\lambda_{k+1}^\mathsf{T}F$ 来读。协态取 $\partial_x\mathcal H_k$，梯度取 $\partial_u\mathcal H_k$。在无约束的可微局部最优解处还需 $g_k=0$。当前试验序列离驻点很远。
+- $\boldsymbol{\lambda}_k$ 是从这一拍开始、后续动作固定时，剩余代价对当前状态的敏感度。末端先算好，再从 $k=H$ 递推到 $k=1$。初态已固定，$\boldsymbol{\lambda}_1$ 可用于分析初态变化。
+- $Ru_k$ 是当前动作的直接代价导数。$B_k^\top \boldsymbol{\lambda}_{k+1}$ 是动作经过下一状态影响未来的部分。图 C 给出直接项和两者之和。
+- 这组方程来自离散等式约束的 KKT 条件，也可以用离散极小值原理（PMP）的哈密顿量 $\mathcal{H}_k=\ell_k+\boldsymbol{\lambda}_{k+1}^\top F$ 来读。协态取 $\nabla_{\mathbf{x}}\mathcal{H}_k$，梯度取 $\partial_u\mathcal{H}_k$。在无约束的可微局部最优解处还需 $g_k=0$。当前试验序列离驻点很远。
 
 一次正向保存轨迹、一次反向传递协态，就能同时得到 60 个梯度。这和 1.5 的倒推都用到了 $A_k,B_k$。1.5 要为偏差选反馈，此处只问**后续指令固定时**，改变一拍的后果。
 
 ## 第三步，用独立的整段推演核验
 
-沿第 $k$ 个动作方向 $d_k$ 各加减一次 $\epsilon$，每次都重新计算 60 拍和终端代价。
+沿只改变第 $k$ 个动作的单位方向 $\mathbf{d}_k$ 各加减一次 $\epsilon$，每次都重新计算 60 拍和终端代价。
 
 $$
-g^{\rm FD}_k=\frac{J(U+\epsilon d_k)-J(U-\epsilon d_k)}{2\epsilon}.
+g^{\mathrm{FD}}_k=\frac{J(\mathbf{U}+\epsilon\mathbf{d}_k)-J(\mathbf{U}-\epsilon\mathbf{d}_k)}{2\epsilon}.
 $$
 
 每种步长需要 120 次整段推演。图 D 所示的扫描专门用于验算。取 $\epsilon=10^{-4}$ N·m 时，60 个分量的最大绝对差约为 $4.0\times10^{-9}$。步长减到 $10^{-9}$ 后，差值反而增至约 $4.3\times10^{-4}$。步长过大时受非线性影响，过小时相近的总代价相减损失有效数字。

@@ -1,6 +1,6 @@
 function [next,motion,alpha,force] = lateral_step(z,vx,delta,q,model)
-%LATERAL_STEP  Initial body-frame state z = [lateral speed, yaw rate].
-% motion acts over this interval. The returned next state acts next interval.
+    % LATERAL_STEP   Initial body-frame state z = [lateral speed, yaw rate].
+    % motion acts over this interval. The returned next state acts next interval.
     if vx<q.minV || model=="kinematic"
         yawRate = vx*tan(delta)/(q.lf+q.lr);
         motion = [q.lr*yawRate yawRate];

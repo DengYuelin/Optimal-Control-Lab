@@ -1,6 +1,6 @@
 function obj = pendulum(m,l,dt)
     % PENDULUM   Point mass with theta = 0 down, theta = pi upright.
-    % x = [theta; tdot] in rad and rad/s. Input u is a torque in N m.
+    % x = [theta; omega] in rad and rad/s. Input u is a torque in N m.
     % [xnext,A,B,D2] = obj.step(x,u) differentiates the sampled step.
     if nargin < 1, m = 1; end
     if nargin < 2, l = 1; end
@@ -21,8 +21,8 @@ function [xnext,A,B,D2] = take_step(x,u,obj)
     % Semi-implicit Euler uses the new velocity in the angle update.
     h = obj.dt;
     g_l = obj.g/obj.l;
-    tdot = x(2) + h*(u/obj.I - g_l*sin(x(1)));
-    xnext = [x(1) + h*tdot; tdot];
+    omegaNext = x(2) + h*(u/obj.I - g_l*sin(x(1)));
+    xnext = [x(1) + h*omegaNext; omegaNext];
     if nargout < 2, return; end
 
     a = -g_l*cos(x(1));

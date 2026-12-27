@@ -1,6 +1,12 @@
 function fig = plot_benchmark(r,visible)
-%PLOT_BENCHMARK  Each dashboard compares independent, fully scored INI runs.
-    n = r.lesson;
+    % PLOT_BENCHMARK   Each dashboard compares independent, fully scored INI runs.
+    if nargin<2, visible = get(groot,'DefaultFigureVisible'); end
+    % Pre-migration MAT files stored the original ID only in r.lesson.
+    if ~isfield(r,'experiment')
+        r.experiment = r.lesson;
+        r.lesson = lab.racing.experiment_lesson(r.experiment);
+    end
+    n = r.experiment;
     if n<=8, fig = lab.racing.plot_horizon(r,visible); return; end
     if n<=11, fig = lab.racing.plot_lap(r,visible); return; end
     a = r.pair.runs{1};
@@ -11,9 +17,9 @@ function fig = plot_benchmark(r,visible)
     headings = ["同一份 GP，什么时候重算动作？","学会预测，还是记住出弯后的代价？",...
         "模型修正和历史终端条件能互补吗？","从策略训练到完整地图","陌生路面上的首次表现与追加练习"];
     fig = figure('Visible',visible,'Color','w','Position',[40 60 1270 775],...
-        'Name',sprintf('2.%d  |  RCA2',n),'NumberTitle','off');
+        'Name',sprintf('2.%d  |  RCA2',r.lesson),'NumberTitle','off');
     tl = tiledlayout(fig,2,2,'Padding','compact','TileSpacing','compact');
-    title(tl,sprintf('2.%d    %s',n,headings(n-11)),'FontSize',18)
+    title(tl,sprintf('2.%d    %s',r.lesson,headings(n-11)),'FontSize',18)
     for i = 1:4
         ax(i) = nexttile(tl); %#ok<AGROW>
         hold(ax(i),'on')
@@ -29,7 +35,7 @@ function fig = plot_benchmark(r,visible)
             ylim(ax(1),[0 120]), xlim(ax(1),[.3 2.7])
             set(ax(1),'XTick',1:2,'XTickLabel',{'航向误差变化率','纵向加速度'})
             caption(ax(1),'A    独立验证圈的单步预测','相对 RMSE (%)')
-            byDistance(ax(2),a,b,'ey',100,labels,[24 44])
+            byDistance(ax(2),a,b,'ey',100,labels,[24 44],'中线里程 (m)')
             caption(ax(2),'B    同一份 GP，种子 1211','横向偏差 (cm)')
             methods = ["ilqg" "gpilqg" "mpc" "gpmpc" "margin"];
             names = {'iLQG','GP-iLQG','MPC','GP-MPC','增加余量'};
@@ -47,7 +53,7 @@ function fig = plot_benchmark(r,visible)
             m = r.memory;
             plot(ax(1),m(:,1),m(:,6),'LineWidth',2)
             xline(ax(1),25.1,':'), xline(ax(1),39.5,':')
-            xlabel(ax(1),'中线里程 (m)')
+            xlabel(ax(1),'基线里程 (m)')
             caption(ax(1),'A    成功圈提供的终端代价','距终点剩余时间 (s)')
             byDistance(ax(2),a,b,'v',1,labels,[25.1 39.5])
             plot(ax(2),m(:,1),m(:,4),'--','Color',[.48 .48 .48],...
@@ -55,7 +61,7 @@ function fig = plot_benchmark(r,visible)
             xline(ax(2),31,':','换向','HandleVisibility','off')
             caption(ax(2),'B    首轮实速，灰色为历史速度','纵向车速 (m/s)')
             byDistance(ax(3),a,b,'ey',100,labels,[25.1 39.5])
-            caption(ax(3),'C    自主选线，允许偏离中线','相对中线位置 (cm)')
+            caption(ax(3),'C    自主选线，允许偏离中线','相对基线的后轴偏移 (cm)')
             select = t.round==0 & ismember(t.mode,["gp","lmpc"]);
             bar(ax(4),[t.entryS(select) t.exitS(select)],'stacked','EdgeColor','none')
             set(ax(4),'XTick',1:2,'XTickLabel',labels,'XLim',[.4 2.6])
@@ -95,7 +101,7 @@ function fig = plot_benchmark(r,visible)
             byDistance(ax(3),a,b,'v',1,labels,[0 98])
             caption(ax(3),'C    完整 INI 地图，同一策略','纵向车速 (m/s)')
             byDistance(ax(4),a,b,'ey',100,labels,[55 78])
-            caption(ax(4),'D    局部放大   /   不给策略真实附着','相对中线位置 (cm)')
+            caption(ax(4),'D    局部放大   /   不给策略真实附着','相对基线的后轴偏移 (cm)')
         case 16
             methods = ["ilqg" "gpilqg" "mpc" "gpmpc" "mpcc" "gprace" "lmpc" "fusion" "sac"];
             names = ["iLQG" "GP-iLQG" "MPC" "GP-MPC" "MPCC" "GP 竞速" "LMPC" "融合" "SAC"];
@@ -110,7 +116,7 @@ function fig = plot_benchmark(r,visible)
             plot(ax(3),a.t(end),a.s(end),'x','Color',color(3,:),'LineWidth',2,...
                 'MarkerSize',11,'HandleVisibility','off')
             xlabel(ax(3),'时间 (s)')
-            caption(ax(3),'C    SAC   /   μ = 0.53，碰墙即停止','累计里程 (m)')
+            caption(ax(3),'C    SAC   /   μ = 0.53，碰墙即停止','基线里程 (m)')
             legend(ax(3),[first post],labels,'Location','southoutside',...
                 'Orientation','horizontal','Box','off')
             byDistance(ax(4),r.loose,r.reserve,'slip',180/pi,["原附着预算" "保守预算"],[10 15])
@@ -120,10 +126,11 @@ function fig = plot_benchmark(r,visible)
     set(findall(fig,'Type','axes'),'FontSize',11,'GridAlpha',.13)
 end
 
-function byDistance(ax,a,b,name,scale,labels,window)
+function byDistance(ax,a,b,name,scale,labels,window,station)
+    if nargin<8, station = '基线里程 (m)'; end
     plot(ax,a.s,scale*a.(name),'LineWidth',1.8)
     plot(ax,b.s,scale*b.(name),'LineWidth',1.8)
-    xlim(ax,window), xlabel(ax,'中线里程 (m)')
+    xlim(ax,window), xlabel(ax,station)
     key(ax,labels)
 end
 

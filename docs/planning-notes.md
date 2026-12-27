@@ -1,8 +1,8 @@
 # RCA2 全圈地图与参考生成
 
-[地图提取](../+lab/+racing/lap_map.m) · [MATLAB 规划器](../+lab/+racing/lap_plan.m) · [C++ 规划器](../racing/lesson29/lap_plan.hpp) · [数值核对](../racing/lesson29/check.cpp)
+[地图提取](../+lab/+racing/lap_map.m) · [符号约定](notation.md) · [MATLAB 规划器](../+lab/+racing/lap_plan.m) · [C++ 规划器](../racing/lesson29/lap_plan.hpp) · [数值核对](../racing/lesson29/check.cpp)
 
-> 本手册对应正式教材 [2.13](curriculum.md#s2-13)。下文沿用原赛车实验 2.1–2.16 的编号，运行命令不变。 [新旧编号对照](experiment-index.md)
+> 本手册对应 [2.13](lesson-2.13.md)。文件夹沿用原实验 2.9 的编号，见[新旧编号对照](experiment-index.md)。
 
 ## 只给地图，怎样确定这一圈走哪条路？
 
@@ -21,22 +21,22 @@ disp(max(abs(p(:,1)-wet(:,1))))            % 固定走线时应为 0
 
 ## 给定边界，怎样轻量地减小急弯？
 
-设几何基线为 $c_i$，将 $c_{i+1}-c_{i-1}$ 归一化后左转 90° 得到 $n_i$。待求的赛线为 $c_i+d_i n_i$，正偏移表示向左。限幅同时保留 0.35 m 的侧向余量，并把偏移幅值限制到 0.40 m，以降低开口和大偏移对局部近似的影响。两项都是教学设计值，不能替代车身碰撞检查。
+设几何基线为 $\mathbf{c}_i$，将 $\mathbf{c}_{i+1}-\mathbf{c}_{i-1}$ 归一化后左转 90° 得到 $\mathbf{n}_i$。待求的赛线为 $\mathbf{c}_i+d_i \mathbf{n}_i$，正偏移表示向左。偏移量 $d_i$ 对应 2.13 的 $e_{y,\mathrm{ref}}(s_i)$。限幅同时保留 0.35 m 的侧向余量，并把偏移幅值限制到 0.40 m，以降低开口和大偏移对局部近似的影响。两项都是教学设计值，不能替代车身碰撞检查。
 
-沿基线弧长的小偏移使曲率近似变成 $\kappa+d''+\kappa^2 d$。令 $h$ 为平均点距，$b_i=n_i^\top(c_{i+1}+c_{i-1}-2c_i)\approx h^2\kappa_i$。将循环差分算子写成
+沿基线弧长的小偏移使曲率近似变成 $\kappa+d''+\kappa^2 d$。令 $\Delta s_{\mathrm{grid}}$ 为平均点距，$b_i=\mathbf{n}_i^\top(\mathbf{c}_{i+1}+\mathbf{c}_{i-1}-2\mathbf{c}_i)\approx (\Delta s_{\mathrm{grid}})^2\kappa_i$。将循环差分算子写成
 
 $$
-(A d)_i=d_{i+1}+d_{i-1}+\left[(b_i/h)^2-2\right]d_i .
+(A\mathbf{d})_i=d_{i+1}+d_{i-1}+\left[(b_i/\Delta s_{\mathrm{grid}})^2-2\right]d_i .
 $$
 
-用 800 步加速投影梯度法近似求解 $\min_d \frac12\|b+A d\|^2+\frac{0.0002}{2}\|d\|^2$。偏移惩罚和固定迭代次数按 0.10 m 网格选取。最后从新走线的相邻弦段重新计算实际离散曲率。RCA2 上最大曲率绝对值从约 1.50 降到 1.14 m$^{-1}$，新走线长约 99.55 m。平滑和绕远可以同时发生。该规划器没有求解全圈最短时间问题。
+用 800 步加速投影梯度法近似求解 $\min_{\mathbf{d}} \frac12\|\mathbf{b}+A\mathbf{d}\|^2+\frac{0.0002}{2}\|\mathbf{d}\|^2$。偏移惩罚和固定迭代次数按 0.10 m 网格选取。最后从新走线的相邻弦段重新计算实际离散曲率。RCA2 上最大曲率绝对值从约 1.50 降到 1.14 $\mathrm{m}^{-1}$，新走线长约 99.55 m。平滑和绕远可以同时发生。该规划器没有求解全圈最短时间问题。
 
 ## 沿选好的线加速和刹车
 
-`p` 的三列分别是左移量、目标车速和新线的曲率。设附着系数为 $\mu$，横向利用系数 $\eta$ 默认 0.76，速度上限默认 3.4 m/s。由 $v^2|\kappa|\leq\eta\mu g$ 先得到局部限速。再用沿新线的距离 $\Delta s_i$ 做两个方向的扫描。
+`p` 的三列分别是左移量、目标车速和新线的曲率。设附着系数为 $\mu$，横向利用系数 $\eta$ 默认 0.76，速度上限默认 3.4 m/s。下文 $\kappa$ 是新走线的曲率，$v_x$ 是规划车速。由 $v_x^2|\kappa|\leq\eta\mu g$ 先得到局部限速。再用沿新线的距离 $\Delta s_i$ 做两个方向的扫描。
 
-- 正向限制下一点可达到的速度，$v_{i+1}^2\le v_i^2+2a_{\rm drive}\Delta s_i$。
-- 反向限制进入下一弯前的速度，$v_i^2\le v_{i+1}^2+2a_{\rm brake}\Delta s_i$。
+- 正向限制下一点可达到的速度，$v_{x,i+1}^2\le v_{x,i}^2+2a_{\mathrm{drive}}\Delta s_i$。
+- 反向限制进入下一弯前的速度，$v_{x,i}^2\le v_{x,i+1}^2+2a_{\mathrm{brake}}\Delta s_i$。
 
 驱动上限取 $2.5$ m/s² 与 $0.52\eta\mu g$ 中较小者，制动上限取 $3.5$ m/s² 与 $0.65\eta\mu g$ 中较小者。两者都不超过预留的纵向附着 $\mu g\sqrt{1-\eta^2}$。首尾相连，正反向各扫两遍，让终点前的限速也能影响起点后的计划。这里是稳态循环速度曲线，静止起步的瞬态由控制器处理。
 

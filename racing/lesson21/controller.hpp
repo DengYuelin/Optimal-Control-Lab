@@ -26,7 +26,7 @@ struct Match {
 
 struct Command {
     Match match;
-    double delta, acceleration;
+    double delta, acceleration; // steering target [rad], acceleration [m/s^2]
 };
 
 // Fixed-rate, allocation-free step. No simulator objects or Python headers.
@@ -34,6 +34,8 @@ class Controller {
 public:
     Controller(Tuning tuning, const std::vector<Point>& path);
     void reset() noexcept;
+    // Read-only state after step(), for cross-language replay only.
+    std::array<double, 3> memory() const noexcept { return {lateral_, speed_, previous_}; }
     Match project(Observation obs) const;  // read-only, also for scoring
     Command step(Observation obs, double target);
 

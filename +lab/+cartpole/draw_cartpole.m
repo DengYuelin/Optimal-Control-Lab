@@ -1,9 +1,9 @@
 function hFig = draw_cartpole(x,u,obj)
-% DRAW_CARTPOLE Draw one state. Keep the original draw_cartpole(x,u) call.
-%   x = [p; theta; pdot; tdot], with theta = 0 pointing straight down.
-%   u is the applied force in newtons. Pass obj as a third input to draw
-%   a pole of length obj.l instead of the original nominal 1 m.
-%   Use play_cartpole for a complete trajectory, measurements and video.
+    % DRAW_CARTPOLE   Draw one state. Keep the original draw_cartpole(x,u) call.
+    %   x = [p; theta; v; omega], with theta = 0 pointing straight down.
+    %   u is the applied force in newtons. Pass obj as a third input to draw
+    %   a pole of length obj.l instead of the original nominal 1 m.
+    %   Use play_cartpole for a complete trajectory, measurements and video.
 
     if nargin < 3, obj.l = 1; end
     persistent fig scene poleLength readout

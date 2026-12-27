@@ -1,7 +1,7 @@
 function geom = lap_map()
-%LAP_MAP  Reconstruct RCA2 geometry from the occupancy image and start grid.
-% Rows [x y leftWidth rightWidth] in metres. The end wraps to row one.
-% Requires Image Processing Toolbox. No supplied centreline or waypoints.
+    % LAP_MAP   Reconstruct RCA2 geometry from the occupancy image and start grid.
+    % Rows [x y leftWidth rightWidth] in metres. The end wraps to row one.
+    % Requires Image Processing Toolbox. No supplied centreline or waypoints.
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     raw = flipud(imread(fullfile(root,'data','RCA2','RCA2.png')));
     % RCA2.yaml. Positive x is right, positive y up.

@@ -1,5 +1,6 @@
 function r = track_mpc(p,plan,opts,H,push,plant)
     % TRACK_MPC   Compare a fixed feedback policy (H=0) with H-step MPC.
+    % H is the requested MPC lookahead. The full record has N-1 commands.
     % Both measure the state exactly. Only the simulator sees push and plant.
     validateattributes(H,{'numeric'},{'scalar','integer','nonnegative','finite'})
     N = size(p.Xref,2);

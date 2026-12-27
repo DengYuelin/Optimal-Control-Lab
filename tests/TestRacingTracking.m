@@ -82,7 +82,7 @@ classdef TestRacingTracking < matlab.unittest.TestCase
         end
 
         function bundledRuns(t)
-            [r,f] = chapter2_04('off');
+            [r,f] = chapter2_05('off');
             t.addTeardown(@() close(f))
             t.verifyEqual(height(r.summary),30)
             z = [0;deg2rad(3);0];

@@ -3,7 +3,8 @@ function [m,gp] = remember(a,c)
     if ~a.valid
         error('lab:FlightHistory','Only successful flights have a cost to go.')
     end
-    % Start from the next recorded state just as in the predicted stage.
+    % V(1) is the cost of the entire recorded flight. V(end) is zero.
+    % Stage i uses U(:,i) and the next position in X(1:3,i+1).
     [p,t] = lab.flight.path(a.s(2:end));
     e = a.X(1:3,2:end)-p;
     lag = sum(e.*t,1)./vecnorm(t);

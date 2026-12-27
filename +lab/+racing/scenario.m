@@ -1,6 +1,6 @@
 function p = scenario()
-%SCENARIO  Lesson 2.1, sim1 geometry, ideal actuators and the RCA2 centreline.
-% Distances in metres, angles in radians, time in seconds. Left is positive.
+    % SCENARIO   Lesson 2.1, sim1 geometry, ideal actuators and the RCA2 centreline.
+    % Distances in metres, angles in radians, time in seconds. Left is positive.
     p.L = 0.256;
     p.lr = 0.12137;
     p.length = 0.41;
@@ -32,7 +32,7 @@ function p = scenario()
     p.xy = xy(order(keep),:);
     p.ds = diff(p.s);
     p.tan = diff(p.xy)./p.ds;
-    % Lesson 2.4 uses a continuous heading at a shared polyline vertex.
+    % Lesson 2.5 uses a continuous heading at a shared polyline vertex.
     p.midS = p.s(1:end-1)+p.ds/2;
     p.midYaw = unwrap(atan2(p.tan(:,2),p.tan(:,1)));
     p.first = find(p.s<=p.s0,1,'last');

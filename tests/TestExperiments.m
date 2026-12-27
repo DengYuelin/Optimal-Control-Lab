@@ -81,12 +81,12 @@ classdef TestExperiments < matlab.unittest.TestCase
         end
 
         function handKalmanUpdate(t)
-            % x^- = [2;1], P^- = diag([2 3]), innovation = [3;-4].
-            [x,P,L] = lab.control.kalman_step([2;0],eye(2),1,[5;-3],...
+            % xhat^- = [2;1], Pi^- = diag([2 3]), innovation = [3;-4].
+            [xhat,Pi,Ke] = lab.control.kalman_step([2;0],eye(2),1,[5;-3],...
                 eye(2),[0;1],diag([1 2]),diag([1 1]));
-            t.verifyEqual(L,diag([2/3 3/4]),AbsTol=1e-12)
-            t.verifyEqual(x,[4;-2],AbsTol=1e-12)
-            t.verifyEqual(P,L,AbsTol=1e-12)
+            t.verifyEqual(Ke,diag([2/3 3/4]),AbsTol=1e-12)
+            t.verifyEqual(xhat,[4;-2],AbsTol=1e-12)
+            t.verifyEqual(Pi,Ke,AbsTol=1e-12)
         end
 
         function scalarAndTwoInputPlant(t)

@@ -1,105 +1,47 @@
-function [r,fig] = chapter2_03(visible,folder)
-%CHAPTER2_03  Does knowing the front wheel angle determine the yaw rate?
-%   [r,fig] = chapter2_03();                 % bundled logs, no WSL needed
-%   chapter2_03('on','results/lesson-2.3')    % use new steering pulses
-%   lab.racing.play_dynamics(r)               % examine a steering reversal
+function [r,fig] = chapter2_03(visible,folder,exchangeFolder)
+    % CHAPTER2_03   Four clocks: physics, packet exchange, control and delay.
+    % [r,fig] = chapter2_03('off'); disp(r.physics); disp(r.exchange)
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
-    data = fullfile(fileparts(mfilename('fullpath')),'data','RCA2');
-    if nargin<2, folder = data; end
-    p = lab.racing.scenario();
-    q = lab.racing.tire_params(p);
-    models = ["kinematic","linear","bounded"];
-    cases = lab.racing.timing_cases();
-    cases = cases(ismember([cases.id],["servo","servo20"]));
-
-    % Keep the measured inputs identical for all three predictions.
-    % In a separate experiment, let each plant drive its own feedback loop.
-    j = 0;
-    for v = p.speeds
-        for c = cases'
-            j = j+1;
-            prefix = "ini";
-            if c.id=="servo20", prefix = c.id; end
-            file = fullfile(data,sprintf('%s-%.1f.csv',prefix,v));
-            a = lab.racing.read_ini(file,v,p,c);
-            [traces(j),scores{j}] = compareYaw(a,c,q,models); %#ok<AGROW>
-            for m = models
-                sim = lab.racing.rollout(p,v,c,m);
-                runs(j).(m) = sim; %#ok<AGROW>
-            end
-            runs(j).ini = a;
-            outcomes{j} = compareLoops(runs(j),c,[models "ini"]); %#ok<AGROW>
+    if nargin<2, folder = ''; end
+    if nargin<3, exchangeFolder = fullfile(fileparts(mfilename('fullpath')),'data','RCA2'); end
+    [r,fig] = experiment2_02(visible,folder);
+    % The vehicle in INI holds its 10 ms step. Vary only the integrator
+    % inside the classroom bicycle with an explicit servo rate equation.
+    item = r.cases([r.cases.id]=="servo");
+    rows = cell(8,1);
+    k = 0;
+    for v = r.p.speeds
+        for h = [20 10 5 2.5]
+            p = r.p;
+            p.dt = h/1000;
+            a = lab.racing.rollout(p,v,item);
+            k = k+1;
+            rows{k} = table(v,h,a.status,a.t(end),a.s(end),...
+                'VariableNames',{'target','stepMs','status','seconds','stopM'});
         end
     end
-    r.p = p;
-    r.q = q;
-    r.yaw = vertcat(scores{:});
-    r.traces = traces;
-    r.closed = vertcat(outcomes{:});
-    r.runs = runs;
-    [r.pulses,r.tests] = checkPulses(fullfile(folder,'steering-pulses.csv'),p,q,models);
-    fig = lab.racing.plot_dynamics(r,visible);
-    if nargout==0
-        disp(r.yaw), disp(r.pulses), disp(r.closed)
+    r.physics = vertcat(rows{:});
+    r.exchange = readtable(fullfile(exchangeFolder,'exchange.csv'),'TextType','string');
+    assert(height(r.exchange)==8 && ...
+        isequal(sortrows(r.exchange{:,1:2}),[repelem([10;20;30;50],2),repmat(r.p.speeds',4,1)]),...
+        'lab:Exchange','Expected four exchange periods at both speeds.')
+    r.packets = cell(height(r.exchange),1);
+    for i = 1:height(r.exchange)
+        period = r.exchange.exchangeMs(i);
+        v = r.exchange.target(i);
+        trace = readtable(fullfile(exchangeFolder,sprintf('exchange-%d-%.1f.csv',period,v)));
+        j = (0:height(trace)-1)';
+        exchange = j-mod(j,period/10);
+        source = exchange-mod(exchange,4);
+        assert(isequal(trace.tick>0,mod(j,4)==0) && ...
+            max(abs(trace.t-j*.01))<1e-8 && abs(height(trace)*.01-r.exchange.seconds(i))<1e-8 && ...
+            max(abs(trace.observationAge-(j-exchange)*.01))<1e-8 && ...
+            max(abs(trace.commandAge-(j-source)*.01))<1e-8 && ...
+            abs(1000*max(trace.observationAge(trace.tick>0))-r.exchange.oldestObsMs(i))<1e-6 && ...
+            abs(1000*max(trace.commandAge)-r.exchange.oldestCmdMs(i))<1e-6 && ...
+            max(abs(trace.sent-trace.requested(1+source)))<1e-8,...
+            'lab:Exchange','Packet chronology disagrees.')
+        r.packets{i} = trace;
     end
-end
-
-function [trace,row] = compareYaw(a,c,q,models)
-    % Same interval and wrapped heading difference as chapter2_02.
-    last = find(a.s>=27.9,1);
-    assert(~isempty(last) && last>1,'Trace ends before the comparison point.')
-    ix = (1:last-1)';
-    angle = diff(a.X(1:last,3));
-    trace.t = a.t(ix);
-    trace.observed = atan2(sin(angle),cos(angle))/q.dt;
-    row = table(a.vRef,c.periodMs,numel(ix),'VariableNames',{'target','periodMs','steps'});
-    for m = models
-        pred = lab.racing.predict_lateral(a.X(ix,4),a.actual(ix),q,m);
-        trace.(m) = pred;
-        row.(m) = rmse(pred.yawRate,trace.observed);
-    end
-    row.maxForceRatio = max(abs(trace.linear.force)./q.limit,[],'all','omitnan');
-end
-
-function rows = compareLoops(runs,c,names)
-    rows = table();
-    for m = names
-        a = runs.(m);
-        row = table(a.vRef,c.periodMs,m,a.status,a.t(end),a.s(end),max(a.s),...
-            'VariableNames',{'target','periodMs','model','status','seconds','stopM','furthestM'});
-        rows = [rows;row]; %#ok<AGROW>
-    end
-end
-
-function [scores,tests] = checkPulses(file,p,q,models)
-    log = readtable(file);
-    t = (0:140)'*p.dt;
-    assert(height(log)==4*numel(t),'Expected four complete steering tests.')
-    j = 0;
-    for v = p.speeds
-        for amplitude = [.06 .32]
-            a = log(log.target==v & log.amplitude==amplitude,:);
-            k = (0:139)';
-            cmd = amplitude*((k>=20 & k<40)-(k>=40 & k<80)+(k>=80 & k<100));
-            assert(height(a)==numel(t) && all(abs(a.time-t)<1e-9) && ...
-                all(abs(a.command(1:end-1)-cmd)<1e-9) && abs(a.vx(1)-v)<1e-6 && ...
-                all(isfinite([a.vy a.yawRate]),'all'),'Unexpected pulse input or state.')
-            j = j+1;
-            test = struct('data',a);
-            row = table(v,amplitude,'VariableNames',{'target','amplitude'});
-            for m = models
-                pred = lab.racing.predict_lateral(a.vx,a.wheel,q,m);
-                test.(m) = pred;
-                row.(m+"Rate") = rmse(pred.yawRate,a.yawRate);
-                row.(m+"Vy") = rmse(pred.vy,a.vy);
-            end
-            ref = [test.linear.vy test.linear.yawRate test.bounded.vy test.bounded.yawRate];
-            err = ref - [a.linearVy a.linearRate a.boundedVy a.boundedRate];
-            assert(all(abs(err)<1e-9,'all'),'C++ and MATLAB predictions disagree.')
-            row.cppMaxDiff = max(abs(err),[],'all');
-            tests(j) = test; %#ok<AGROW>
-            rows{j} = row; %#ok<AGROW>
-        end
-    end
-    scores = vertcat(rows{:});
+    if nargout==0, disp(r.physics); disp(r.exchange); disp(r.ini); end
 end

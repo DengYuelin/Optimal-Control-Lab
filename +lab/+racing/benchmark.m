@@ -1,22 +1,25 @@
-function r = benchmark(lesson,folder)
-%BENCHMARK  Run the MATLAB exercise and load independent INI measurements.
-% Truth columns are used for metrics and plots only.
-    r.lesson = lesson;
+function r = benchmark(experiment,folder)
+    % BENCHMARK   Run the MATLAB exercise and load independent INI measurements.
+    % Truth columns are used for metrics and plots only.
+    % The argument is the original experiment ID, never a syllabus ID.
+    % Keep both when passing a result to a plotter or replaying a MAT file.
+    r.experiment = experiment;
+    r.lesson = lab.racing.experiment_lesson(experiment);
     r.folder = folder;
     matrix = @(name) readmatrix(fullfile(folder,name+".csv"));
     scores = @(name) readtable(fullfile(folder,name+".csv"),'TextType','string');
     log = @(id) lab.racing.race_log(folder,id);
-    if ismember(lesson,[6:8 12])
+    if ismember(experiment,[6:8 12])
         route = matrix("section");
     else
         route = matrix("lap");
     end
-    switch lesson
+    switch experiment
         case {6,7}
             t = scores("control");
             r.quiet = scores("quiet");
             r.summary = t;
-            if lesson==6
+            if experiment==6
                 ids = ["control_ilqr_2601" "control_ilqg_2601"];
                 labels = ["iLQR" "iLQG"];
                 r.local = probe(route,struct('noise',.32),'ilqg',folder);
@@ -29,7 +32,7 @@ function r = benchmark(lesson,folder)
         case 8
             r.summary = scores("timing");
             ids = ["timing_warm_2801" "timing_late_2801"];
-            labels = ["热启动" "第 82 拍迟到"];
+            labels = ["热启动" "tick 82 迟到"];
             r.failure = log("timing_failed_2801");
             late = log(ids(2));
             assert(late.late(83)==1 && late.sent(83)==late.sent(82) && ...
@@ -44,7 +47,7 @@ function r = benchmark(lesson,folder)
             assert(max(abs(r.low-matrix("low")),[],'all')<1e-8)
             assert(max(abs(r.normal(:,1)-r.low(:,1)))<1e-12)
             r.summary = [scores("plan");scores("surface");scores("aware");scores("replanned")];
-            if lesson==9
+            if experiment==9
                 ids = ["plan_normal_2901" "surface_unchanged_2901"];
                 labels = ["正常附着" "降低附着，沿用原计划"];
             else
@@ -61,7 +64,7 @@ function r = benchmark(lesson,folder)
             r.summary = scores("gpfeedback");
             ids = ["gpfeedback_gpilqg_1211" "gpfeedback_gpmpc_1211"];
             labels = ["GP-iLQG" "GP-MPC"];
-            [r.gp,r.quality] = lab.racing.fit_race_gp(matrix("lap"),...
+            [r.gp,r.quality,r.tanhError] = lab.racing.fit_race_gp(matrix("lap"),...
                 log("history_source"),log("history_validation"));
             r.prediction = scores("prediction");
             assert(max(abs(r.gp.basis-matrix("basis")),[],'all')<1e-5,'Recheck GP inputs')
@@ -87,7 +90,7 @@ function r = benchmark(lesson,folder)
             end
             cfg = struct('loop',true,'contour',true,'free_line',true,...
                 'memory',r.memory,'iterations',2);
-            if lesson==13
+            if experiment==13
                 ids = ["learn_gp_0" "learn_lmpc_0"];
                 labels = ["GP-MPC" "LMPC"];
             else
@@ -119,13 +122,13 @@ function r = benchmark(lesson,folder)
             ids = ["blind1_sac_first" "blind1_sac_post"];
             labels = ["SAC 首次" "追加练习后"];
         otherwise
-            error('lab:Lesson','Expected lesson 2.6 through 2.16.')
+            error('lab:Lesson','Expected original racing experiment 6 through 16.')
     end
     a = log(ids(1));
     b = log(ids(2));
     [ok,loc] = ismember(ids,r.summary.id);
     assert(all(ok),'Missing episode summary')
-    r.pair = struct('route',route,'lesson',"2."+lesson,'labels',labels,...
+    r.pair = struct('route',route,'lesson',"2."+r.lesson,'labels',labels,...
         'runs',{{a,b}},'status',r.summary.status(loc)');
 end
 

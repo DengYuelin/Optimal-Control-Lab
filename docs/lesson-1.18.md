@@ -1,6 +1,6 @@
 # 1.18　只迭代一次行吗？
 
-[课程目录](curriculum.md#s1-18) · [上一节　怎样解有约束的问题？](lesson-1.17.md) · [MATLAB 入口](../chapter1_18.m) · [下一节　只靠仿真选动作](lesson-1.19.md)
+[课程目录](curriculum.md#s1-18) · [符号约定](notation.md) · [上一节　怎样解有约束的问题？](lesson-1.17.md) · [MATLAB 入口](../chapter1_18.m) · [下一节　只靠仿真选动作](lesson-1.19.md)
 
 **1.17 从零指令开始，一次 QP 后越界约 12 cm。飞行中每拍也只解一次 QP，会发生什么？** 上一拍已经算过接下来的一段轨迹，很多工作也能在收到新测量之前完成。
 
@@ -27,19 +27,19 @@ disp(unique(r.rti.status))
 
 打开 [`rolling.m`](../+lab/+constrained/rolling.m)，在注释 `The measurement first becomes available here` 前后分别看一次。
 
-**准备阶段。** 上一拍发出指令后，用无风模型预测当前状态 $\bar X_0$，保留移位后的输入。在[预测轨迹上准备](../+lab/+constrained/prepare.m)好 1.17 的灵敏度矩阵 $S,T$、QP 系数，以及新初态影响线性项和边界的系数。
+**准备阶段。** 上一拍发出指令后，用无风模型预测当前状态 $\bar{\mathbf{x}}_{k\mid k-1}$，保留移位后的输入。在[预测轨迹上准备](../+lab/+constrained/prepare.m)好 1.17 的灵敏度矩阵 $S,T$、QP 系数，以及新初态影响线性项和边界的系数。此处 $k$ 为任务拍号，窗口的第一列是第 $k$ 拍，下一列才是第 $k+1$ 拍。
 
-**反馈阶段。** 收到实测 $X_0$ 后计算 $\delta X_0=X_0-\bar X_0$。代回 $\Delta X=S\Delta U+T\delta X_0$，只需要修改
+**反馈阶段。** 收到实测 $\mathbf{x}_k$ 后计算 $\delta\mathbf{x}_k=\mathbf{x}_k-\bar{\mathbf{x}}_{k\mid k-1}$。代回 $\Delta\mathbf{X}=S\Delta\mathbf{U}+T\delta\mathbf{x}_k$，只需要修改
 
 $$
-f \leftarrow f+S^\mathsf{T}\bar Q T\delta X_0,\qquad
-b \leftarrow b+
-\begin{bmatrix}-T_y\\T_y\\0\\0\end{bmatrix}\delta X_0 .
+\mathbf{f}\leftarrow\mathbf{f}+S^\top\bar Q T\delta\mathbf{x}_k,\qquad
+\mathbf{b}\leftarrow\mathbf{b}+
+\begin{bmatrix}-T_y\\ T_y\\ 0\\ 0\end{bmatrix}\delta\mathbf{x}_k.
 $$
 
-这里 $T_y$ 只取位置行。输入界不随初态改变。[反馈求解器](../+lab/+constrained/feedback.m)继续用已准备的 $H,C$ 解一个 QP，再发出首拍指令。完整 SQP 则直接在最新测量处重新展开，允许多次修正预测偏差。
+这里 $T_y$ 只取位置行。输入界不随初态改变。[反馈求解器](../+lab/+constrained/feedback.m)继续用已准备的 $H_{\mathrm{QP}},C$ 解一个 QP，再发出首拍指令。完整 SQP 则直接在最新测量处重新展开，允许多次修正预测偏差。
 
-1.2 s 发出的指令还不知道风已吹来。1.3 s 才看到位置偏离 −0.01 m、速度偏离 −0.20 m/s，恰好是 $\tfrac12 h^2w$ 和 $hw$。
+第 13 拍（1.2 s）发出的指令还不知道风已吹来。第 14 拍（1.3 s）才看到位置偏离 −0.01 m、速度偏离 −0.20 m/s，对应侧风加速度 $w=-2$ m/s² 引起的 $\tfrac12 h^2w$ 和 $hw$。
 
 ```matlab
 a = r.rti.snapshot;

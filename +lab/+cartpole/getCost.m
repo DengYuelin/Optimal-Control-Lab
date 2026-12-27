@@ -1,5 +1,5 @@
 function J = getCost(X, U, Q, R, N, Xd, Qf)
-    % getCost  Score one trajectory, including its last state exactly once.
+    % getCost   Score one trajectory, including its last state exactly once.
     % As in the original five-argument call, the default target is zero.
     % For swing-up pass the SAME Xd = Xref for every candidate and trial.
     if nargin < 6, Xd = zeros(size(X)); end

@@ -1,5 +1,5 @@
 function [ey,speed] = passages(a,g)
-    % Interpolate across the two actual samples straddling each first crossing.
+    % PASSAGES   Interpolate across the two actual samples straddling each first crossing.
     ey = zeros(size(g));
     speed = zeros(size(g));
     for i = 1:numel(g)

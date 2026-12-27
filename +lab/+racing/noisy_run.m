@@ -1,5 +1,5 @@
 function a = noisy_run(p,d,mode,seed)
-%NOISY_RUN  MATLAB kinematic reference with the same 10 ms servo as 2.4.
+    % NOISY_RUN   MATLAB kinematic reference with the same 10 ms servo as 2.5.
     schedule = d.base;
     if isfield(d.schedules,mode), schedule = d.schedules.(mode); end
     stride = round(p.Ts/p.dt);
@@ -13,7 +13,7 @@ function a = noisy_run(p,d,mode,seed)
     wheel = 0;
     count = 0;
     status = "timeout";
-    for k = 0:n*stride
+    for physicsTick = 0:n*stride
         [s,~,~,scoringSegment] = lab.racing.project(x,p,scoringSegment);
         if lab.racing.hitWall(x,p)
             status = "contact";
@@ -21,18 +21,18 @@ function a = noisy_run(p,d,mode,seed)
         elseif s>=p.grid(end)
             status = "finished";
             break
-        elseif k==n*stride
+        elseif physicsTick==n*stride
             break
         end
-        if mod(k,stride)==0
+        if mod(physicsTick,stride)==0
             count = count+1;
             e = tape(count,:);
-            dir = [cos(x(3)) sin(x(3))];
-            raw = [x(1:2)+p.lr*dir x(3:4) wheel];
+            tangent = [cos(x(3)) sin(x(3))];
+            raw = [x(1:2)+p.lr*tangent x(3:4) wheel];
             obs = raw+e(1:5);
-            obs(1:2) = obs(1:2)+e(6)*[-dir(2) dir(1)];
+            obs(1:2) = obs(1:2)+e(6)*[-tangent(2) tangent(1)];
             [u,memory,match] = lab.racing.noisy_step(obs,p,d.v,schedule,memory);
-            sample(count,:) = [k*p.dt obs match u];
+            sample(count,:) = [physicsTick*p.dt obs match u];
             truth(count,:) = raw;
             applied = min(p.steer(2),max(p.steer(1),u(1)+e(7)));
         end
@@ -43,5 +43,5 @@ function a = noisy_run(p,d,mode,seed)
     a.sample = sample(1:count,:);
     a.truth = truth(1:count,:);
     a.endState = [x(1:2)+p.lr*[cos(x(3)) sin(x(3))] x(3:4) wheel];
-    a.seconds = k*p.dt;
+    a.seconds = physicsTick*p.dt;
 end

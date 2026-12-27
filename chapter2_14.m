@@ -1,11 +1,9 @@
-function [r,fig] = chapter2_14(visible,folder)
-%CHAPTER2_14  Model learning and terminal learning in a two-by-two comparison.
-%   [r,fig] = chapter2_14();           % bundled INI logs and MATLAB calculations
-%   lab.racing.replay_benchmark(r.pair)
-%   chapter2_14('on','results/advanced')  % use local simulations
-    if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
-    if nargin<2, folder = fullfile(fileparts(mfilename('fullpath')),'data','RCA2','advanced'); end
-    r = lab.racing.benchmark(14,folder);
-    fig = lab.racing.plot_benchmark(r,visible);
+function [r,fig] = chapter2_14(varargin)
+    % CHAPTER2_14   Trade path error for progress and test two grip hypotheses.
+    % [r,fig] = chapter2_14('off'); disp(r.summary)
+    [r,fig] = experiment2_11(varargin{:});
+    hidden = lab.racing.race_log(r.folder,'hidden_free_2901');
+    % The optional observer sees only time and estimated states.
+    r.belief = lab.racing.grip_belief(r.pair.route,hidden(:,{'t','sh','ph','vh','dh'}));
     if nargout==0, disp(r.summary); end
 end

@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_21(visible)
     % CHAPTER1_21   Keep the 3-D path, replace a clock with progress.
     % [r,fig] = chapter1_21(); disp(r.summary)
+    % r.audit.time(k) corresponds to X(:,k+1), after applying command k.
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     c = lab.flight.mission();
     c.clock = 4;

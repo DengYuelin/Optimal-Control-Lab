@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_22(visible)
     % CHAPTER1_22   Learn one-step dynamics or the value beyond a horizon?
     % [r,fig] = chapter1_22(); disp(r.summary); disp(r.checks)
+    % r.memory.V(j) is the remaining cost from X(:,j), with V(end) = 0.
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     c = lab.flight.mission();
     c.advance = 3;

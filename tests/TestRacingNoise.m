@@ -63,7 +63,7 @@ classdef TestRacingNoise < matlab.unittest.TestCase
         end
 
         function offlineExperiment(t)
-            [r,fig] = chapter2_05('off');
+            [r,fig] = chapter2_06('off');
             t.addTeardown(@() close(fig))
             y = r.summary;
             t.verifyEqual(height(y),13)

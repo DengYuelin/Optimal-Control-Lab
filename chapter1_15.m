@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_15(visible)
     % CHAPTER1_15   Time the same 3-D path twice, then fly the slower clock.
     % r = chapter1_15(); lab.quad.replay(r)
+    % TVLQR uses -r.K(:,:,k)*dx. The signed iLQR gain r.Kilqr equals -r.L.
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     r = lab.quad.tracking();
     m = r.model;

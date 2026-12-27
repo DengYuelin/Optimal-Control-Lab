@@ -1,0 +1,3 @@
+id,policy,seed,mu,queued,protect,enableAt,status,seconds,finish,stop,steps,minClearance,minReserve,p95Us,effort,changed,takeover,measured,forced,discard
+clean,fixed,21101,0.75,0,0,0,finished,7.8,7.8,44.081868121218896,195,0.7711821040052431,-0.26637204054710384,187.23399999999998,2.1069819990116656,0,0,0,0,0
+fault,fixed,21101,0.75,0,0,0,finished,7.8,7.8,44.00802439241158,195,0.7733173839922745,-0.26671663955308866,129.4819,2.194589955277989,0,0,0,2,5

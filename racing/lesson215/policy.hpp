@@ -55,7 +55,7 @@ public:
     }
 
     // Positive ey, heading and curvature point left. Preview at
-    // s + [0, .3, .6, 1, 1.6, 2.4] m along the map, in rad/m.
+    // s + [0, .3, .6, 1, 1.6, 2.4] m along the map, in 1/m.
     std::array<double, 2> step(double ey, double epsi, double vx, double wheel,
                                const std::array<double,6>& curvature) const {
         Vec<10> x{ey, epsi, vx, wheel};

@@ -1,6 +1,6 @@
 function next = bicycle(x,cmd,p)
-%BICYCLE  Rear axle [x y yaw vx], held steer and acceleration for one dt.
-% Integrate an exact circular arc, including its straight-line limit.
+    % BICYCLE   Rear axle [x y yaw vx], held steer and acceleration for one dt.
+    % Integrate an exact circular arc, including its straight-line limit.
     v = x(4);
     a = cmd(2);
     h = p.dt;

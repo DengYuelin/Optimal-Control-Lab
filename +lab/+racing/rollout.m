@@ -1,5 +1,5 @@
 function run = rollout(p,vRef,timing,model,schedule)
-%ROLLOUT  Closed loop. Two arguments preserve the lesson 2.1 ideal plant.
+    % ROLLOUT   Closed loop. Two arguments preserve the lesson 2.1 ideal plant.
     if nargin<5, schedule = []; end
     if nargin<4, model = "kinematic"; end
     assert(ismember(model,["kinematic","linear","bounded"]),'Unknown model')
@@ -28,62 +28,64 @@ function run = rollout(p,vRef,timing,model,schedule)
     segment = p.first;
     memory = [];
     status = "timeout";
-    for k = 1:n
-        x = X(k,:);
+    % j indexes physical states, starting at 1. Sample k reads row
+    % j = 1+(k-1)*stride. U stores held requests, actual stores wheel angles.
+    for j = 1:n
+        x = X(j,:);
         [s,ey,epsi,segment] = lab.racing.project(x,p,segment);
         if ~isempty(schedule), epsi = lab.racing.heading_error(s,x(3),p,segment); end
-        err(k,:) = [s ey epsi];
+        err(j,:) = [s ey epsi];
         if lab.racing.hitWall(x,p)
             status = "contact";
             break
         elseif s>=p.grid(end)
             status = "finished";
             break
-        elseif k==n
+        elseif j==n
             break
         end
-        if mod(k-1,stride)==0
+        if mod(j-1,stride)==0
             [cmd,memory] = lab.racing.controller(ey,x(4),vRef,p,memory);
             if ~isempty(schedule)
                 % Keep the 2.1 speed PI and replace only steering.
-                cmd(1) = lab.racing.track_step(schedule,s,ey,epsi,actual(k),p);
+                cmd(1) = lab.racing.track_step(schedule,s,ey,epsi,actual(j),p);
             end
             if isempty(missed) && s>=timing.missAt
-                missed = k;        % computation finished late, keep the old output
+                missed = j;        % computation finished late, keep the old output
             else
                 held = cmd;
             end
         end
-        U(k,:) = cmd;
-        sent(k,:) = held;
-        if k>lag, applied(k,:) = sent(k-lag,:); end
+        U(j,:) = cmd;
+        sent(j,:) = held;
+        if j>lag, applied(j,:) = sent(j-lag,:); end
         if timing.mode=="ideal"
-            actual(k) = applied(k,1);
-            actual(k+1) = actual(k);
+            actual(j) = applied(j,1);
+            actual(j+1) = actual(j);
         else
-            actual(k+1) = lab.racing.steer_step(actual(k),applied(k,1),p,timing.mode);
+            actual(j+1) = lab.racing.steer_step(actual(j),applied(j,1),p,timing.mode);
         end
-        u = [actual(k) applied(k,2)];
+        u = [actual(j) applied(j,2)];
         if model=="kinematic"
-            X(k+1,:) = lab.racing.bicycle(x,u,p);
+            X(j+1,:) = lab.racing.bicycle(x,u,p);
         else
-            [X(k+1,:),lateral] = lab.racing.dynamic_step(x,lateral,u,p,q,model);
+            [X(j+1,:),lateral] = lab.racing.dynamic_step(x,lateral,u,p,q,model);
         end
     end
     run.status = status;
     run.vRef = vRef;
-    run.t = (0:k-1)'*p.dt;
-    run.X = X(1:k,:);
-    run.U = U(1:k-1,:);
-    run.sent = sent(1:k-1,:);
-    run.applied = applied(1:k-1,:);
-    run.actual = actual(1:k);
+    run.t = (0:j-1)'*p.dt;
+    run.X = X(1:j,:);
+    run.U = U(1:j-1,:);
+    run.sent = sent(1:j-1,:);
+    run.applied = applied(1:j-1,:);
+    run.actual = actual(1:j);
     run.missed = missed;
     run.timing = timing;
-    run.s = err(1:k,1);
-    run.ey = err(1:k,2);
-    run.epsi = err(1:k,3);
-    run.sample = (1:stride:k-1)';
+    run.s = err(1:j,1);
+    run.ey = err(1:j,2);
+    run.epsi = err(1:j,3);
+    run.sample = (1:stride:j-1)';
     run.cg = run.X(:,1:2)+p.lr*[cos(run.X(:,3)) sin(run.X(:,3))];
     % A large oscillation can revisit a station. Use its first forward crossing.
     run.grid = p.grid(p.grid<=max(run.s));

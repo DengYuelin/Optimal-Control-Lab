@@ -1,4 +1,4 @@
-"""Reproducible experiments for lessons 2.6 onward."""
+"""Reproducible experiments for lessons 2.7 onward."""
 from pathlib import Path
 import sys
 import numpy as np

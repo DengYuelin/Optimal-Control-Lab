@@ -1,5 +1,5 @@
 function export_replay(outputDir)
-    % export_replay  Generate a still and a silent 2x replay from saved data.
+    % EXPORT_REPLAY   Generate a still and a silent 2x replay from saved data.
     % Run run_experiments first. No new trajectory or noise is generated.
     narginchk(1,1)
     run = load(fullfile(outputDir,'replay.mat'));

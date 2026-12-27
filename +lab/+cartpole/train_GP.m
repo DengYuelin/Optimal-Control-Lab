@@ -1,27 +1,27 @@
 function GP = train_GP(S, Y, options)
-%TRAIN_GP Fit four independent GPs to one-step cart-pole residuals.
-%   S(:,i) = [x_i; u_i] is 5-by-1. Y(:,i) = x_next - Phi_sim(x_i,u_i)
-%   is 4-by-1. Each column is one transition, not a whole trajectory.
-%   The caller chooses the training subset, and the simulator is added
-%   back to the predicted residual only when evaluating the dynamics.
-%
-%   GP = train_GP(S,Y) uses a zero residual prior and a squared exponential
-%   kernel with one length scale per input. Optional scalar struct fields:
-%     lengthScale  5 initial input scales, default max(2*std(S,0,2),1)
-%     signalStd    4 prior residual stds, default row RMS with 1e-6 floor
-%     noiseRatio   observation std / signal std in each output, default .05
-%     optimize     tune only the length scales by likelihood, default true
-%     maxIter      maximum number of coordinate sweeps, default 4
-%     jitter       numerical variance on the normalized diagonal, 1e-10
-%     sigmaFloor   minimum normalized latent std for prediction, 1e-7
-%
-%   One correlation kernel and a common noiseRatio let all outputs share
-%   a Cholesky factor. The implied observation std in physical units is
-%   GP.observationStd. This assumes independent errors with that fixed
-%   scale. Label noise here is distinct from the process noise propagated
-%   by iLQG. Set optimize=false for fixed hyperparameters.
-%
-%   See also predict_GP.
+    % train_GP   Fit four independent GPs to one-step cart-pole residuals.
+    %   S(:,i) = [x_i; u_i] is 5-by-1. Y(:,i) = x_next - Phi_sim(x_i,u_i)
+    %   is 4-by-1. Each column is one transition, not a whole trajectory.
+    %   The caller chooses the training subset, and the simulator is added
+    %   back to the predicted residual only when evaluating the dynamics.
+    %
+    %   GP = train_GP(S,Y) uses a zero residual prior and a squared exponential
+    %   kernel with one length scale per input. Optional scalar struct fields:
+    %     lengthScale  5 initial input scales, default max(2*std(S,0,2),1)
+    %     signalStd    4 prior residual stds, default row RMS with 1e-6 floor
+    %     noiseRatio   observation std / signal std in each output, default .05
+    %     optimize     tune only the length scales by likelihood, default true
+    %     maxIter      maximum number of coordinate sweeps, default 4
+    %     jitter       numerical variance on the normalized diagonal, 1e-10
+    %     sigmaFloor   minimum normalized latent std for prediction, 1e-7
+    %
+    %   One correlation kernel and a common noiseRatio let all outputs share
+    %   a Cholesky factor. The implied observation std in physical units is
+    %   GP.observationStd. This assumes independent errors with that fixed
+    %   scale. Label noise here is distinct from the process noise propagated
+    %   by iLQG. Set optimize=false for fixed hyperparameters.
+    %
+    %   See also predict_GP.
 
     arguments
         S (5,:) double {mustBeReal, mustBeFinite, mustBeNonempty}
@@ -56,7 +56,7 @@ function GP = train_GP(S, Y, options)
     end
     GP.logLikelihood = score - logScale;
 
-    % H = L*L'. Solve all four right-hand sides together. Using Y here
+    % Gram = L*L'. Solve all four right-hand sides together. Using Y here
     % directly stores weights for predictions in physical output units.
     GP.weights = (GP.L' \ (GP.L \ Y'))';
 end
@@ -98,9 +98,9 @@ function [score, L] = logLikelihood(S, normalizedY, ell, diagonal)
     for j = 1:size(S,1)
         squaredDistance = squaredDistance + ((S(j,:)' - S(j,:))/ell(j)).^2;
     end
-    H = exp(-squaredDistance);
-    H(1:n+1:end) = 1 + diagonal;
-    [L, flag] = chol(H,'lower');
+    Gram = exp(-squaredDistance);
+    Gram(1:n+1:end) = 1 + diagonal;
+    [L, flag] = chol(Gram,'lower');
     if flag ~= 0
         score = -Inf;
         return

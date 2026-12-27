@@ -1,5 +1,5 @@
 function hit = hitWall(x,p)
-    % Separating axes of the body rectangle and each occupied map cell.
+    % hitWall   Separating axes of the body rectangle and each occupied map cell.
     c = cos(x(3)); b = sin(x(3));
     centre = x(1:2)+p.lr*[c b];
     l = p.length/2; w = p.width/2; h = p.cell/2;

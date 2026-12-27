@@ -1,5 +1,5 @@
 function check_problem(A,B,Q,R,Qf,H)
-    % Allow a constant matrix or one page for each command.
+    % CHECK_PROBLEM   Allow a constant matrix or one page for each command.
     validateattributes(H,{'double'},{'scalar','positive','integer','finite'});
     nx = size(A,1);
     nu = size(B,2);

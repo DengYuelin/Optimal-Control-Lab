@@ -1,7 +1,7 @@
 function opt_export(folder)
-%OPT_EXPORT  Seven fixed-input reference solves for the C++ deployment check.
-% Run after exporting section.csv. The synthetic GP and lap samples exercise
-% the interfaces only; actual training uses the observed racing histories.
+    % OPT_EXPORT   Seven fixed-input reference solves for the C++ deployment check.
+    % Run after exporting section.csv. The synthetic GP and lap samples exercise
+    % the interfaces only; actual training uses the observed racing histories.
     if nargin<1, folder = fullfile('results','advanced'); end
     route = readmatrix(fullfile(folder,'section.csv'));
     x = [29.25 .04 -.035 2.7 .065];

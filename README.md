@@ -1,6 +1,6 @@
 # Optimal Control Lab
 
-[课程目录 · Curriculum](docs/curriculum.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
+[课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
 **课程共 43 节。** 第一章 23 节用 MATLAB 从小车停车讲到三维四旋翼飞行，逐步引入模型误差、约束与学习控制。第二章 20 节把控制器移植到 C++，用同一辆 F1Tenth-INI 仿真赛车检验实时性和可靠性。第三章的传感器融合、建图与规划列为后续工作。
 
@@ -12,29 +12,29 @@
 
 | 教材与讲义 | MATLAB 入口 | 要验证的问题 |
 |---|---|---|
-| [1.1　限时停车与 LQR](docs/lesson-1.1.md) | [`chapter1_01`](chapter1_01.m) | 只给 0.8 s，车离线更近时是否已经停稳？ |
-| [1.2　跟车与抗恒力](docs/lesson-1.2.md) | [`chapter1_02`](chapter1_02.m) | 前馈和积分分别能消除哪种偏差？ |
-| [1.3　读数不等于位置](docs/lesson-1.3.md) | [`chapter1_03`](chapter1_03.m) | 编码器能否区分车偏了和表偏了？同一读数为何会给出两种指令？ |
-| [1.4　自由摆的能量](docs/lesson-1.4.md) | [`chapter1_04`](chapter1_04.m) | 电机没有出力，模拟的单摆为何能越过顶部？ |
-| [1.5　沿起摆轨迹纠偏](docs/lesson-1.5.md) | [`chapter1_05`](chapter1_05.m) | 直立点的增益能否管整个起摆？电机限幅后还能恢复吗？ |
-| [1.6　一拍动作的长期影响](docs/lesson-1.6.md) | [`chapter1_06`](chapter1_06.m) | 首拍力矩为零，总代价对它的导数为什么不为零？ |
-| [1.7　自己求起摆动作](docs/lesson-1.7.md) | [`chapter1_07`](chapter1_07.m) | iLQR 与 DDP 从相同的第一步出发，什么时候开始不同？ |
-| [1.8　起摆与接管](docs/lesson-1.8.md) | [`chapter1_08`](chapter1_08.m) | 摆角相同，角速度不同。此时让 LQR 接管，小车要跑多远？ |
-| [1.9　杆长辨识](docs/lesson-1.9.md) | [`chapter1_09`](chapter1_09.m) | 下一拍预测不准，先减小积分步长还是重估杆长？ |
-| [1.10　用力越大，波动越大](docs/lesson-1.10.md) | [`chapter1_10`](chapter1_10.m) | 控制器少用力和滤波器修正读数，各能解决什么问题？ |
-| [1.11　未知残差与 GP-iLQG](docs/lesson-1.11.md) | [`chapter1_11`](chapter1_11.m) | GP 预测得更准，闭环代价一定会下降吗？ |
-| [1.12　何时改计划？](docs/lesson-1.12.md) | [`chapter1_12`](chapter1_12.m) | 受推后重新求解和缩短预测窗口，效果有何不同？ |
-| [1.13　四个桨能控制什么？](docs/lesson-1.13.md) | [`chapter1_13`](chapter1_13.m) | 侧飞时，保持悬停推力会掉多少高度？ |
-| [1.14　怎样表示姿态误差？](docs/lesson-1.14.md) | [`chapter1_14`](chapter1_14.m) | 同一个姿态换个四元数符号，为什么动作变了？ |
-| [1.15　给了路径就能飞吗？](docs/lesson-1.15.md) | [`chapter1_15`](chapter1_15.m) | 把同一路径的飞行时间减半，哪些桨会超限？ |
-| [1.16　惩罚和约束](docs/lesson-1.16.md) | [`chapter1_16`](chapter1_16.m) | 已经限制推力，为什么还会飞出通道？ |
-| [1.17　怎样解有约束的问题？](docs/lesson-1.17.md) | [`chapter1_17`](chapter1_17.m) | 局部 QP 可行，推演到非线性模型上还可行吗？ |
-| [1.18　只迭代一次行吗？](docs/lesson-1.18.md) | [`chapter1_18`](chapter1_18.m) | 突遇侧风，收到观测之后还有多少工作要做？ |
-| [1.19　只靠仿真选动作](docs/lesson-1.19.md) | [`chapter1_19`](chapter1_19.m) | 增加采样数，是否每次都能找到安全动作？ |
-| [1.20　谁来检查动作？](docs/lesson-1.20.md) | [`chapter1_20`](chapter1_20.m) | 满足连续时间制动条件，指令保持 400 ms 后还安全吗？ |
-| [1.21　允许自己决定进度](docs/lesson-1.21.md) | [`chapter1_21`](chapter1_21.m) | 换掉固定时刻表，逆风时能否更快穿过通道？ |
-| [1.22　第二次飞能学到什么？](docs/lesson-1.22.md) | [`chapter1_22`](chapter1_22.m) | 同一次飞行中，哪些信息能改进模型，哪些能评价未来？ |
-| [1.23　能直接学动作吗？](docs/lesson-1.23.md) | [`chapter1_23`](chapter1_23.m) | 策略的平均动作相同，实际回报为什么仍会不同？ |
+| [1.1　限时停车与 LQR](docs/lesson-1.1.md) | [`chapter1_01.m`](chapter1_01.m) | 只给 0.8 s，车离线更近时是否已经停稳？ |
+| [1.2　跟车与抗恒力](docs/lesson-1.2.md) | [`chapter1_02.m`](chapter1_02.m) | 前馈和积分分别能消除哪种偏差？ |
+| [1.3　读数不等于位置](docs/lesson-1.3.md) | [`chapter1_03.m`](chapter1_03.m) | 编码器能否区分车偏了和表偏了？同一读数为何会给出两种指令？ |
+| [1.4　自由摆的能量](docs/lesson-1.4.md) | [`chapter1_04.m`](chapter1_04.m) | 电机没有出力，模拟的单摆为何能越过顶部？ |
+| [1.5　沿起摆轨迹纠偏](docs/lesson-1.5.md) | [`chapter1_05.m`](chapter1_05.m) | 直立点的增益能否管整个起摆？电机限幅后还能恢复吗？ |
+| [1.6　一拍动作的长期影响](docs/lesson-1.6.md) | [`chapter1_06.m`](chapter1_06.m) | 首拍力矩为零，总代价对它的导数为什么不为零？ |
+| [1.7　自己求起摆动作](docs/lesson-1.7.md) | [`chapter1_07.m`](chapter1_07.m) | iLQR 与 DDP 从相同的第一步出发，什么时候开始不同？ |
+| [1.8　起摆与接管](docs/lesson-1.8.md) | [`chapter1_08.m`](chapter1_08.m) | 摆角相同，角速度不同。此时让 LQR 接管，小车要跑多远？ |
+| [1.9　杆长辨识](docs/lesson-1.9.md) | [`chapter1_09.m`](chapter1_09.m) | 下一拍预测不准，先减小积分步长还是重估杆长？ |
+| [1.10　用力越大，波动越大](docs/lesson-1.10.md) | [`chapter1_10.m`](chapter1_10.m) | 控制器少用力和滤波器修正读数，各能解决什么问题？ |
+| [1.11　未知残差与 GP-iLQG](docs/lesson-1.11.md) | [`chapter1_11.m`](chapter1_11.m) | GP 预测得更准，闭环代价一定会下降吗？ |
+| [1.12　何时改计划？](docs/lesson-1.12.md) | [`chapter1_12.m`](chapter1_12.m) | 受推后重新求解和缩短预测窗口，效果有何不同？ |
+| [1.13　四个桨能控制什么？](docs/lesson-1.13.md) | [`chapter1_13.m`](chapter1_13.m) | 侧飞时，保持悬停推力会掉多少高度？ |
+| [1.14　怎样表示姿态误差？](docs/lesson-1.14.md) | [`chapter1_14.m`](chapter1_14.m) | 同一个姿态换个四元数符号，为什么动作变了？ |
+| [1.15　给了路径就能飞吗？](docs/lesson-1.15.md) | [`chapter1_15.m`](chapter1_15.m) | 把同一路径的飞行时间减半，哪些桨会超限？ |
+| [1.16　惩罚和约束](docs/lesson-1.16.md) | [`chapter1_16.m`](chapter1_16.m) | 已经限制推力，为什么还会飞出通道？ |
+| [1.17　怎样解有约束的问题？](docs/lesson-1.17.md) | [`chapter1_17.m`](chapter1_17.m) | 局部 QP 可行，推演到非线性模型上还可行吗？ |
+| [1.18　只迭代一次行吗？](docs/lesson-1.18.md) | [`chapter1_18.m`](chapter1_18.m) | 突遇侧风，收到观测之后还有多少工作要做？ |
+| [1.19　只靠仿真选动作](docs/lesson-1.19.md) | [`chapter1_19.m`](chapter1_19.m) | 增加采样数，是否每次都能找到安全动作？ |
+| [1.20　谁来检查动作？](docs/lesson-1.20.md) | [`chapter1_20.m`](chapter1_20.m) | 满足连续时间制动条件，指令保持 400 ms 后还安全吗？ |
+| [1.21　允许自己决定进度](docs/lesson-1.21.md) | [`chapter1_21.m`](chapter1_21.m) | 换掉固定时刻表，逆风时能否更快穿过通道？ |
+| [1.22　第二次飞能学到什么？](docs/lesson-1.22.md) | [`chapter1_22.m`](chapter1_22.m) | 同一次飞行中，哪些信息能改进模型，哪些能评价未来？ |
+| [1.23　能直接学动作吗？](docs/lesson-1.23.md) | [`chapter1_23.m`](chapter1_23.m) | 策略的平均动作相同，实际回报为什么仍会不同？ |
 
 [第一章综合练习](docs/chapter1-review.md)用 1.21 的第 7 条仿真记录，排查预测在界内、执行却越界的原因。
 
@@ -51,7 +51,46 @@ lab.cartpole.replay(cart)                    % Replay the selected run in 1.8 to
 book = run_lab("1." + string(1:23),"results/chapter1"); % export without opening windows
 ```
 
-Use strings for lesson IDs. `run_lab("1.10")` runs the motor noise experiment and `run_lab("1.1")` runs the stopping task. Numeric IDs retain their original meaning, so `run_lab(3)` still runs the pendulum.
+Use string IDs from one chapter per call. `run_lab("1.10")` runs the motor noise experiment, while `run_lab("1.1")` runs the stopping task. Each result keeps its lesson number within the chapter. For example, `cars = run_lab("2.10")` puts the sampling experiment in `cars{10}`. Numeric IDs 1–8 select the original Chapter 1 experiments, so `run_lab(3)` still runs the pendulum.
+
+## 第二章 · Racing in F1Tenth-INI
+
+在 Windows 的 MATLAB 打开仓库根目录。随课数据包含 C++ 在 INI 中实测的动作与轨迹。只查看对照、复算误差或回放无需启动 WSL。修改控制器、编译和重跑整车仿真时使用 [WSL 复现指南](docs/racing-run.md)。
+
+```matlab
+chapter2_01                                  % 两档速度的动画，空格暂停
+r = chapter2_02(); disp(r.port)              % 核对移植，再看两次碰墙
+lab.racing.replay(r,'on','',0.72)
+cars = run_lab("2." + string(1:20),"results/chapter2");
+disp(cars{20}.factors)                       % 同一场景，依次撤销一项变化
+```
+
+| 教材与讲义 | MATLAB 入口 | 对照实验 |
+|---|---|---|
+| [2.1　把循迹写成控制问题](docs/lesson-2.1.md) | [`chapter2_01.m`](chapter2_01.m) | 给定中线，冻结 PID，按相同里程比较两档速度。 |
+| [2.2　逐拍移植到 C++](docs/lesson-2.2.md) | [`chapter2_02.m`](chapter2_02.m) | 重放 630 拍，核对指令、投影与控制器记忆，再换车。 |
+| [2.3　命令什么时候生效？](docs/lesson-2.3.md) | [`chapter2_03.m`](chapter2_03.m) | 分开测试积分步长、接口收发、控制周期和传输延迟。 |
+| [2.4　什么时候需要轮胎模型？](docs/lesson-2.4.md) | [`chapter2_04.m`](chapter2_04.m) | 同一转向脉冲下核对几何、线性和饱和轮胎的预测。 |
+| [2.5　把误差反馈装上车](docs/lesson-2.5.md) | [`chapter2_05.m`](chapter2_05.m) | 固定增益、加前馈、按车速和里程更新增益。 |
+| [2.6　定位只能给估计值](docs/lesson-2.6.md) | [`chapter2_06.m`](chapter2_06.m) | 同为 2 cm 的抖动与偏置，分别怎样影响指令？ |
+| [2.7　刹车和转向一起算](docs/lesson-2.7.md) | [`chapter2_07.m`](chapter2_07.m) | 联合优化转向与制动，部署 iLQR 和 iLQG。 |
+| [2.8　预测满足边界吗？](docs/lesson-2.8.md) | [`chapter2_08.m`](chapter2_08.m) | 从软惩罚到显式边界，区分违规、无解与碰墙。 |
+| [2.9　求解器怎么部署？](docs/lesson-2.9.md) | [`chapter2_09.m`](chapter2_09.m) | 对照手写与自动微分，生成 C 代码，测 SQP 和 RTI。 |
+| [2.10　把采样放进同一预算](docs/lesson-2.10.md) | [`chapter2_10.m`](chapter2_10.m) | 把 MPPI 与导数法放在同一模型与计算期限下。 |
+| [2.11　解没来或不可用](docs/lesson-2.11.md) | [`chapter2_11.m`](chapter2_11.m) | 按故障类型拒发、保持、制动，检查恢复。 |
+| [2.12　按时也可能有危险](docs/lesson-2.12.md) | [`chapter2_12.m`](chapter2_12.m) | 用 CBF-QP 检查制动余量、延迟和接管。 |
+| [2.13　参考还是可行的吗？](docs/lesson-2.13.md) | [`chapter2_13.m`](chapter2_13.m) | 从地图得到基准，只换路面、模型或速度计划。 |
+| [2.14　偏离赛线一定是错吗？](docs/lesson-2.14.md) | [`chapter2_14.m`](chapter2_14.m) | 给 MPCC 走线自由，比较已知与隐藏附着。 |
+| [2.15　同一份 GP 放在哪里？](docs/lesson-2.15.md) | [`chapter2_15.m`](chapter2_15.m) | 固定 GP，比较离线与滚动求解，另测小型残差网络。 |
+| [2.16　成功圈能否和 GP 互补？](docs/lesson-2.16.md) | [`chapter2_16.m`](chapter2_16.m) | 检查历史能否沿用，再组合 GP 与 LMPC。 |
+| [2.17　训练策略并移植](docs/lesson-2.17.md) | [`chapter2_17.m`](chapter2_17.m) | 三种训练条件，逐拍核对 JAX 和 C++，再跑整圈。 |
+| [2.18　策略与 MPC 如何分工？](docs/lesson-2.18.md) | [`chapter2_18.m`](chapter2_18.m) | 策略给速度与直接给动作，分别开关安全过滤。 |
+| [2.19　第一次和练习后谁能跑完？](docs/lesson-2.19.md) | [`chapter2_19.m`](chapter2_19.m) | 对照首次与等量练习后的完赛、有效圈时和侧滑。 |
+| [2.20　还有哪些场景会失败？](docs/lesson-2.20.md) | [`chapter2_20.m`](chapter2_20.m) | 主动找反例，冻结回归场景，另用独立抽样估计失败率。 |
+
+[章末检验](docs/chapter2-review.md)用一次撞墙来检查定位偏差、路面、指令时序和求解时间。每次调用 `run_lab` 只选同一章的节号。例如 `cars = run_lab("2.10")` 把结果放在 `cars{10}`，本章其余单元留空。
+
+**Migration.** The current lessons use `chapter2_01` through `chapter2_20`. Old scripts that previously called the 16 racing examples by filename should use `experiment2_01` through `experiment2_16` to reproduce those examples.
 
 ## 原实验 · Original experiments
 
@@ -63,15 +102,15 @@ The tables and commands below use the original experiment IDs. Use the [experime
 | --- | --- | --- |
 | 1.1–1.7 | Linear feedback, state estimation, trajectory optimization and GP-iLQG | MATLAB examples and tests available |
 | 1.8 | Receding-horizon control with iLQR and GP-iLQG | MATLAB demo and tests available |
-| [2.1](docs/lesson-2.1.md) | PID centreline tracking on RCA2 | [MATLAB](chapter2_01.m), [C++](racing/lesson21/controller.cpp) and [INI comparison](docs/lesson-2.1-comparison.png) available |
-| [2.2](docs/lesson-2.2.md) | Steering dynamics, sample period, delay and missed deadlines | [MATLAB experiments](chapter2_02.m) and [C++ / INI timing comparison](docs/lesson-2.2-timing.png) available |
-| [2.3](docs/lesson-2.3.md) | Dynamic bicycle, tyre forces and yaw-rate prediction | [MATLAB](chapter2_03.m), [C++ predictors](racing/lesson23/dynamics.hpp) and [INI results](docs/lesson-2.3-dynamics.png) available |
-| [2.4](docs/lesson-2.4.md) | Path-error feedback, steering feedforward and TVLQR | [MATLAB](chapter2_04.m), [C++](racing/lesson24/controller.cpp) and [INI results](docs/lesson-2.4-tracking.png) available |
-| [2.5](docs/lesson-2.5.md) | Noisy observations, bias and steering effort | [MATLAB experiments](chapter2_05.m) and [INI observations](docs/lesson-2.5-noise.png) |
-| [2.6](docs/lesson-2.6.md)–[2.8](docs/lesson-2.8.md) | iLQR, iLQG, [tracking MPC](docs/lesson-2.7.md) and deadlines | [MATLAB solver](+lab/+racing/opt_solve.m) and [C++ controller](racing/advanced/controller.hpp) |
-| [2.9](docs/lesson-2.9.md)–[2.11](docs/lesson-2.11.md) | Map-based planning, [braking](docs/lesson-2.10.md) and MPCC | [MATLAB](+lab/+racing/lap_plan.m) and [C++ planner](racing/lesson29/lap_plan.hpp) |
-| [2.12](docs/lesson-2.12.md)–[2.14](docs/lesson-2.14.md) | GP-iLQG, GP-MPC, [LMPC](docs/lesson-2.13.md) and their combinations | [Learning from estimated states](racing/advanced/learning.py) and [four-way comparison](docs/lesson-2.14-results.png) |
-| [2.15](docs/lesson-2.15.md)–[2.16](docs/lesson-2.16.md) | SAC and held-out surfaces | [Python training](docs/sac-notes.md), [C++ inference](racing/lesson215/policy.hpp) and [nine methods on two surfaces](docs/lesson-2.16-results.png) |
+| [2.1](docs/experiment-2.1.md) | PID centreline tracking on RCA2 | [MATLAB](experiment2_01.m), [C++](racing/lesson21/controller.cpp) and [INI comparison](docs/experiment-2.1-comparison.png) available |
+| [2.2](docs/experiment-2.2.md) | Steering dynamics, sample period, delay and missed deadlines | [MATLAB experiments](experiment2_02.m) and [C++ / INI timing comparison](docs/experiment-2.2-timing.png) available |
+| [2.3](docs/experiment-2.3.md) | Dynamic bicycle, tyre forces and yaw-rate prediction | [MATLAB](experiment2_03.m), [C++ predictors](racing/lesson23/dynamics.hpp) and [INI results](docs/experiment-2.3-dynamics.png) available |
+| [2.4](docs/experiment-2.4.md) | Path-error feedback, steering feedforward and TVLQR | [MATLAB](experiment2_04.m), [C++](racing/lesson24/controller.cpp) and [INI results](docs/experiment-2.4-tracking.png) available |
+| [2.5](docs/experiment-2.5.md) | Noisy observations, bias and steering effort | [MATLAB experiments](experiment2_05.m) and [INI observations](docs/experiment-2.5-noise.png) |
+| [2.6](docs/experiment-2.6.md)–[2.8](docs/experiment-2.8.md) | iLQR, iLQG, [tracking MPC](docs/experiment-2.7.md) and deadlines | [MATLAB solver](+lab/+racing/opt_solve.m) and [C++ controller](racing/advanced/controller.hpp) |
+| [2.9](docs/experiment-2.9.md)–[2.11](docs/experiment-2.11.md) | Map-based planning, [braking](docs/experiment-2.10.md) and MPCC | [MATLAB](+lab/+racing/lap_plan.m) and [C++ planner](racing/lesson29/lap_plan.hpp) |
+| [2.12](docs/experiment-2.12.md)–[2.14](docs/experiment-2.14.md) | GP-iLQG, GP-MPC, [LMPC](docs/experiment-2.13.md) and their combinations | [Learning from estimated states](racing/advanced/learning.py) and [four-way comparison](docs/experiment-2.14-results.png) |
+| [2.15](docs/experiment-2.15.md)–[2.16](docs/experiment-2.16.md) | SAC and held-out surfaces | [Python training](docs/sac-notes.md), [C++ inference](racing/lesson215/policy.hpp) and [nine methods on two surfaces](docs/experiment-2.16-results.png) |
 
 ## Run the MATLAB experiments
 
@@ -79,7 +118,7 @@ Open this repository root as the MATLAB Current Folder. The `+` folders are MATL
 
 ```matlab
 runthis                          % Original six-panel double-integrator demo
-[r,fig] = chapter04();           % Inspect one lesson
+[r,fig] = chapter04();           % Inspect one original experiment
 disp(r.scores)
 book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
 ```
@@ -89,8 +128,8 @@ book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
 Run the same steering PID at 1.2 and 2.4 m/s. The animation compares two independent runs on one clock. The three plots use distance along the centreline, so each bend lines up. Press Space to pause, resume or replay. The arrow keys move by one control period.
 
 ```matlab
-chapter2_01                       % simulate and animate
-[r,fig] = chapter2_01('off');      % skip playback
+experiment2_01                       % simulate and animate
+[r,fig] = experiment2_01('off');      % skip playback
 disp(r.summary)
 delete(fig)
 lab.racing.replay(r)              % replay without simulating again
@@ -100,16 +139,16 @@ disp(ini.summary)
 lab.racing.replay(ini)                 % inspect real steering vs command
 ```
 
-The [lesson notes](docs/lesson-2.1.md) explain the rear-axle convention, gain selection and spatial scoring. The [map and centreline](data/RCA2/) come from F1Tenth-INI and include the [upstream license](data/RCA2/LICENSE). This example runs in MATLAB alone. The Chapter 1 batch runner still covers its original eight experiments.
+The [experiment notes](docs/experiment-2.1.md) explain the rear-axle convention, gain selection and spatial scoring. The [map and centreline](data/RCA2/) come from F1Tenth-INI and include the [upstream license](data/RCA2/LICENSE). This example runs in MATLAB alone. Use `run_lab(1:8)` for the eight original Chapter 1 experiments.
 
 Both ideal runs finish. With the same gains, the INI car hits a wall at 39.47 m at the lower target speed and before scoring begins at the higher speed. For a fresh run in the prepared WSL environment, call `lab.racing.export_case()` in MATLAB, then `wsl.exe -d Ubuntu-24.04 --exec bash racing/lesson21/run.sh compare` in PowerShell from the repository root. The runner verifies both reference traces before starting the simulator. Use `lab.racing.compare_ini('results/lesson-2.1')` to inspect the new runs.
 
 ### Racing experiment 2.2 · Steering and timing
 
-Keep the PID gains fixed. First replay the actuator from the recorded steering commands. Then change the control period and see which car reaches the finish. The [lesson](docs/lesson-2.2.md) includes the experiment matrix and WSL reproduction steps.
+Keep the PID gains fixed. First replay the actuator from the recorded steering commands. Then change the control period and see which car reaches the finish. The [experiment notes](docs/experiment-2.2.md) includes the experiment matrix and WSL reproduction steps.
 
 ```matlab
-[r,fig] = chapter2_02();           % use the bundled INI records
+[r,fig] = experiment2_02();           % use the bundled INI records
 lab.racing.replay(r.pairs(1))      % 20 vs 40 ms, both at 1.2 m/s
 lab.racing.replay(r.pairs(2))      % repeat at 2.4 m/s
 disp(r.yaw)                        % measured vs predicted yaw rate
@@ -117,10 +156,10 @@ disp(r.yaw)                        % measured vs predicted yaw rate
 
 ### Racing experiment 2.3 · Tyre dynamics
 
-At 0.50 s the wheels point right while the car still turns left. Compare a geometric prediction with two tyre models. The [lesson](docs/lesson-2.3.md) separates prediction on recorded inputs from tracking with each model in the feedback loop.
+At 0.50 s the wheels point right while the car still turns left. Compare a geometric prediction with two tyre models. The [experiment notes](docs/experiment-2.3.md) separates prediction on recorded inputs from tracking with each model in the feedback loop.
 
 ```matlab
-[r,fig] = chapter2_03();                    % bundled INI data
+[r,fig] = experiment2_03();                    % bundled INI data
 lab.racing.play_dynamics(r,'on','',.50)     % Space to play, arrow keys to step 10 ms
 disp(r.yaw)                                 % track yaw-rate RMSE
 disp(r.pulses)                              % independent steering reversals
@@ -129,10 +168,10 @@ disp(r.closed)                              % frozen PID, four plants
 
 ### Racing experiment 2.4 · Feedback gains
 
-Can the same gain handle twice the speed? Keep the speed PI and 40 ms clock fixed. [Compare](docs/lesson-2.4.md) a change in feedback, the addition of steering feedforward, and gains designed for the speed and each bend.
+Can the same gain handle twice the speed? Keep the speed PI and 40 ms clock fixed. [Compare](docs/experiment-2.4.md) a change in feedback, the addition of steering feedforward, and gains designed for the speed and each bend.
 
 ```matlab
-[r,fig] = chapter2_04();                 % bundled runs, no simulator required
+[r,fig] = experiment2_04();                 % bundled runs, no simulator required
 lab.racing.replay(r.pairs(2))            % PID vs TVLQR at 2.4 m/s
 lab.racing.replay(r.feedforward(2))      % same gain, without / with feedforward
 lab.racing.replay(r.gains(2))            % speed-matched LQR vs TVLQR
@@ -145,15 +184,15 @@ disp(r.ini)                              % measured results by speed and control
 Each experiment opens a results figure. Start with the [racing guide](docs/racing-run.md) for the 16 original racing entry points. Run these examples from the repository root. They use the bundled logs and do not launch the simulator.
 
 ```matlab
-r = chapter2_05();                        % noisy localization and controller design
-r = chapter2_12();                        % refit a GP and test it on a separate lap
+r = experiment2_05();                        % noisy localization and controller design
+r = experiment2_12();                        % refit a GP and test it on a separate lap
 disp(r.quality)
-r = chapter2_16();                        % first attempt vs matched practice
+r = experiment2_16();                        % first attempt vs matched practice
 disp(r.summary)
 lab.racing.replay_benchmark(r.pair)       % Space to pause, arrows to step by 40 ms
 ```
 
-To drive the simulator with a modified controller, follow the [WSL steps](docs/racing-run.md#advanced). Pass `'results/advanced'` as the second argument to experiments 2.6–2.16 to read the resulting logs, for example `r = chapter2_16('on','results/advanced');`. See the notes on [solving a local problem](docs/solver-notes.md), [building a line from the map](docs/planning-notes.md) and [training SAC](docs/sac-notes.md).
+To drive the simulator with a modified controller, follow the [WSL steps](docs/racing-run.md#advanced). Pass `'results/advanced'` as the second argument to experiments 2.6–2.16 to read the resulting logs, for example `r = experiment2_16('on','results/advanced');`. See the notes on [solving a local problem](docs/solver-notes.md), [building a line from the map](docs/planning-notes.md) and [training SAC](docs/sac-notes.md).
 
 ## What changes in each original Chapter 1 experiment?
 
@@ -178,7 +217,13 @@ disp(book{7}.calibration)
 disp(book{8}.summary)
 ```
 
-States occupy columns. There are N states and N-1 commands. Angles are zero down and pi up. LQR and TVLQR subtract the gain times the error. The iterative solvers store signed gains. Execute an accepted plan with `Ug(k) + Kseq(:,:,k)*(xm-Xg(:,k))` and leave the last feedforward update out.
+## Reading trajectories and feedback gains
+
+In Chapter 1, `X(:,k)` holds the state before command $k$. A trajectory has $N$ states and $H=N-1$ commands. The last state has no new command. For the pendulum and cart-pole, the angle is zero when hanging down and $\pi$ when upright.
+
+LQR and TVLQR subtract the gain times the tracking error. The cart-pole iterative solvers store signed gains. To [execute an accepted plan](+lab/+cartpole/execute_policy.m), use `Ug(k) + Kseq(:,:,k)*(xFbk - Xg(:,k))`, where `xFbk` is the state used for feedback, logged as `Xfbk(:,k)`. The accepted command already includes the feedforward update.
+
+The [racing solver](+lab/+racing/opt_solve.m) stores one sample per row. Use `X(k,:).'` to recover the state as a column vector and `U(k,:).'` for the command. With one row per control update starting at zero seconds, MATLAB row $k$ corresponds to `tick = k - 1` and $t_k=(k-1)T_s$. For a 40 ms control period and a 10 ms physics step, `tick=82` means 3.28 s, row 83 in the control log and row 329 in a log sampled at every physics step. See [notation and log fields](docs/notation.md).
 
 ## Lesson 1.12 · Replanning after a push (original experiment 1.8)
 
@@ -219,6 +264,8 @@ lab.cartpole.play_cartpole(b.demo.X,b.demo.U,0.05,lab.cartpole.test_plant(),b.re
 The batch functions keep results in memory by default. To save a replay and export a silent video, use `out = tempname;`, `lab.cartpole.run_experiments(out);` and `lab.cartpole.export_replay(out);`. The optional export needs an MPEG-4 writer. Use `lab.cartpole.run_noise_experiments(tempname,748,12001:12003)` for a short archived calibration run. Choose a fresh folder because fixed output names are reused.
 
 ## Verify
+
+From the repository root, run `python tools/check_conventions.py` to check file and entry point names, local links and formula formatting. Then run the MATLAB tests.
 
 ```matlab
 checks = runtests('tests');

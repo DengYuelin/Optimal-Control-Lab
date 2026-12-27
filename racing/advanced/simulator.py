@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SIGMA = np.array([.020,.020,.010,.030,.005])
 DT = .04
 PREVIEW = (0.,.3,.6,1.,1.6,2.4)
+# t in seconds. Truth and estimates are separate: [s, ey, epsi, vx, wheel]
+# vs [sh, yh, ph, vh, dh]. Both acc and brake are signed accelerations.
 COLUMNS = ('t s ey epsi v wheel sh yh ph vh dh steer acc sent brake us late iterations '
            'accepted violation slip yref vref yawRate vy xCG yCG yaw').split()
 
@@ -212,7 +214,7 @@ class Lab:
                         slip,ref[7],ref[9],state[self.ridx],state[self.yidx],*packet[:3]])
             if status:
                 break
-            # Multiplicative process disturbance for 2.6-2.8 and the GP tracking study.
+            # Multiplicative process disturbance for original experiments 2.6–2.8 and the GP tracking study.
             applied = np.clip(np.asarray(sent)*(1+noise_act[k]),[-.466,-6.],[.434,6.])
             for _ in range(4):
                 result = self.world.step(applied[None,:])

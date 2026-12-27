@@ -1,7 +1,7 @@
 function [X,U,Z,Xfbk,kick] = execute_policy(Xg,Ug,Kseq,obj_simu,dt,opts)
-    % EXECUTE_POLICY Track a fixed nominal plan on the simulated plant.
+    % EXECUTE_POLICY   Track a fixed nominal plan on the simulated plant.
     % Xg(:,k) is the planned state and Ug(k) is the accepted force.
-    % Kseq(:,:,k) multiplies the feedback error at the start of interval k.
+    % Signed Kseq: add Kseq(:,:,k)*(Xfbk(:,k)-Xg(:,k)) to Ug(k).
     % X, Z and Xfbk store truth, sensor readings and feedback respectively.
     % U contains commands, and kick reports the signed random motor errors.
     %
@@ -28,10 +28,10 @@ function [X,U,Z,Xfbk,kick] = execute_policy(Xg,Ug,Kseq,obj_simu,dt,opts)
     if ~isfield(opts,'sensorStd'), opts.sensorStd = 0.1; end
     if ~isfield(opts,'modelStd'), opts.modelStd = 0.01; end
 
-    % H = eye(4). With an exact full-state reading the posterior is the
+    % Hobs = eye(4). With an exact full-state reading the posterior is the
     % observation itself, even when both covariances vanish.
     useFilter = opts.ekf && opts.mnoise && opts.sensorStd > 0;
-    Pm = zeros(4);                       % known initial state
+    Pi = zeros(4);                       % known initial state
     V = opts.sensorStd^2 * eye(4);        % measurement covariance
     Wmodel = opts.modelStd^2 * eye(4);    % extra uncertainty in the predictor
 
@@ -47,8 +47,8 @@ function [X,U,Z,Xfbk,kick] = execute_policy(Xg,Ug,Kseq,obj_simu,dt,opts)
     for k = 1:N-1
         % The accepted Ug already includes the feedforward correction.
         % The controller can see only the measurement or its estimate.
-        xm = Xfbk(:,k);
-        u = Ug(k) + Kseq(:,:,k) * (xm - Xg(:,k));
+        xFbk = Xfbk(:,k);
+        u = Ug(k) + Kseq(:,:,k) * (xFbk - Xg(:,k));
         if ~isfinite(u), break; end
 
         [xnext,znext,forceError] = lab.cartpole.take_real_step(X(:,k), u, dt, ...
@@ -59,22 +59,22 @@ function [X,U,Z,Xfbk,kick] = execute_policy(Xg,Ug,Kseq,obj_simu,dt,opts)
             % The filter knows the command but has no access to the true
             % pole length, the external bias, or the realized force error.
             % Hold the applied command fixed when differentiating RK4.
-            [xp,A,~] = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct, xm, u, obj_simu, dt);
-            Pp = A * Pm * A' + Wmodel;
+            [xPred,A,~] = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct, xFbk, u, obj_simu, dt);
+            PiPred = A * Pi * A' + Wmodel;
             if opts.pnoise
-                D = lab.cartpole.noise_factor(xm, u, obj_simu, dt, opts);
-                Pp = Pp + D * D';
+                D = lab.cartpole.noise_factor(xFbk, u, obj_simu, dt, opts);
+                PiPred = PiPred + D * D';
             end
-            if diverged(xp) || any(~isfinite(Pp),'all'), break; end
+            if diverged(xPred) || any(~isfinite(PiPred),'all'), break; end
 
             % The innovation compares quantities at k+1. Use the Joseph
             % covariance update and remove roundoff asymmetry explicitly.
-            Ke = Pp / (Pp + V);
-            xnextFbk = xp + Ke * (znext - xp);
+            Ke = PiPred / (PiPred + V);
+            xnextFbk = xPred + Ke * (znext - xPred);
             IminusK = eye(4) - Ke;
-            Pm = IminusK * Pp * IminusK' + Ke * V * Ke';
-            Pm = (Pm + Pm') / 2;
-            if diverged(xnextFbk) || any(~isfinite(Pm),'all'), break; end
+            Pi = IminusK * PiPred * IminusK' + Ke * V * Ke';
+            Pi = (Pi + Pi') / 2;
+            if diverged(xnextFbk) || any(~isfinite(Pi),'all'), break; end
         else
             xnextFbk = znext;
         end

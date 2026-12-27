@@ -1,5 +1,5 @@
 function pred = predict_lateral(vx,delta,q,model)
-%PREDICT_LATERAL  Conditional replay. No measured yaw, vy or yaw rate input.
+    % PREDICT_LATERAL   Conditional replay. No measured yaw, vy or yaw rate input.
     validateattributes(vx,{'double'},{'column','finite','real','nonnegative'})
     validateattributes(delta,{'double'},{'size',size(vx),'finite','real'})
     assert(ismember(model,["kinematic","linear","bounded"]),'Unknown model')

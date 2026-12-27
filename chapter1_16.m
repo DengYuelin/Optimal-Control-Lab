@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_16(visible)
     % CHAPTER1_16   Which part of the controller sees the corridor?
     % [r,fig] = chapter1_16('off'); disp(r.al.history)
+    % X(:,k) holds lateral position (m) and velocity (m/s). U(k) is in m/s^2.
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     p = lab.constrained.problem();
     r.p = p;

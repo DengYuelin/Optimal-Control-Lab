@@ -1,6 +1,6 @@
 function fig = plot_cartpole(tseq,Xref,Xopen,Xilqr,Xilqr_dist,Uraw,Uekf,...
     Xilqg,Uilqg,Xlearn,Ulearn,history,visible)
-    % plot_cartpole  Inspect the SAME trajectory and command sample times.
+    % PLOT_CARTPOLE   Inspect the SAME trajectory and command sample times.
     if nargin<13, visible=get(groot,'DefaultFigureVisible'); end
     fig = figure('Name','Cart-pole experiments','Color','w','Visible',visible,...
         'Position',[60 60 1130 800]);

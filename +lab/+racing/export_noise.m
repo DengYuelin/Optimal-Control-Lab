@@ -1,5 +1,5 @@
 function export_noise(folder)
-%EXPORT_NOISE  Export MATLAB observations, reference commands and disturbance tapes.
+    % EXPORT_NOISE   Export MATLAB observations, reference commands and disturbance tapes.
     if nargin<1, folder = fullfile('results','lesson-2.5'); end
     if ~isfolder(folder), mkdir(folder); end
     p = lab.racing.scenario();

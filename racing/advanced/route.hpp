@@ -7,9 +7,12 @@
 
 namespace race {
 template<size_t N> using Vec = std::array<double,N>;
-using X = Vec<5>;   // s, lateral error, heading error, forward speed, physical steering
-using U = Vec<2>;   // steering target and acceleration
-using Row = Vec<11>; // s x y yaw curvature left right ref_y ref_psi ref_v ref_delta
+// X and U are one sample, not the MATLAB trajectory matrices. Index 0
+// corresponds to MATLAB row 1. Positive angles and lateral error point left.
+using X = Vec<5>;    // s [m], ey [m], epsi [rad], vx [m/s], wheel [rad]
+using U = Vec<2>;    // steering target [rad], signed acceleration [m/s^2]
+using Row = Vec<11>; // s x y psi kappa left right eyRef epsiRef vRef wheelRef
+// dt is the control period Ts. The INI physics step is 0.01 s.
 constexpr double dt=.04, L=.256, lr=.12137, pi=3.141592653589793;
 inline double wrap(double x) { return x-2*pi*std::floor((x+pi)/(2*pi)); }
 inline double sq(double x) { return x*x; }

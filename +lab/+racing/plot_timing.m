@@ -1,9 +1,9 @@
 function fig = plot_timing(r,visible)
-%PLOT_TIMING  Read the evidence in order: wheel, model, track, timing sweep.
-    fig = figure('Color','w','Name','2.2  |  RCA2  •  Timing','Visible',visible,...
+    % PLOT_TIMING   Read the evidence in order: wheel, model, track, timing sweep.
+    fig = figure('Color','w','Name','2.3  |  RCA2  •  Timing','Visible',visible,...
         'Position',[40 45 1310 830],'NumberTitle','off');
     tl = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
-    title(tl,'2.2    同一套 PID，为什么换车后会碰墙？','FontSize',18)
+    title(tl,'2.3    同一套 PID，为什么换车后会碰墙？','FontSize',18)
     blue = [.10 .32 .64]; teal = [0 .47 .40]; red = [.79 .25 .08];
     grey = [.47 .52 .59]; ink = [.08 .18 .29];
 

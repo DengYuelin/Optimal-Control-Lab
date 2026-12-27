@@ -1,6 +1,6 @@
 # 1.1　限时停车与 LQR
 
-[课程目录](curriculum.md#s1-1) · [MATLAB 入口](../chapter1_01.m) · [小车参数](../+lab/+examples/cart_setup.m) · [下一节　跟车与抗恒力](lesson-1.2.md)
+[课程目录](curriculum.md#s1-1) · [符号约定](notation.md) · [MATLAB 入口](../chapter1_01.m) · [小车参数](../+lab/+examples/cart_setup.m) · [下一节　跟车与抗恒力](lesson-1.2.md)
 
 **小车离停车线还有 1 m，初速为零。给你 0.8 s，你会先推多大力，什么时候开始刹车？** 如果到点时车头刚好压线，速度却还有 1 m/s，这次停车算成功吗？
 
@@ -27,17 +27,17 @@ disp(r.weights.scores)
 
 ## 从停车要求写出模型
 
-规定停车线为原点，小车起点在正方向。位置 $p$ 告诉我们还差多远，速度 $v$ 告诉我们下一刻可能往哪走。选状态 $x=[p,v]^\mathsf{T}$，目标 $[0,0]^\mathsf{T}$，操纵量 $u$ 是沿轨道的力，单位 N。先假设水平无摩擦、没有延迟、能读到真实状态、执行器不限力。
+规定停车线为原点，小车起点在正方向。位置 $p$ 告诉我们还差多远，速度 $v$ 告诉我们下一刻可能往哪走。选状态 $\mathbf{x}=[p,v]^\top$，目标 $[0,0]^\top$，操纵量 $u$ 是沿轨道的力，单位 N。先假设水平无摩擦、没有延迟、能读到真实状态、执行器不限力。
 
 质量 $m=1$ kg，$\dot p=v$，$\dot v=u/m$。力决定加速度，积分一次得到速度，再积分一次得到位置，这就是双积分器。每隔 $h=0.05$ s 改一次指令，两拍间保持恒力。[一步模型](../+lab/+systems/double_integrator.m)可以直接积分得到
 
 $$
-x_{k+1}=Ax_k+Bu_k,\qquad
+\mathbf{x}_{k+1}=A\mathbf{x}_k+Bu_k,\qquad
 A=\begin{bmatrix}1&h\\0&1\end{bmatrix},\qquad
 B=\frac{1}{m}\begin{bmatrix}h^2/2\\h\end{bmatrix}.
 $$
 
-从静止开始施加 −1 N，第一拍就会向左移动 1.25 mm。若把 $B$ 的第一项写成零，会漏掉这一小段。0.8 s 对应 16 条指令、17 个状态，末端状态单独评分。
+从静止开始施加 −1 N，第一拍就会向左移动 1.25 mm。若把 $B$ 的第一项写成零，会漏掉这一小段。从 $\mathbf{x}_1$ 开始计数，$t_k=(k-1)h$。$H$ 条指令对应 $N=H+1$ 个状态。0.8 s 对应 $H=16$，第一拍执行 `U(:,1)`，最后一条指令 `U(:,16)` 把小车从 `X(:,16)` 推到 `X(:,17)`。
 
 ## 为什么要同时惩罚状态和动作
 
@@ -46,8 +46,8 @@ $$
 线性二次调节器（LQR）用代价选出反馈增益。给定时域 $H$，本节用
 
 $$
-J=\tfrac12\sum_{k=0}^{H-1}(x_k^\mathsf{T}Qx_k+u_k^\mathsf{T}Ru_k)
-  +\tfrac12 x_H^\mathsf{T}Q_f x_H.
+J=\tfrac12\sum_{k=1}^{H}(\mathbf{x}_k^\top Q\mathbf{x}_k+R u_k^2)
+  +\tfrac12 \mathbf{x}_N^\top Q_f\mathbf{x}_N.
 $$
 
 - $Q=\operatorname{diag}(16,1)$ 给位置和速度加权。$R=0.25$ 让用力也有代价。数值是课堂取舍，依赖所用单位。
@@ -56,17 +56,17 @@ $$
 
 ## 固定增益和时变增益来自同一个递推
 
-设从下一拍开始的最小剩余代价是 $\tfrac12 x_{k+1}^\mathsf{T}P_{k+1}x_{k+1}$。代入一步模型，连同当前一步代价一起对 $u_k$ 求极小，就得到
+设从下一拍开始的最小剩余代价是 $\tfrac12 \mathbf{x}_{k+1}^\top P_{k+1}\mathbf{x}_{k+1}$。代入一步模型，连同当前一步代价一起对 $u_k$ 求极小，就得到
 
 $$
 \begin{aligned}
-K_k&=(R+B^\mathsf{T}P_{k+1}B)^{-1}B^\mathsf{T}P_{k+1}A,\\
-u_k&=-K_k x_k,\\
-P_k&=Q+A^\mathsf{T}P_{k+1}(A-BK_k).
+K_k&=(R+B^\top P_{k+1}B)^{-1}B^\top P_{k+1}A,\\
+u_k&=-K_k\mathbf{x}_k,\\
+P_k&=Q+A^\top P_{k+1}(A-BK_k).
 \end{aligned}
 $$
 
-[有限时域 LQR](../+lab/+control/finite_lqr.m)从 $P_H=Q_f$ 往回算，每拍保存一组 $K_k$。[无限时域 LQR](../+lab/+control/discrete_lqr.m)在这个定常问题中把同一步反复计算到收敛，得到 $P_\infty$ 和 $K_\infty=[7.1542,\ 4.1842]$。两者执行时都用当前状态反馈。`r.regulation` 另保留了无控制、按采样时刻施加的连续时间增益和离散增益，可查看原实验。
+[有限时域 LQR](../+lab/+control/finite_lqr.m)从 $P_N=Q_f$ 开始，按 $k=H,\ldots,1$ 递推，每拍保存一组 $K_k$。[无限时域 LQR](../+lab/+control/discrete_lqr.m)在这个定常问题中把同一步反复计算到收敛，得到 $P_\infty$ 和 $K_\infty=[7.1542,\ 4.1842]$。两者执行时都用当前状态反馈。`r.regulation` 另保留了无控制、按采样时刻施加的连续时间增益和离散增益，可查看原实验。
 
 图 B 固定 $Q_f$，只把时限从 0.8 s 延长到 1.6 s。把两条阶梯线的右端对齐，最后 16 拍完全重合，因为此处增益只取决于还剩多少拍。最后一拍的力更容易改变速度，对位置的影响只有 $h^2/(2m)$，所以临近截止时位置增益也会下降。
 

@@ -1,5 +1,6 @@
 function [X,U] = rollout(x0,ref,K,m,kff)
     % ROLLOUT   Nonlinear plant from one initial condition. No clipping.
+    % U_k = Uref_k + kff_k - K_k*dx_k. Pass -Kilqr for signed iLQR gains.
     if nargin<5, kff = zeros(size(ref.U)); end
     H = size(ref.U,2);
     X = zeros(13,H+1);

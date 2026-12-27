@@ -1,5 +1,5 @@
 function [s,ey,epsi,j] = project(x,p,last)
-    % Nearest point on a continuous polyline, local to the last match.
+    % PROJECT   Nearest point on a continuous polyline, local to the last match.
     idx = max(1,last-5):min(numel(p.ds),last+5);
     d = x(1:2)-p.xy(idx,:);
     t = p.tan(idx,:);

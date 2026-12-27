@@ -1,22 +1,22 @@
 function [fig,frame] = play_cartpole(X,U,dt,obj,options)
-% PLAY_CARTPOLE Replay a cart-pole rollout, inspect one time or export MP4.
-%   play_cartpole(X,U,dt,obj) replays N states (4-by-N) and N-1 commands.
-%   obj.l is the actual pole length. The pole angle starts at zero DOWN.
-%
-%   opt.Z = Z;                       % 4-by-N raw measurements (optional)
-%   opt.disturbance = 2;             % external force, N, scalar or 1-by-(N-1)
-%   opt.processKick = kicks;         % actuator force noise, same units/size
-%   opt.title = 'GP-iLQG swing-up';
-%   opt.speed = 2; opt.fps = 30;     % 2x playback, 30 frames per video second
-%   opt.filename = 'swing.mp4'; opt.visible = 'off';
-%   play_cartpole(X,U,dt,obj,opt)
-%
-%   For a still, omit filename and set opt.time to seconds of simulation.
-%   [fig,rgb] = play_cartpole(X,U,dt,obj,opt); imwrite(rgb,'swing.png');
-%   delete(fig)                        % when done inspecting a hidden figure
-%
-%   The animation reads recorded data. It never samples random noise or
-%   alters the dynamics. State noise in metres or radians is NOT a force.
+    % PLAY_CARTPOLE   Replay a cart-pole rollout, inspect one time or export MP4.
+    %   play_cartpole(X,U,dt,obj) replays N states (4-by-N) and N-1 commands.
+    %   obj.l is the actual pole length. The pole angle starts at zero DOWN.
+    %
+    %   opt.Z = Z;                       % 4-by-N raw measurements (optional)
+    %   opt.disturbance = 2;             % external force, N, scalar or 1-by-(N-1)
+    %   opt.processKick = kicks;         % actuator force noise, same units/size
+    %   opt.title = 'GP-iLQG swing-up';
+    %   opt.speed = 2; opt.fps = 30;     % 2x playback, 30 frames per video second
+    %   opt.filename = 'swing.mp4'; opt.visible = 'off';
+    %   play_cartpole(X,U,dt,obj,opt)
+    %
+    %   For a still, omit filename and set opt.time to seconds of simulation.
+    %   [fig,rgb] = play_cartpole(X,U,dt,obj,opt); imwrite(rgb,'swing.png');
+    %   delete(fig)                        % when done inspecting a hidden figure
+    %
+    %   The animation reads recorded data. It never samples random noise or
+    %   alters the dynamics. State noise in metres or radians is NOT a force.
     if nargin < 5, options = struct; end
     if ~isfield(options,'Z'),           options.Z = []; end
     if ~isfield(options,'disturbance'), options.disturbance = 0; end

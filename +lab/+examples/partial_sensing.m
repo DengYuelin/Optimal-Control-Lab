@@ -34,9 +34,9 @@ function [cases,design] = partial_sensing()
     cases(2) = struct('name',"Encoder bias",'problem',biased,'policies',kf);
     cases(3) = struct('name',"Displaced cart",'problem',displaced,'policies',kf);
 
-    H = p.Hsensor;
-    Ha = [H 1];
+    Hobs = p.Hsensor;
+    Haug = [Hobs 1];
     Aa = blkdiag(A,1);
-    design = struct('K',K,'P',P,'filter',f,'O',[H; H*A],...
-        'Oa',[Ha; Ha*Aa; Ha*Aa^2]);
+    design = struct('K',K,'P',P,'filter',f,'O',[Hobs; Hobs*A],...
+        'Oa',[Haug; Haug*Aa; Haug*Aa^2]);
 end

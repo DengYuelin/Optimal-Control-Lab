@@ -1,5 +1,5 @@
 function export_tracking(folder)
-%EXPORT_TRACKING  Freeze lesson 2.4 gains and generate C++ reference samples.
+    % EXPORT_TRACKING   Freeze lesson 2.5 gains and generate C++ reference samples.
     if nargin<1, folder = fullfile('results','lesson-2.4'); end
     if ~isfolder(folder), mkdir(folder); end
     p = lab.racing.scenario();

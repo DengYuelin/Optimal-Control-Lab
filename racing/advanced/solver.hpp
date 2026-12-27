@@ -4,6 +4,8 @@
 namespace race {
 template<size_t N> using Mat=std::array<Vec<N>,N>;
 using Gain=std::array<X,2>;
+// At one nominal point, apply u + K*(estimate - x). K already includes
+// the feedback sign. The line-search feedforward increment is not replayed.
 struct Policy { X x; U u; Gain K; };
 struct Local {
     std::array<Vec<7>,5> F{}; // [df/dx df/du]

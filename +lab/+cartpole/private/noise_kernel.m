@@ -1,5 +1,5 @@
 function [K,dK] = noise_kernel(a,c,ell)
-    % a is a column of query features, c a row of occupied bin centers.
+    % NOISE_KERNEL   a is a column of query features, c a row of occupied bin centers.
     % A local smooth term plus a linear trend in transformed command.
     delta = a-c;
     smooth = 4*exp(-0.5*(delta/ell).^2);

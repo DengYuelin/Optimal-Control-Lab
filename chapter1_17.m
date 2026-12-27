@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_17(visible)
     % CHAPTER1_17   A feasible local QP can miss the nonlinear corridor.
     % [r,fig] = chapter1_17('off'); disp(r.sqp.history)
+    % The QP Hessian q.H is distinct from the number of control intervals.
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     p = lab.constrained.problem();
     r.p = p;

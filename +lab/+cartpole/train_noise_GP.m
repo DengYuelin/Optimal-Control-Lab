@@ -1,5 +1,5 @@
 function model = train_noise_GP(S,Y,obj,dt)
-    % TRAIN_NOISE_GP   Learning process noise, an extension of lesson 1.11.
+    % train_noise_GP   Learning process noise, an extension of lesson 1.11.
     % Inputs are ordinary rollout data. S(:,i) = [x_i;u_i] and
     % Y(:,i) = x_{i+1} - Phi_sim(x_i,u_i), as in collect_residuals.
     % obj is the NOMINAL simulator. This fit cannot see a motor error,
@@ -61,25 +61,25 @@ function E = remove_length_trend(S,Y,obj,dt)
     shorter.l = 0.9*obj.l;
     longer.l = 1.1*obj.l;
     n = size(S,2);
-    H = zeros(4*n,2);
+    Phi = zeros(4*n,2);
     for i = 1:n
         x = S(1:4,i);
         u = S(5,i);
         base = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct,x,u,obj,dt);
         rows = (4*i-3):(4*i);
-        H(rows,1) = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct,x,u,shorter,dt) - base;
-        H(rows,2) = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct,x,u,longer,dt) - base;
+        Phi(rows,1) = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct,x,u,shorter,dt) - base;
+        Phi(rows,2) = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct,x,u,longer,dt) - base;
     end
     % Keep all four coordinates of a transition in the same fold.
     fold = repelem(mod((0:n-1)',5)+1,4);
     e = zeros(4*n,1);
     for f = 1:5
         fit = (fold ~= f);
-        M = H(fit,:);
+        M = Phi(fit,:);
         G = M'*M;
         lambda = 1e-6*max(trace(G),1e-12);
         beta = (G + lambda*eye(2)) \ (M'*Y(fit));
-        e(~fit) = Y(~fit) - H(~fit,:)*beta;
+        e(~fit) = Y(~fit) - Phi(~fit,:)*beta;
     end
     E = reshape(e,4,n);
 end

@@ -1,23 +1,23 @@
 function fig = plot_lap(r,visible)
-%PLOT_LAP  Read the baseline, grip change and MPCC experiments in order.
+    % PLOT_LAP   Read the baseline, grip change and MPCC experiments in order.
     if nargin<2, visible = get(groot,'DefaultFigureVisible'); end
     fig = figure('Color','w','Name',sprintf('2.%d  |  RCA2',r.lesson),...
         'Visible',visible,'Position',[40 50 1280 790],'NumberTitle','off');
     tl = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
     c = struct('ink',[.09 .17 .26],'orange',[.82 .29 .04],...
         'blue',[.09 .35 .73],'teal',[0 .50 .40],'grey',[.44 .49 .55]);
-    switch r.lesson
+    switch r.experiment
         case 9
-            title(tl,'2.9    从地图走到一圈可跟踪的参考','FontSize',18)
+            title(tl,"2."+r.lesson+"    从地图走到一圈可跟踪的参考",'FontSize',18)
             baseline(tl,r,c)
         case 10
-            title(tl,'2.10    路面变滑，是否还需要重算速度？','FontSize',18)
+            title(tl,"2."+r.lesson+"    路面变滑，是否还需要重算速度？",'FontSize',18)
             replan(tl,r,c)
         case 11
-            title(tl,'2.11    把目标从贴线改为向前推进','FontSize',18)
+            title(tl,"2."+r.lesson+"    把目标从贴线改为向前推进",'FontSize',18)
             contouring(tl,r,c)
         otherwise
-            error('Expected lesson 9, 10 or 11.')
+            error('Expected original racing experiment 9, 10 or 11.')
     end
     set(findall(fig,'-property','FontName'),'FontName','Microsoft YaHei UI')
     set(findall(fig,'Type','axes'),'FontSize',11,'GridAlpha',.13)

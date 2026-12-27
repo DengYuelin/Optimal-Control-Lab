@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_18(visible)
     % CHAPTER1_18   Split preparation and feedback, then take one SQP step.
     % [r,fig] = chapter1_18('off'); disp(r.summary)
+    % At h = 0.1 s, X(:,14) is the first state affected by the gust (t = 1.3 s).
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     r = lab.constrained.gust();
     p = r.p;

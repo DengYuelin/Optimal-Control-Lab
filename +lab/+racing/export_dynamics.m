@@ -1,5 +1,5 @@
 function export_dynamics(folder)
-%EXPORT_DYNAMICS  Freeze lesson 2.3 parameters and create C++ replay inputs.
+    % EXPORT_DYNAMICS   Freeze lesson 2.4 parameters and create C++ replay inputs.
     if nargin<1, folder = fullfile('results','lesson-2.3'); end
     lab.racing.export_case(folder)
     p = lab.racing.scenario();

@@ -1,5 +1,5 @@
 function [a,row] = noise_assess(log,p,d,mode,seed)
-%NOISE_ASSESS  Verify the observation contract before scoring the motion.
+    % NOISE_ASSESS   Verify the observation contract before scoring the motion.
     a = log(log.mode==mode & log.seed==seed,:);
     n = height(a)-1;
     assert(n>1 && all(a.status(1:n)=="running") && ...

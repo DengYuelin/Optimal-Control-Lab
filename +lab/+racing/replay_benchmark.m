@@ -1,10 +1,10 @@
 function [fig,rgb] = replay_benchmark(pair,visible,filename,at)
-%REPLAY_BENCHMARK  Two logged INI runs on one simulation clock, lessons 2.6–2.16.
-%   lab.racing.replay_benchmark(pair)                   % Space / arrows
-%   lab.racing.replay_benchmark(pair,'off','run.mp4')   % 25 fps
-%   [f,rgb] = lab.racing.replay_benchmark(pair,'off','',3.2)
-% pair.route = [s x y yaw kappa left right refY refPsi refV refDelta].
-% pair.runs = {logA,logB}, pair.labels and pair.status contain two strings.
+    % REPLAY_BENCHMARK   Two logged INI runs on one simulation clock, lessons 2.7–2.20.
+    %   lab.racing.replay_benchmark(pair)                   % Space / arrows
+    %   lab.racing.replay_benchmark(pair,'off','run.mp4')   % 25 fps
+    %   [f,rgb] = lab.racing.replay_benchmark(pair,'off','',3.2)
+    % pair.route = [s x y psi kappa left right eyRef epsiRef vRef wheelRef].
+    % pair.runs = {logA,logB}, pair.labels and pair.status contain two strings.
     if nargin<2, visible = 'on'; end
     if nargin<3, filename = ''; end
     if nargin<4, at = []; end
@@ -124,8 +124,10 @@ function [fig,h] = dashboard(pair,runs,duration,visible,exporting)
     r = pair.route;
     loop = norm(r(1,2:3)-r(end,2:3))<1e-5;
     if loop
+        guide = '地图基线';
         heading = sprintf('整圈对照    /    %.1f m',r(end,1)-r(1,1));
     else
+        guide = '给定中线';
         heading = 'S 弯对照    /    24–44 m';
     end
     label(34,34,sprintf('%s    /    RCA2    %s',pair.lesson,heading),26,ink,'bold');
@@ -136,7 +138,7 @@ function [fig,h] = dashboard(pair,runs,duration,visible,exporting)
     textRight.HorizontalAlignment = 'right';
     line(page,[34 1246],[100 100],'Color',edge,'LineWidth',1.2)
     h.progress = line(page,[34 34],[678 678],'Color',colors(1,:),'LineWidth',2);
-    label(34,700,'虚线为中线     /     进度按中线里程计算     /     停车处保留末帧',15,muted,'normal');
+    label(34,700,sprintf('虚线为%s     /     进度按后轴投影计算     /     停车处保留末帧',guide),15,muted,'normal');
     hint = '空格  暂停或重播      ←  →  逐拍      Home / End  首尾';
     if exporting, hint = '细线为完整记录，亮线为当前进度'; end
     textRight = label(1246,700,hint,15,muted,'normal');
@@ -199,7 +201,7 @@ function [fig,h] = dashboard(pair,runs,duration,visible,exporting)
     if loop, finish = r(end,1); end
     limits = [min(-.1,min(sig(:,1))-.05) vMax+.1; -30 30; ...
         min(-.01*finish,min(sig(:,3))-.1) max(finish,max(sig(:,3)))+.015*finish];
-    names = ["纵向速度   /   m/s" "实际前轮角   /   °" "已行驶的中线里程   /   m"];
+    names = ["纵向速度   /   m/s" "实际前轮角   /   °" "相对起点的进度 Δs   /   m"];
     for i = 1:3
         y = 127+(i-1)*177;
         label(671,y,names(i),17,ink,'bold');

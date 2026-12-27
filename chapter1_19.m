@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_19(visible)
     % CHAPTER1_19   One MPPI update per sample in the lesson 1.18 gust.
     % [r,fig] = chapter1_19('off'); disp(r.summary); disp(r.trials)
+    % Column j of draw.noise perturbs the entire input sequence of candidate j.
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     r = lab.constrained.gust();
     p = r.p;

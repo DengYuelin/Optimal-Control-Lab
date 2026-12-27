@@ -1,5 +1,5 @@
 function [xnext_ground_truth, xnext_sensor, processKick] = take_real_step(x, u, dt, pnoise, mnoise, disturbance, animate, opts)
-    % TAKE_REAL_STEP Advance the simulated plant and read its full-state sensor.
+    % TAKE_REAL_STEP   Advance the simulated plant and read its full-state sensor.
     % The last input is optional, so the original seven-input calls still work.
     % The first four noise draws perturb the four states. The fifth is a
     % signed force error shared by both accelerations. processKick reports

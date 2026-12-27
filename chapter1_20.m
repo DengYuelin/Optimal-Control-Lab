@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_20(visible,rate)
     % CHAPTER1_20   Leave room to brake after the current command.
     % [r,fig] = chapter1_20('off',5); disp(r.summary)
+    % The proposed force is clipped before filtering. U(k) is the applied force (N).
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     if nargin<2, rate = 5; end
     r = lab.examples.cart_safety(rate);

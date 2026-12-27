@@ -1,8 +1,8 @@
 function [r,fig] = compare_ini(folder,visible)
-%COMPARE_INI  Recheck the live C++ actions and compare two pairs of runs.
-%   [r,f] = lab.racing.compare_ini();   lab.racing.replay(r)
-%   By default use the two recorded traces packaged with the lesson.
-%   For a new INI run: lab.racing.compare_ini('results/lesson-2.1')
+    % COMPARE_INI   Recheck the live C++ actions and compare two pairs of runs.
+    %   [r,f] = lab.racing.compare_ini();   lab.racing.replay(r)
+    %   By default use the two recorded traces packaged with the lesson.
+    %   For a new INI run: lab.racing.compare_ini('results/lesson-2.1')
     if nargin<1 || isempty(folder)
         root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
         folder = fullfile(root,'data','RCA2');
@@ -40,7 +40,7 @@ function [r,fig] = compare_ini(folder,visible)
 end
 
 function fig = comparison(r,visible)
-    fig = figure('Name','2.1  |  MATLAB & INI','Visible',visible,...
+    fig = figure('Name','2.2  |  MATLAB & INI','Visible',visible,...
         'Color','w','Position',[60 60 1250 850]);
     tl = tiledlayout(fig,3,2,'TileSpacing','compact','Padding','compact');
     font = 'Microsoft YaHei UI';

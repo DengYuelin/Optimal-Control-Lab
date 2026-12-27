@@ -1,6 +1,6 @@
 function q = tire_params(p)
-%TIRE_PARAMS  Static axle loads and small-slip slopes of the INI sim1 tyres.
-% sim1_car_parameters.yml gives B,C,D. The experiments override mu to 0.75.
+    % TIRE_PARAMS   Static axle loads and small-slip slopes of the INI sim1 tyres.
+    % sim1_car_parameters.yml gives B,C,D. The experiments override mu to 0.75.
     q.lf = p.L-p.lr;
     q.lr = p.lr;
     q.m = 2.975;

@@ -1,5 +1,5 @@
 function [obj_simu,dt,T] = nominal_model()
-    % nominal_model  All the physics the planner is allowed to know.
+    % NOMINAL_MODEL   All the physics the planner is allowed to know.
     % Keep the plant parameters in the experiment, outside the optimizer.
     obj_simu.mc = 1;
     obj_simu.mp = 1;

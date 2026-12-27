@@ -1,9 +1,9 @@
 function [fig,rgb] = replay(r,visible,filename,at)
-%REPLAY  Animate the two measured histories on one simulation clock.
-%   Set r.labels to the two controller names for a matched-speed INI pair.
-%   lab.racing.replay(r)                     space pauses, arrows seek
-%   lab.racing.replay(r,'off','race.mp4')    25 frames per simulated second
-%   [f,rgb] = lab.racing.replay(r,'off','',5)  inspect a frame at 5 s
+    % REPLAY   Animate the two measured histories on one simulation clock.
+    %   Set r.labels to the two controller names for a matched-speed INI pair.
+    %   lab.racing.replay(r)                     space pauses, arrows seek
+    %   lab.racing.replay(r,'off','race.mp4')    25 frames per simulated second
+    %   [f,rgb] = lab.racing.replay(r,'off','',5)  inspect a frame at 5 s
     if nargin<2, visible = 'on'; end
     if nargin<3, filename = ''; end
     if nargin<4, at = []; end
@@ -91,8 +91,9 @@ function [fig,h] = dashboard(r,visible)
     timing = isfield(r,'periods');
     tracking = isfield(r,'labels');
     window = '2.1  |  RCA2  •  PID';
-    if timing, window = '2.2  |  RCA2  •  PID'; end
-    if tracking, window = sprintf('2.4  |  RCA2  •  %s 与 %s',r.labels(1),r.labels(2)); end
+    if isfield(r,'matlab'), window = '2.2  |  MATLAB & INI'; end
+    if timing, window = '2.3  |  RCA2  •  PID'; end
+    if tracking, window = sprintf('2.5  |  RCA2  •  %s 与 %s',r.labels(1),r.labels(2)); end
     fig = figure('Name',window,'NumberTitle','off',...
         'Color',bg,'Visible',visible,'MenuBar','none','ToolBar','none',...
         'Units','pixels','Position',[55 70 1280 720],'Resize','off');
@@ -102,8 +103,9 @@ function [fig,h] = dashboard(r,visible)
     label = @(x,y,s,n,c,w) text(page,x,y,s,'Color',c,'Interpreter','none',...
         'FontName',font,'FontUnits','pixels','FontSize',n,'FontWeight',w);
     heading = '2.1    /    RCA2    弯道循迹';
-    if timing, heading = '2.2    /    只改变控制周期'; end
-    if tracking, heading = '2.4    /    同一目标车速下的循迹对照'; end
+    if isfield(r,'matlab'), heading = '2.2    /    同一 PID 的闭环对照'; end
+    if timing, heading = '2.3    /    只改变控制周期'; end
+    if tracking, heading = '2.5    /    同一目标车速下的循迹对照'; end
     label(34,35,heading,27,ink,'bold');
     h.ini = isfield(r,'matlab') || timing || tracking;
     if tracking
@@ -179,8 +181,8 @@ function [fig,h] = dashboard(r,visible)
         h.closeup(j) = vehicle(inset,p,c);
         h.closeup(j).root.Matrix = makehgtform('zrotate',pi/2);
     end
-    % The two plots share distance. The cars on the left share time.
-    titles = ["横向偏差  /  cm","前轮转角  /  °","实际速度  /  m/s"];
+    % The three plots share centreline station. The cars on the left share time.
+    titles = ["横向偏差  /  cm","前轮转角  /  °","纵向速度  /  m/s"];
     limits = [-3 3;-29 29;0 2.8];
     ticks = {[-2 0 2],[-25 0 25],[0 1.2 2.4]};
     if h.ini
@@ -297,7 +299,7 @@ function update(r,h,t,duration)
                 h.detail(j).String = sprintf('峰值 %.2f cm    转角饱和 %d / %d 拍',b.peakCm,b.saturated,b.ticks);
             end
         else
-            h.values(j).String = sprintf('车速 %.2f m/s     进度 %.2f m',z(4),a.s(k));
+            h.values(j).String = sprintf('纵向速度 %.2f m/s     进度 %.2f m',z(4),a.s(k));
             h.detail(j).String = sprintf('偏差 %+.2f cm    前轮 %+.1f°',100*a.ey(k),rad2deg(d));
         end
         set(h.curve(1,j),'XData',a.s(1:k),'YData',100*a.ey(1:k))

@@ -1,13 +1,13 @@
 function [xdot,A,B] = cartpole_ct(x, u, obj)
-    % cartpole_ct  x = [p; theta; pdot; tdot], theta=0 hangs down.
+    % CARTPOLE_CT   x = [p; theta; v; omega], theta=0 hangs down.
     % The mass matrix solve is the original nonlinear model.
     s = sin(x(2)); c = cos(x(2)); % sin(theta) and cos(theta)
 
     M = [obj.mc+obj.mp, obj.mp*obj.l*c; obj.mp*obj.l*c, obj.mp*obj.l^2];
     C = [0 -obj.mp*x(4)*obj.l*s; 0 0];
     G = [0; obj.mp*obj.g*obj.l*s];
-    B = [1; 0];
-    xdot = [x(3:4); M\(B*u - C*x(3:4) - G)];
+    forceAxis = [1; 0];
+    xdot = [x(3:4); M\(forceAxis*u - C*x(3:4) - G)];
     if nargout < 2, return; end
 
     % Differentiate the accelerations in the lesson 1.8 model.

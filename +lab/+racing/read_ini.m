@@ -1,5 +1,5 @@
 function a = read_ini(file,v,p,timing,schedule)
-%READ_INI  Re-evaluate the controller from recorded pose and speed only.
+    % READ_INI   Re-evaluate the controller from recorded pose and speed only.
     if nargin<5, schedule = []; end
     if nargin<4
         timing = struct('periodMs',p.Ts*1000,'delayMs',0,'missAt',inf);

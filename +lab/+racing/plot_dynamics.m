@@ -1,9 +1,9 @@
 function fig = plot_dynamics(r,visible)
-%PLOT_DYNAMICS  Axle model, independent manoeuvre and track predictions.
-    fig = figure('Color','w','Name','2.3  |  RCA2  •  Lateral dynamics',...
+    % PLOT_DYNAMICS   Axle model, independent manoeuvre and track predictions.
+    fig = figure('Color','w','Name','2.4  |  RCA2  •  Lateral dynamics',...
         'Visible',visible,'Position',[40 55 1280 790],'NumberTitle','off');
     tl = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
-    title(tl,'2.3    前轮已经回正，车头还在转吗？','FontSize',18)
+    title(tl,'2.4    前轮已经回正，车头还在转吗？','FontSize',18)
     ink = [.09 .17 .26]; orange = [.82 .30 .05];
     blue = [.09 .35 .73]; teal = [0 .52 .41];
     colors = [ink;orange;blue;teal];

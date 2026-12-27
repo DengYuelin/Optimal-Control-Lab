@@ -1,5 +1,5 @@
 classdef TestRacingBenchmark < matlab.unittest.TestCase
-    % Offline integration checks for the packaged INI trials (2.6–2.16).
+    % Offline integration checks for the packaged INI trials (original experiments 2.6–2.16).
     properties
         folder
     end
@@ -130,7 +130,7 @@ classdef TestRacingBenchmark < matlab.unittest.TestCase
         end
 
         function matchedPracticeAndContact(t)
-            [r,fig] = chapter2_16('off');
+            [r,fig] = experiment2_16('off');
             t.addTeardown(@() close(fig))
             t.verifyEqual(r.folder,t.folder)
             modes = ["ilqg" "gpilqg" "mpc" "gpmpc" "mpcc" "gprace" "lmpc" "fusion" "sac"];

@@ -1,5 +1,5 @@
 function [scores,curve] = score_noise_GP(model,S,plant,dt,experiment)
-    % SCORE_NOISE_GP   Evaluate a frozen fit using simulator information.
+    % score_noise_GP   Evaluate a frozen fit using simulator information.
     % This routine is for scoring only. S contains unseen [state;command]
     % columns from closed-loop trials. The controller never receives Wtrue.
     validateattributes(S,{'double'},{'real','finite','nrows',5,'nonempty'});

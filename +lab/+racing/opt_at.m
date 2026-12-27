@@ -1,6 +1,6 @@
 function rows = opt_at(route,s,loop)
-%OPT_AT  Interpolate a road table. Only the lookup wraps, never the state.
-% Columns [s x y psi kappa left right eyRef epsiRef vRef wheelRef].
+    % OPT_AT   Interpolate a road table. Only the lookup wraps, never the state.
+    % Columns [s x y psi kappa left right eyRef epsiRef vRef wheelRef].
     s = s(:);
     if loop
         s = mod(s,route(end,1)-route(1,1));

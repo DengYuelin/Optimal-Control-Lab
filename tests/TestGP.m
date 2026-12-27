@@ -20,13 +20,13 @@ classdef TestGP < matlab.unittest.TestCase
             query = [zeros(4,2); 1 1.5];
             [mu,sigma,Jmu,Jsigma] = lab.cartpole.predict_GP(gp,query);
 
-            H = 0.02^2 + 0.001^2;
+            Gram = 0.02^2 + 0.001^2;
             k = 0.02^2 * [1,exp(-0.25)];
-            expectedStd = sqrt(0.02^2 - k.^2/H);
-            testCase.verifyEqual(mu, residual*(k/H), AbsTol=1e-14);
+            expectedStd = sqrt(0.02^2 - k.^2/Gram);
+            testCase.verifyEqual(mu, residual*(k/Gram), AbsTol=1e-14);
             testCase.verifyEqual(sigma, ones(4,1)*expectedStd, AbsTol=1e-14);
-            testCase.verifyEqual(Jmu(4,5,2), -residual(4)*k(2)/H, AbsTol=1e-14);
-            testCase.verifyEqual(Jsigma(4,5,2), k(2)^2/(H*expectedStd(2)), AbsTol=1e-14);
+            testCase.verifyEqual(Jmu(4,5,2), -residual(4)*k(2)/Gram, AbsTol=1e-14);
+            testCase.verifyEqual(Jsigma(4,5,2), k(2)^2/(Gram*expectedStd(2)), AbsTol=1e-14);
             testCase.verifyEqual(gp.observationStd, 0.001*ones(4,1), AbsTol=1e-15);
         end
 
@@ -39,9 +39,9 @@ classdef TestGP < matlab.unittest.TestCase
             scaledTrain = S ./ opts.lengthScale;
             scaledTest = query ./ opts.lengthScale;
             K = correlation(scaledTrain,scaledTrain);
-            H = K + (opts.noiseRatio^2+opts.jitter)*eye(size(K));
+            Gram = K + (opts.noiseRatio^2+opts.jitter)*eye(size(K));
             k = correlation(scaledTrain,scaledTest);
-            weights = H \ k;
+            weights = Gram \ k;
             conditional = correlation(scaledTest,scaledTest) - k'*weights;
             testCase.verifyEqual(mu,Y*weights,AbsTol=1e-12);
             testCase.verifyEqual(sigma,opts.signalStd*sqrt(diag(conditional))',AbsTol=1e-12);

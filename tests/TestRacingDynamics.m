@@ -1,5 +1,5 @@
 classdef TestRacingDynamics < matlab.unittest.TestCase
-    % Independent sign, timing and regression checks for lesson 2.3.
+    % Independent sign, timing and regression checks for lesson 2.4.
     properties
         p
         q
@@ -59,7 +59,7 @@ classdef TestRacingDynamics < matlab.unittest.TestCase
         end
 
         function recordedInputsAndClosedLoop(t)
-            [r,f] = chapter2_03('off');
+            [r,f] = chapter2_04('off');
             t.addTeardown(@() close(f))
             t.verifyEqual(r.yaw.steps,[398;399;232;222])
             t.verifyEqual(r.yaw.kinematic,[.000046616;.000023369;.43704;.40205],AbsTol=5e-6)

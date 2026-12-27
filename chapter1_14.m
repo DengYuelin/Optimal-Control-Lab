@@ -1,6 +1,7 @@
 function [r,fig] = chapter1_14(visible)
     % CHAPTER1_14   Change just the quaternion sign at the sensor.
     % r = chapter1_14(); lab.quad.replay(r)
+    % X(4:7,:) holds scalar-first q_WB. Rows 4:6 of the local error are rotation vectors (rad).
     if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     m = lab.quad.model();
     h = 0.02;

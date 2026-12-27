@@ -19,6 +19,7 @@ NB_MODULE(ocl_pid21, m) {
     nb::class_<Controller>(m, "Controller")
         .def(nb::init<Tuning, const std::vector<Point>&>())
         .def("reset", &Controller::reset)
+        .def("memory", &Controller::memory)
         .def("project", [](const Controller& c, double x, double y, double yaw, double vx) {
             auto q = c.project({x,y,yaw,vx});
             return nb::make_tuple(q.s,q.ey,q.epsi);

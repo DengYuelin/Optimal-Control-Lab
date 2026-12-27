@@ -1,7 +1,7 @@
 function cases = timing_cases()
-%TIMING_CASES  Change one setting relative to the indicated parent case.
-% Ts applies to both PID loops. Delay is applied to the command pair once.
-% A missed deadline discards one output pair after the PID has updated.
+    % TIMING_CASES   Change one setting relative to the indicated parent case.
+    % Ts applies to both PID loops. Delay is applied to the command pair once.
+    % A missed deadline discards one output pair after the PID has updated.
     recipe = {
         "ideal",    "none",  40,  0, "ideal", inf
         "rate",     "tick",  40,  0, "rate",  inf

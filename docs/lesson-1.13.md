@@ -1,6 +1,6 @@
 # 1.13　四个桨能控制什么？
 
-[课程目录](curriculum.md#s1-13) · [上一节　何时改计划？](lesson-1.12.md) · [MATLAB 入口](../chapter1_13.m) · [下一节　怎样表示姿态误差？](lesson-1.14.md)
+[课程目录](curriculum.md#s1-13) · [符号约定](notation.md) · [上一节　何时改计划？](lesson-1.12.md) · [MATLAB 入口](../chapter1_13.m) · [下一节　怎样表示姿态误差？](lesson-1.14.md)
 
 **一架 1 kg 的四旋翼已经悬停。把机身向前倾 15°，总推力还保持 9.81 N，能在原来的高度平移吗？** 先从侧面看图 D，想清楚推力箭头里还有多少分量能抵消重力。
 
@@ -25,33 +25,35 @@ $$
 
 ## 再把四个输入接回三维刚体
 
-[教学机型](../+lab/+quad/model.m)取质量 1 kg，重力加速度 9.81 m/s²，臂长 $l=0.18$ m，惯量 $I=\mathrm{diag}(0.012,0.012,0.022)$ kg·m²。相邻桨反向旋转，偏航反扭矩与推力之比取 $c=0.015$ m。忽略阻力、电机响应和地面效应。这些数值用于仿真。
+[教学机型](../+lab/+quad/model.m)取质量 1 kg，重力加速度 9.81 m/s²，臂长 $\ell=0.18$ m，惯量 $J_{\mathrm{B}}=\operatorname{diag}(0.012,0.012,0.022)$ kg·m²。相邻桨反向旋转，偏航反扭矩与推力之比取 $c=0.015$ m。忽略阻力、电机响应和地面效应。这些数值用于仿真。
 
-桨按前、左、后、右编号。以左桨为例，作用点为 $(0,l,0)$，向上推 $f_2$ 产生正滚转力矩 $lf_2$。把四个桨的贡献相加就得到分配矩阵。
+桨按前、左、后、右编号。以左桨为例，作用点为 $(0,\ell,0)$，向上推 $f_2$ 产生正滚转力矩 $\ell f_2$。把四个桨的贡献相加就得到分配矩阵。
 
 $$
-\begin{bmatrix}F\\\tau_x\\\tau_y\\\tau_z\end{bmatrix}
+\begin{bmatrix}F\\ \tau_x\\ \tau_y\\ \tau_z\end{bmatrix}
 =
 \begin{bmatrix}
 1&1&1&1\\
-0&l&0&-l\\
--l&0&l&0\\
+0&\ell&0&-\ell\\
+-\ell&0&\ell&0\\
 c&-c&c&-c
 \end{bmatrix}
-\begin{bmatrix}f_1\\f_2\\f_3\\f_4\end{bmatrix}.
+\begin{bmatrix}f_1\\ f_2\\ f_3\\ f_4\end{bmatrix}.
 $$
 
 悬停时每桨推力为 2.4525 N。后桨多推一点、前桨等量少推一点，可以保持总力不变并产生正俯仰力矩。图 C 里左右两桨等大，前后两桨的差负责改变俯仰角速度。求出分配解后还得检查每桨是否在 0–4.5 N 之间。
 
-令 $R$ 把机体向量转到世界系，$e_3=[0,0,1]^\mathsf{T}$，$\omega$ 用机体系表示。完整模型为
+把从机体系到世界系的旋转记为 $R_{\mathrm{WB}}$，惯量矩阵记为 $J_{\mathrm{B}}$。位置 $\mathbf{p}$ 和速度 $\mathbf{v}$ 都在世界系表达，角速度 $\boldsymbol{\omega}$ 和力矩 $\boldsymbol{\tau}$ 在机体系表达。令 $\mathbf{e}_3=[0,0,1]^\top$，则
 
 $$
-\dot p=v,\qquad m\dot v=FRe_3-mge_3,\qquad
-\dot R=R[\omega]_\times,\qquad
-I\dot\omega=\tau-\omega\times I\omega.
+\dot{\mathbf{p}}=\mathbf{v},\qquad m\dot{\mathbf{v}}=F R_{\mathrm{WB}}\mathbf{e}_3-mg\mathbf{e}_3,\qquad
+\dot R_{\mathrm{WB}}=R_{\mathrm{WB}}[\boldsymbol{\omega}]_\times,\qquad
+J_{\mathrm{B}}\dot{\boldsymbol{\omega}}=\boldsymbol{\tau}-\boldsymbol{\omega}\times(J_{\mathrm{B}}\boldsymbol{\omega}).
 $$
 
-这里 $[\omega]_\times a=\omega\times a$。六个自由度对应三维位置和三维朝向。四个独立输入直接决定总推力和三个力矩，平移加速度的方向由姿态决定。[离散推演](../+lab/+quad/step.m)用单位四元数保存 $R$，用中点角速度更新姿态，用半步方向计算推力，再积分位置和速度。
+这里 $[\boldsymbol{\omega}]_\times\mathbf{a}=\boldsymbol{\omega}\times\mathbf{a}$。六个自由度对应三维位置和三维朝向。四个独立输入直接决定总推力和三个力矩，平移加速度的方向由姿态决定。[离散推演](../+lab/+quad/step.m)用单位四元数保存 $R_{\mathrm{WB}}$，用中点角速度更新姿态，用半步方向计算推力，再积分位置和速度。
+
+`X(:,k)` 存第 $k$ 拍状态 $\mathbf{x}_k=[\mathbf{p}_k^\top,\mathbf{q}_k^\top,\mathbf{v}_k^\top,\boldsymbol{\omega}_k^\top]^\top$。`U(:,k)` 存四个桨的推力 $\mathbf{u}_k=[f_{1,k},f_{2,k},f_{3,k},f_{4,k}]^\top$，单位 N。分配矩阵把它映射为总推力（N）与力矩（N·m）。第一拍 $t_1=0$，第 51 拍 $t_{51}=0.50$ s。
 
 ## 实验　让机头先压低，再抬起
 

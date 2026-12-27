@@ -1,6 +1,6 @@
-function [gp,quality] = fit_race_gp(route,source,heldout)
-%FIT_RACE_GP  Fit the same 18-centre dictionary used on the INI training lap.
-% Only black-box state estimates and accepted actions enter the fit.
+function [gp,quality,tanhError] = fit_race_gp(route,source,heldout)
+    % FIT_RACE_GP   Fit the same 18-centre dictionary used on the INI training lap.
+    % Only black-box state estimates and accepted actions enter the fit.
     x = [source.sh source.yh source.ph source.vh source.dh];
     u = [source.sent source.brake];
     assert(all(diff(source.t)>.039) && ~any(source.late),'Use a complete on-time source lap.')
@@ -33,19 +33,31 @@ function [gp,quality] = fit_race_gp(route,source,heldout)
     K = kernel(centres,centres);
     gp.inv = (K+diag(.04+1./accumarray(bin,1)))\eye(n);
     gp.basis = [centres gp.inv*avg(:,4:5)];
-    base = errors(route,heldout,struct());
+    [base,testF] = errors(route,heldout,struct());
     corrected = errors(route,heldout,gp);
+    % Legacy yawRate names the epsi-rate prediction error (not body yaw
+    % rate). The chapter2_15 table uses physical names and units.
     quality = array2table([sqrt(mean(base.^2,1));sqrt(mean(corrected.^2,1))],...
         'VariableNames',{'yawRate','accel'},'RowNames',{'base','GP'});
+    if nargout>2
+        % Random hidden units, fitted linear readout. No validation tuning.
+        stream = RandStream('mt19937ar','Seed',215);
+        W = randn(stream,4,n);
+        feature = @(Z) tanh([Z ones(height(Z),1)]*W);
+        Phi = feature(F);
+        weights = (Phi'*Phi+.1*eye(n))\(Phi'*smooth);
+        tanhError = sqrt(mean((base-feature(testF)*weights).^2,1));
+    end
 end
 
-function Y = errors(route,a,options)
+function [Y,F] = errors(route,a,options)
     x = [a.sh a.yh a.ph a.vh a.dh];
     u = [a.sent a.brake];
     idx = find(x(1:end-1,4)>.9 & diff(a.t)>.039 & ~a.late(1:end-1));
     options.loop = true;
     pred = lab.racing.opt_step(route,x(idx,:),u(idx,:),options);
     Y = (x(idx+1,3:4)-pred(:,3:4))/.04;
+    F = [x(idx,4)/1.3 x(idx,5)/.18 u(idx,2)/3];
 end
 
 function K = kernel(X,Z)

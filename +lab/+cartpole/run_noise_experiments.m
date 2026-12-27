@@ -90,13 +90,13 @@ function [summary,calibration,trials,first,learning,curvesAll] = run_noise_exper
 end
 
 function S = audit_inputs(initial,obj,dt,opts,seeds)
-    N = numel(initial.U);
-    S = zeros(5,N*numel(seeds));
+    H = numel(initial.U);
+    S = zeros(5,H*numel(seeds));
     for i = 1:numel(seeds)
         rng(seeds(i),'twister')
         [X,U] = lab.cartpole.execute_policy(initial.X,initial.U,initial.K,obj,dt,opts);
         assert(all(isfinite(X),'all'),'An audit trajectory was incomplete.');
-        S(:,(i-1)*N+(1:N)) = [X(:,1:end-1);U];
+        S(:,(i-1)*H+(1:H)) = [X(:,1:end-1);U];
     end
 end
 

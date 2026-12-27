@@ -1,5 +1,5 @@
 function [D,Du] = predict_noise_GP(model,U)
-    % PREDICT_NOISE_GP   D(:,:,k)*D(:,:,k)' estimates one-step covariance.
+    % predict_noise_GP   D(:,:,k)*D(:,:,k)' estimates one-step covariance.
     % Du is the derivative of each noise column w.r.t. the current force.
     % State derivatives vanish for this command-dependent family.
     validateattributes(U,{'double'},{'row','real','finite','nonempty'});

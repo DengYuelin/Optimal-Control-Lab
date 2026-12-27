@@ -104,7 +104,8 @@ function [kseq,Kseq,ok] = backward_pass(p,X,U,method,lambda)
     Kseq = zeros(1,nx,N-1);
     P = p.Qf;
     grad = P*(X(:,N)-p.Xref(:,N));
-    C = blkdiag(p.Q,p.R);
+    % Qk is the local action-value Hessian. p.Q weights state tracking.
+    Ck = blkdiag(p.Q,p.R);
     second = method=="DDP";
     ok = false;
     for k = N-1:-1:1
@@ -113,24 +114,24 @@ function [kseq,Kseq,ok] = backward_pass(p,X,U,method,lambda)
         else
             [~,A,B] = p.step(X(:,k),U(k));
         end
-        L = [A B];
-        c = [p.Q*(X(:,k)-p.Xref(:,k)); p.R*(U(k)-p.Uref(k))];
-        q = c + L'*grad;
-        Q = C + L'*P*L;
+        Fk = [A B];
+        ck = [p.Q*(X(:,k)-p.Xref(:,k)); p.R*(U(k)-p.Uref(k))];
+        qk = ck + Fk'*grad;
+        Qk = Ck + Fk'*P*Fk;
         if second
             % The only distinction between the two local quadratic models.
             for i = 1:nx
-                Q = Q + grad(i)*D2(:,:,i);
+                Qk = Qk + grad(i)*D2(:,:,i);
             end
         end
-        G = Q(end,end)+lambda;
+        G = Qk(end,end)+lambda;
         if ~isfinite(G) || G<=0, return; end
-        kseq(1,1,k) = -q(end)/G;
-        Kseq(:,:,k) = -Q(end,1:nx)/G;
+        kseq(1,1,k) = -qk(end)/G;
+        Kseq(:,:,k) = -Qk(end,1:nx)/G;
 
         % Eliminate the input from the regularized quadratic.
-        grad = q(1:nx) + Q(1:nx,end)*kseq(1,1,k);
-        P = Q(1:nx,1:nx) + Q(1:nx,end)*Kseq(:,:,k);
+        grad = qk(1:nx) + Qk(1:nx,end)*kseq(1,1,k);
+        P = Qk(1:nx,1:nx) + Qk(1:nx,end)*Kseq(:,:,k);
         P = (P+P')/2;
     end
     ok = all(isfinite(kseq),'all') && all(isfinite(Kseq),'all');

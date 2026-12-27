@@ -4,6 +4,7 @@ function d = diagnose(a,c)
     model = c;
     model.wind = 0;
     predicted = lab.flight.fly_step(a.X(:,1:end-1),a.U,model);
+    % Diagnostic column k belongs to command U(:,k) and state X(:,k+1).
     d.error = a.X(:,2:end)-predicted;
     d.accelerationResidual = d.error(4:6,:)/c.dt;
     [~,d.predictedDistance] = lab.flight.project(predicted(1:3,:));

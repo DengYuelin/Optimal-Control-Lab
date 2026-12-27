@@ -59,7 +59,7 @@ classdef TestNoiseLearning < matlab.unittest.TestCase
             D = lab.cartpole.predict_noise_GP(model,U);
             epsU = 1e-5;
             Du = (lab.cartpole.predict_noise_GP(model,U+epsU)-lab.cartpole.predict_noise_GP(model,U-epsU))/(2*epsU);
-            H = 1+100*(B'*B+sum(Du.^2,'all'));
+            Quu = 1+100*(B'*B+sum(Du.^2,'all'));
             q = U+100*(B'*(X(:,2)-target(2,:)')+sum(Du.*D,'all'));
             D0 = lab.cartpole.predict_noise_GP(model,u0);
             x2 = lab.cartpole.dynamics_dt_rk4(@lab.cartpole.cartpole_ct,X(:,1),u0,obj,h);
@@ -69,9 +69,9 @@ classdef TestNoiseLearning < matlab.unittest.TestCase
             t.verifyGreaterThan(info.alpha(1),0)
             t.verifyGreaterThan(norm(Du,'fro'),1e-4)
             t.verifyEqual(info.saving(1),start-finish,AbsTol=1e-10)
-            t.verifyEqual(K,-100*B'*A/H,AbsTol=1e-8)
-            t.verifyEqual(d,-q/H,AbsTol=1e-8)
-            t.verifyEqual(info.localValue,finish-0.5*q^2/H,AbsTol=1e-8)
+            t.verifyEqual(K,-100*B'*A/Quu,AbsTol=1e-8)
+            t.verifyEqual(d,-q/Quu,AbsTol=1e-8)
+            t.verifyEqual(info.localValue,finish-0.5*q^2/Quu,AbsTol=1e-8)
         end
 
         function exactCovarianceScoresZero(t)

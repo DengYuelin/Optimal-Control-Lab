@@ -1,10 +1,12 @@
 function [U,info,K,X] = opt_solve(route,x,U,options)
-%OPT_SOLVE  Box-constrained iLQR/iLQG prototype for lessons 2.6-2.14.
-% [U,info,K,X] = lab.racing.opt_solve(route,x,U0,options)
-% route columns [s x y psi kappa left right eyRef epsiRef vRef wheelRef].
-% x is [s ey epsi vx wheel]. U is H-by-2 [steeringTarget acceleration].
-% The signed gains apply as U(t,:)' + K(:,:,t)*(estimate-X(t,:))'.
-% For linear MPC set options.linear=true to take one local model step.
+    % OPT_SOLVE   Box-constrained iLQR/iLQG prototype for lessons 2.7–2.8 and 2.13–2.16.
+    % [U,info,K,X] = lab.racing.opt_solve(route,x,U0,options)
+    % route columns [s x y psi kappa left right eyRef epsiRef vRef wheelRef].
+    % x is [s ey epsi vx wheel]. U is H-by-2 [steeringTarget acceleration].
+    % X has N=H+1 rows. X(1,:) is the current state, not the first prediction.
+    % Signed feedback: U(k,:)' + K(:,:,k)*(estimate-X(k,:))'. Here d(k,:)
+    % stores the feedforward change k_k. Only this change is scaled by alpha.
+    % For linear MPC set options.linear=true to take one local model step.
     if nargin<4, options = struct(); end
     c = defaults(options,route);
     validateattributes(x,{'double'},{'real','finite','size',[1 5]})
@@ -19,8 +21,8 @@ function [U,info,K,X] = opt_solve(route,x,U,options)
     U = clip(U);
     X = zeros(H+1,5);
     X(1,:) = x;
-    for t = 1:H
-        X(t+1,:) = lab.racing.opt_step(route,X(t,:),U(t,:),c);
+    for k = 1:H
+        X(k+1,:) = lab.racing.opt_step(route,X(k,:),U(k,:),c);
     end
 
     info = struct('accepted',0,'before',0,'after',0,'iterations',0,'reserve',reserve);
@@ -31,17 +33,17 @@ function [U,info,K,X] = opt_solve(route,x,U,options)
         info.iterations = iteration;
         info.after = base;
         improved = false;
-        for step = [1 .5 .25 .125 .0625]
+        for alpha = [1 .5 .25 .125 .0625]
             trial = X;
             candidate = U;
-            for t = 1:H
-                dx = trial(t,:)-X(t,:);
-                u = clip(U(t,:)+step*d(t,:)+dx*K(:,:,t)');
-                candidate(t,:) = u;
+            for k = 1:H
+                dx = trial(k,:)-X(k,:);
+                u = clip(U(k,:)+alpha*d(k,:)+dx*K(:,:,k)');
+                candidate(k,:) = u;
                 if c.linear
-                    trial(t+1,:) = X(t+1,:)+[dx u-U(t,:)]*F(:,:,t)';
+                    trial(k+1,:) = X(k+1,:)+[dx u-U(k,:)]*F(:,:,k)';
                 else
-                    trial(t+1,:) = lab.racing.opt_step(route,trial(t,:),u,c);
+                    trial(k+1,:) = lab.racing.opt_step(route,trial(k,:),u,c);
                 end
             end
             next = value(route,trial,candidate,c,extra);
@@ -108,24 +110,24 @@ function [K,d,extra,F] = backward(route,X,U,c)
     H = size(U,1);
     [F,g,C] = derivatives(route,X,U,c);
     [~,gv,Hp] = terminal(X(end,:),c);
-    v = g(1:5,end)+gv;
+    p = g(1:5,end)+gv;
     P = C(1:5,1:5,end)+Hp;
     K = zeros(2,5,H);
     d = zeros(H,2);
     extra = zeros(H,2);
-    for t = H:-1:1
+    for k = H:-1:1
         % Expected quadratic cost of independent control-dependent noise.
         % Freeze this extra curvature for all trials of the same line search.
-        M = F(:,:,t)'*P*F(:,:,t);
+        M = F(:,:,k)'*P*F(:,:,k);
         w = c.noise^2*max(0,diag(M(6:7,6:7)));
-        extra(t,:) = w';
-        q = g(:,t)+F(:,:,t)'*v;
-        q(6:7) = q(6:7)+w.*U(t,:)';
-        R = C(:,:,t)+M;
-        R(6:7,6:7) = R(6:7,6:7)+diag(w+1e-4);
-        [d(t,:),K(:,:,t)] = boxQP(q,R,U(t,:));
-        v = q(1:5)+R(1:5,6:7)*d(t,:)';
-        P = R(1:5,1:5)+R(1:5,6:7)*K(:,:,t);
+        extra(k,:) = w';
+        qk = g(:,k)+F(:,:,k)'*p;
+        qk(6:7) = qk(6:7)+w.*U(k,:)';
+        Qk = C(:,:,k)+M;
+        Qk(6:7,6:7) = Qk(6:7,6:7)+diag(w+1e-4);
+        [d(k,:),K(:,:,k)] = boxQP(qk,Qk,U(k,:));
+        p = qk(1:5)+Qk(1:5,6:7)*d(k,:)';
+        P = Qk(1:5,1:5)+Qk(1:5,6:7)*K(:,:,k);
         P = (P+P')/2;
     end
 end
@@ -134,7 +136,7 @@ function [F,g,C] = derivatives(route,X,U,c)
     % Central differences for the transition and residual Jacobians.
     % Stack the whole trajectory to avoid one call per time and coordinate.
     n = size(X,1);
-    h = 1e-5;
+    fdStep = 1e-5;
     z = [X [U;0 0]];
     terminalRow = (1:n)'==n;
     E = residual(route,z,c,terminalRow);
@@ -142,29 +144,29 @@ function [F,g,C] = derivatives(route,X,U,c)
     J = zeros(10,7,n);
     for j = 1:7
         a = z; b = z;
-        a(:,j) = a(:,j)+h;
-        b(:,j) = b(:,j)-h;
+        a(:,j) = a(:,j)+fdStep;
+        b(:,j) = b(:,j)-fdStep;
         delta = residual(route,a,c,terminalRow)-residual(route,b,c,terminalRow);
-        J(:,j,:) = reshape(delta'/(2*h),10,1,n);
+        J(:,j,:) = reshape(delta'/(2*fdStep),10,1,n);
         plus = lab.racing.opt_step(route,a(1:end-1,1:5),a(1:end-1,6:7),c);
         minus = lab.racing.opt_step(route,b(1:end-1,1:5),b(1:end-1,6:7),c);
-        F(:,j,:) = reshape((plus-minus)'/(2*h),5,1,n-1);
+        F(:,j,:) = reshape((plus-minus)'/(2*fdStep),5,1,n-1);
     end
     % Gauss-Newton approximation for 1/2 ||residual||^2.
     g = reshape(pagemtimes(J,'transpose',reshape(E',10,1,n),'none'),7,n);
     C = pagemtimes(J,'transpose',J,'none');
 end
 
-function [d,K] = boxQP(q,R,u)
+function [d,K] = boxQP(qk,Qk,u)
     % Solve the two-dimensional box QP by comparing the interior point
     % with the minimum on each edge. Saturated rows have zero feedback.
-    G = R(6:7,6:7);
+    G = Qk(6:7,6:7);
     a = G(1,1); b = G(1,2); c = G(2,2);
     D = a*c-b*b;
     assert(D>1e-14,'Non-positive control Hessian.')
     lo = [-.466 -6]-u;
     hi = [.434 6]-u;
-    g = q(6:7);
+    g = qk(6:7);
     x = [lo(1);hi(1)];
     y = [lo(2);hi(2)];
     candidates = [(b*g(2)-c*g(1))/D (b*g(1)-a*g(2))/D;...
@@ -177,8 +179,8 @@ function [d,K] = boxQP(q,R,u)
     free = d>lo & d<hi;
     K = zeros(2,5);
     if any(free)
-        cross = R(6:7,1:5);
-        K(free,:) = -G(free,free)\cross(free,:);
+        Qux = Qk(6:7,1:5);
+        K(free,:) = -G(free,free)\Qux(free,:);
     end
 end
 

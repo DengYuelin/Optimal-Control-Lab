@@ -1,4 +1,4 @@
-"""Drive with the 2.4 C++ tracker. Only the simulator and evaluator see truth."""
+"""Drive with the 2.5 C++ tracker. Only the simulator and evaluator see truth."""
 import csv
 import json
 from pathlib import Path

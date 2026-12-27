@@ -1,7 +1,7 @@
 function [plan,line] = lap_plan(geom,mu,cap,use)
-%LAP_PLAN  Choose a smooth line and a cyclic grip-limited speed profile.
-% Input [x y widthLeft widthRight] in metres, one lap, no repeated endpoint.
-% Output [offsetLeft (m), target speed (m/s), curvature (1/m)] at each row.
+    % LAP_PLAN   Choose a smooth line and a cyclic grip-limited speed profile.
+    % Input [x y widthLeft widthRight] in metres, one lap, no repeated endpoint.
+    % Output [offsetLeft (m), target speed (m/s), curvature (1/m)] at each row.
     if nargin<3, cap = 3.4; end
     if nargin<4, use = .76; end
     validateattributes(geom,{'double'},{'2d','ncols',4,'real','finite'})

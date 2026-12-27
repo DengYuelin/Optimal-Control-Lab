@@ -1,7 +1,8 @@
 function [Xg,Ug,kseq,Kseq,Total_cost,info] = iLQR(f,XOUT,UOUT,maxiter,opts)
-    % iLQR  Track the energy swing-up, penalizing force about zero.
+    % iLQR   Track the energy swing-up, penalizing force about zero.
     % Call lab.cartpole.iLQR(@lab.cartpole.cartpole_ct,Xref',Uref,5).
-    % XOUT is the desired path. X and U are the feasible iterating guess.
+    % XOUT is N-by-4 (one state per row, also when N=4). Returned Xg
+    % is 4-by-N. A 4-by-N input is also accepted if N differs from 4.
     % For MPC, opts.x0 is the measured state, independent of target and seed.
     % The optional sixth output keeps diagnostics separate from Total_cost.
     if nargin < 5, opts = struct; end
@@ -107,6 +108,7 @@ function [kseq,Kseq,v,Pseq] = backward_pass(f,X,U,Xd,Q,R,Qf,obj,dt,lambda,opts)
     Pseq(:,:,N) = Qf;
     pseq(:,N) = Qf*e;
     v = 0.5*e'*Qf*e;
+    % Q weights the tracking error. Qk below is the local action-value Hessian.
     Ck = blkdiag(Q,R);
     % All backward queries are known. Use one matrix solve for the batch.
     % The GP returns discrete residuals, so there is no extra dt factor.
@@ -135,7 +137,7 @@ function [kseq,Kseq,v,Pseq] = backward_pass(f,X,U,Xd,Q,R,Qf,obj,dt,lambda,opts)
 
         % iLQG extension (lesson 1.10). A factor column d_i
         % multiplies one independent unit draw. Its derivative J_i has
-        % four rows and five columns ordered [p theta pdot tdot u].
+        % four rows and five columns ordered [p theta v omega u].
         if opts.stochastic
             if learningNoise
                 physicalD = process(:,:,k);
@@ -166,11 +168,11 @@ function [kseq,Kseq,v,Pseq] = backward_pass(f,X,U,Xd,Q,R,Qf,obj,dt,lambda,opts)
             end
         end
 
-        % Last row = force. Damping changes the chosen gains only.
-        H = Qk(5,5)+lambda;
-        assert(isfinite(H) && H>0,'Invalid control curvature at step %d.',k);
-        K = -Qk(5,1:4)/H;
-        d = -qk(5)/H;
+        % Last row = force. G is the damped input block, not the horizon.
+        G = Qk(5,5)+lambda;
+        assert(isfinite(G) && G>0,'Invalid control curvature at step %d.',k);
+        K = -Qk(5,1:4)/G;
+        d = -qk(5)/G;
         Kseq(:,:,k) = K;
         kseq(:,:,k) = d;
 

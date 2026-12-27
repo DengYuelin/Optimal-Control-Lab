@@ -1,6 +1,6 @@
 # 1.16　惩罚和约束
 
-[课程目录](curriculum.md#s1-16) · [上一节　给了路径就能飞吗？](lesson-1.15.md) · [MATLAB 入口](../chapter1_16.m) · [下一节　怎样解有约束的问题？](lesson-1.17.md)
+[课程目录](curriculum.md#s1-16) · [符号约定](notation.md) · [上一节　给了路径就能飞吗？](lesson-1.15.md) · [MATLAB 入口](../chapter1_16.m) · [下一节　怎样解有约束的问题？](lesson-1.17.md)
 
 **每一拍都给合法的指令，机身还有可能飞出通道吗？** 先看图 A。橙线已经过输入限幅。再看图 B，连从未触及输入上限的策略也有两段越界。
 
@@ -15,11 +15,11 @@ disp([r.p.tseq;r.al.lambda])        % 每列对应一个时刻，上、下边界
 
 ## 从四个桨切到一个外环通道
 
-沿用 [1.15 的空间曲线](../+lab/+flight/path.m)。先假定内环能实现横向加速度指令，纵向位置 $x$ 和高度 $z$ 始终按时到达，只优化世界系的 $y$ 方向。把同进度处允许的偏差写成 $\lvert y_k-y_k^r\rvert\le 0.35$ m。此时横向距离就是到该参考点的三维距离。判断发生在各个采样时刻，采样之间仍可能越界。
+沿用 [1.15 的空间曲线](../+lab/+flight/path.m)。先假定内环能实现横向加速度指令，纵向位置 $p_x$ 和高度 $p_z$ 始终按时到达，只优化世界系的 $y$ 方向，简记 $y=p_y$。把同进度处允许的偏差写成 $\lvert y_k-y_{\mathrm{ref},k}\rvert\le 0.35$ m。此时横向距离就是到该参考点的三维距离。判断发生在各个采样时刻，采样之间仍可能越界。
 
-[时刻表](../+lab/+constrained/problem.m)给定 $T=3.8$ s，$\tau=t/T$，进度 $s=10\tau^3-15\tau^4+6\tau^5$，参考横向位置为 $y^r=1.15\sin(2\pi s)$。起终点参考速度都为零。为突出约束，这里另选了较快的时刻表。通过这个外环实验后，仍需回到 1.15 检查倾角和每个桨的推力。
+[时刻表](../+lab/+constrained/problem.m)给定 $T=3.8$ s，$\tau=t/T$，进度 $s=10\tau^3-15\tau^4+6\tau^5$，参考横向位置为 $y_{\mathrm{ref}}=1.15\sin(2\pi s)$。起终点参考速度都为零。为突出约束，这里另选了较快的时刻表。通过这个外环实验后，仍需回到 1.15 检查倾角和每个桨的推力。
 
-状态 $X=[y,v]^\mathsf{T}$，每 $h=0.1$ s 更新一次输入 $u$。本节引入与速度平方有关的阻力，系数为 $0.25$ m⁻¹。[离散模型](../+lab/+constrained/step.m)在每拍内按拍首速度计算阻力，再保持加速度。
+单拍状态 $\mathbf{x}_k=[y_k,v_k]^\top$，其中 $v_k$ 是沿 $y$ 轴的速度。每 $h=0.1$ s 更新一次加速度指令 $u_k$。从 $t_1=0$ 起共发 $H=38$ 个动作，得到 $N=H+1=39$ 个状态。本节引入与速度平方有关的阻力，系数为 $0.25$ m⁻¹。[离散模型](../+lab/+constrained/step.m)在每拍内按拍首速度计算阻力，再保持加速度。
 
 $$
 a_k=u_k-0.25v_k\lvert v_k\rvert,\quad
@@ -30,11 +30,11 @@ $$
 
 ## 保持评分不变，只改变求解方法
 
-每组从静止出发，按实际状态误差 $e_k=X_k-X_k^r$ 与动作计算[同一个代价](../+lab/getCost.m)。终点悬停通过较高终端权重表达，另记最大越界量 $V=\max_k[\,\lvert y_k-y_k^r\rvert-0.35\,]_+$。
+每组从静止出发，按实际状态误差 $\mathbf{e}_k=\mathbf{x}_k-\mathbf{x}_{\mathrm{ref},k}$ 与动作计算[同一个代价](../+lab/getCost.m)。终点悬停通过较高终端权重表达，另记最大越界量 $c_{\max}=\max_{1\le k\le N}[\,\lvert y_k-y_{\mathrm{ref},k}\rvert-0.35\,]_+$。
 
 $$
-J=\frac12\sum_{k=0}^{N-1}\left(e_k^\mathsf{T}\mathrm{diag}(45,1)e_k+u_k^2\right)
-+\frac12e_N^\mathsf{T}\mathrm{diag}(1200,250)e_N .
+J=\tfrac12\sum_{k=1}^{H}\left(\mathbf{e}_k^\top\operatorname{diag}(45,1)\mathbf{e}_k+u_k^2\right)
++\tfrac12\mathbf{e}_N^\top\operatorname{diag}(1200,250)\mathbf{e}_N.
 $$
 
 | 输入怎么得到 | 峰值指令（m/s²） | 执行代价 J | 最大越界量（m） |
@@ -49,10 +49,10 @@ $$
 
 ## 把越界写进 1.7 的递推
 
-令 $c_+=y-y^r-0.35$、$c_-=y^r-y-0.35$，两者都要小于等于零。每拍、每条边界有独立的非负乘子 $\lambda$。对每个标量约束 $c$ 加入
+令 $c_+=y-y_{\mathrm{ref}}-0.35$、$c_-=y_{\mathrm{ref}}-y-0.35$，两者都要小于等于零。每拍、每条边界有独立的非负乘子 $\lambda$。对每个标量约束 $c$ 加入
 
 $$
-L_\rho(c,\lambda)=\frac{[\lambda+\rho c]_+^2-\lambda^2}{2\rho},\qquad
+\mathcal{L}_\rho(c,\lambda)=\frac{[\lambda+\rho c]_+^2-\lambda^2}{2\rho},\qquad
 \lambda^{\mathrm{new}}=[\lambda+\rho c]_+,\quad [z]_+=\max(0,z).
 $$
 

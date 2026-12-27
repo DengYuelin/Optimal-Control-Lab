@@ -1,6 +1,6 @@
 function [next,z] = dynamic_step(x,z,cmd,p,q,model)
-%DYNAMIC_STEP  Only replace lateral motion. Retain the 2.2 longitudinal model.
-% x = [rear x, rear y, yaw, vx], z = [vy at CG, yaw rate].
+    % DYNAMIC_STEP   Only replace lateral motion. Retain the 2.3 longitudinal model.
+    % x = [rear x, rear y, yaw, vx], z = [vy at CG, yaw rate].
     [z,motion] = lab.racing.lateral_step(z,x(4),cmd(1),q,model);
     if x(4)<q.minV
         next = lab.racing.bicycle(x,cmd,p);

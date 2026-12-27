@@ -1,6 +1,6 @@
 # 1.10　用力越大，波动越大
 
-[课程目录](curriculum.md#s1-10) · [上一节　杆长辨识](lesson-1.9.md) · [MATLAB 入口](../chapter1_10.m) · [下一节　未知残差与 GP-iLQG](lesson-1.11.md)
+[课程目录](curriculum.md#s1-10) · [符号约定](notation.md) · [上一节　杆长辨识](lesson-1.9.md) · [MATLAB 入口](../chapter1_10.m) · [下一节　未知残差与 GP-iLQG](lesson-1.11.md)
 
 **指令发出 10 N，电机每次推得略有不同。另一种情况是电机很准，但小车把自己的速度报错了。两种情况都能靠滤波解决吗？** 先让控制器看到真实状态，只改规划时对电机的假设。再冻结控制律，让它读带噪的状态或滤波结果。
 
@@ -18,25 +18,25 @@ lab.cartpole.replay(r)           % iLQR + EKF 的一次执行
 
 沿用 1.9 的 20 s 参考、50 ms 采样和执行代价。真实杆长始终为 1.3 m。为复现[原实验](../chapter06.m)，主对照保留 1 m 预测模型，随后单独用已知杆长复查。噪声幅度是教学设定，未经硬件标定。
 
-[仿真器](../+lab/+cartpole/take_real_step.m)先用 RK4 走完一拍，再叠加扰动。每拍抽五个独立标准正态数，记作 $\xi_k$。
+[仿真器](../+lab/+cartpole/take_real_step.m)先用 RK4 走完一拍，再叠加扰动。每拍抽五个独立标准正态数，记作 $\boldsymbol{\xi}_k$。
 
 $$
-x_{k+1}=\Phi_{\mathrm{real}}(x_k,u_k)+D(u_k)\xi_k,\qquad
+\mathbf{x}_{k+1}=\Phi_{\mathrm{real}}(\mathbf{x}_k,u_k)+D(u_k)\boldsymbol{\xi}_k,\qquad
 D(u)=[\,0.001I_4\quad B_0(0.05u)\,].
 $$
 
-前四列分别扰动位置、角度、速度和角速度，标准差的数值都是 0.001，单位各自为 m、rad、m/s、rad/s。最后一列表示电机的相对误差。推 2 N 时等效力误差标准差为 0.1 N，推 10 N 时为 0.5 N。[标定矩阵](../+lab/+cartpole/calibration.m) $B_0$ 是直立点离散转移对力的导数，在各组保持固定。同一个随机数沿这列影响多个状态，协方差为 $DD^\mathsf{T}$。这是一阶近似，代码没有拿随机推力重新积分一次。
+前四列分别扰动位置、角度、速度和角速度，标准差的数值都是 0.001，单位各自为 m、rad、m/s、rad/s。最后一列表示电机的相对误差。推 2 N 时等效力误差标准差为 0.1 N，推 10 N 时为 0.5 N。[标定矩阵](../+lab/+cartpole/calibration.m) $B_0$ 是直立点离散转移对力的导数，在各组保持固定。同一个随机数沿这列影响多个状态，协方差为 $DD^\top$。这是一阶近似，代码没有拿随机推力重新积分一次。
 
 ## 规划时，哪些随机性会改变动作？
 
-回到 [1.7](lesson-1.7.md) 的局部二次模型。设下一拍价值函数的 Hessian 为 $P$。对噪声因子的一列 $d(x,u)$，取期望会多出 $\tfrac12 d^\mathsf{T}P d$。把这一列对状态和动作的雅可比记作 $G$。在局部线性近似下，[iLQG 的反向递推](../+lab/+cartpole/iLQR.m)多出两项。
+回到 [1.7](lesson-1.7.md) 的局部二次模型。设下一拍价值函数的 Hessian 为 $P_{k+1}$。对噪声因子的第 $i$ 列 $\mathbf{d}_i$，取期望会多出 $\tfrac12\mathbf{d}_i^\top P_{k+1}\mathbf{d}_i$。在当前名义点，记 $J_i=\partial\mathbf{d}_i/\partial\mathbf{s}$，其中 $\mathbf{s}=[\mathbf{x}^\top,u]^\top$。在局部线性近似下，[iLQG 的反向递推](../+lab/+cartpole/iLQR.m)多出两项。
 
 $$
-\Delta Q_z=G^\mathsf{T}P d,\qquad
-\Delta Q_{zz}=G^\mathsf{T}P G,\qquad z=[x^\mathsf{T},u]^\mathsf{T}.
+\Delta\mathbf{q}_k=\sum_i J_i^\top P_{k+1}\mathbf{d}_i,\qquad
+\Delta\mathcal{Q}_k=\sum_i J_i^\top P_{k+1}J_i.
 $$
 
-当 $d$ 为常量时，$G=0$，这两项消失。在这里，仅加入加性噪声得到的反馈增益与 iLQR 相同，见 `r.additiveGainError`。电机通道的 $\partial d/\partial u=0.05B_0$，于是规划会权衡大动作引入的波动。这里的 iLQG 使用完整状态进行局部随机优化，后面另接 EKF。
+当所有 $\mathbf{d}_i$ 都为常量时，各 $J_i=0$，这两项消失。在这里，仅加入加性噪声得到的反馈增益与 iLQR 相同，见 `r.additiveGainError`。电机通道的 $\partial\mathbf{d}_5/\partial u=0.05B_0$，于是规划会权衡大动作引入的波动。这里的 iLQG 使用完整状态进行局部随机优化，后面另接 EKF。
 
 ## 实验 A　保持真实电机不变
 
@@ -53,9 +53,9 @@ $$
 
 ## 实验 B　冻结策略，改变反馈信息
 
-[执行器与估计器](../+lab/+cartpole/execute_policy.m)按 $u_k=U_k+K_k(\hat x_k-X_k)$ 给力。第一帧精确，之后观测为 $z_k=x_k+\nu_k$，噪声协方差为 $s^2I_4$。沿用 1.3 的预测与校正思路，EKF 用 1 m 模型、实际发送的指令和 RK4 雅可比预测，初始协方差为零。过程协方差取 $DD^\mathsf{T}+0.01^2I_4$，额外一项为模型误差留出余量。滤波器看不到真实杆长和当拍实际发生的电机误差。
+[执行器与估计器](../+lab/+cartpole/execute_policy.m)按 $u_k=\bar u_k+K_k(\hat{\mathbf{x}}_k-\bar{\mathbf{x}}_k)$ 给力。这里 `plan.X`、`plan.U` 保存已接受的名义轨迹，`plan.K` 保留 1.7 的带符号反馈增益。第一帧精确，之后观测为 $\mathbf{z}_k=\mathbf{x}_k+\boldsymbol{\nu}_k$，噪声协方差为 $V=\sigma_z^2I_4$。沿用 1.3 的预测与校正思路，EKF 用 1 m 模型、实际发送的指令和 RK4 雅可比预测，初始协方差为零。过程协方差取 $W=DD^\top +0.01^2I_4$，额外一项为模型误差留出余量。滤波器看不到真实杆长和当拍实际发生的电机误差。
 
-图 C 展示 $s=0.02$、种子为 1701 时一次执行的指令。图 D 用每组 20 次测试统计**未能完整跑完的次数**。两档 $s$ 都按各状态自身的单位解释。
+图 C 展示 $\sigma_z=0.02$、种子为 1701 时一次执行的指令。图 D 用每组 20 次测试统计**未能完整跑完的次数**。两档 $\sigma_z$ 都按各状态自身的单位解释。
 
 | 观测标准差 s | iLQR 直接读数 | iLQG 直接读数 | iLQR + EKF | iLQG + EKF |
 |---|---:|---:|---:|---:|

@@ -1,9 +1,9 @@
 function fig = plot_tracking(r,visible)
-%PLOT_TRACKING  Separate changes in feedback, feedforward and gain design.
-    fig = figure('Color','w','Name','2.4  |  RCA2  •  LQR & TVLQR',...
+    % PLOT_TRACKING   Separate changes in feedback, feedforward and gain design.
+    fig = figure('Color','w','Name','2.5  |  RCA2  •  LQR & TVLQR',...
         'Visible',visible,'Position',[40 50 1280 790],'NumberTitle','off');
     tl = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
-    title(tl,'2.4    同一段 S 弯，改善来自哪里？','FontSize',18)
+    title(tl,'2.5    同一段 S 弯，改善来自哪里？','FontSize',18)
     ink = [.09 .17 .26]; orange = [.83 .30 .05];
     blue = [.09 .35 .73]; teal = [0 .50 .40];
     b = r.runs(2).ini;

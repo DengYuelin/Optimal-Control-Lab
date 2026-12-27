@@ -34,7 +34,7 @@ struct Residual {
     }
 };
 
-// Same predictive model in lessons 2.6-2.8. The simulator retains its own dynamics.
+// Same predictive model in lessons 2.7, 2.8 and 2.11. The simulator retains its own dynamics.
 inline X dynamics(const X& x,U u,const Row& r,const Residual& gp) {
     double wheel=x[4],avg=0;
     for(int j=0;j<4;++j) {

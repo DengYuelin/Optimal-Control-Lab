@@ -60,28 +60,29 @@ function [d,K] = backward(p,r,lambda,rho)
     % Each wall is affine, so only the position gradient and curvature
     % change. Ignore second derivatives of the transition as in lesson 1.7.
     n = numel(r.U);
+    % Both the feedforward direction and K carry their signs (lesson 1.7).
     d = zeros(1,n);
     K = zeros(n,2);
     w = max(0,lambda+rho*walls(p,r));
     g = w(1,:)-w(2,:);
-    h = rho*sum(w>0,1);
+    curvature = rho*sum(w>0,1);
     e = r.X-p.Xref;
     grad = p.Qf*e(:,end)+[g(end);0];
-    P = p.Qf+diag([h(end) 0]);
+    P = p.Qf+diag([curvature(end) 0]);
     for k = n:-1:1
         [~,A,B] = p.step(r.X(:,k),r.U(k));
         F = [A B];
         q = [p.Q*e(:,k)+[g(k);0];p.R*r.U(k)]+F'*grad;
-        Q = blkdiag(p.Q,p.R)+F'*P*F;
-        Q(1,1) = Q(1,1)+h(k);
+        Qzz = blkdiag(p.Q,p.R)+F'*P*F;
+        Qzz(1,1) = Qzz(1,1)+curvature(k);
         % This scalar box subproblem has either a free solution or a bound.
-        u = r.U(k)-q(3)/Q(3,3);
+        u = r.U(k)-q(3)/Qzz(3,3);
         d(k) = min(p.limit,max(-p.limit,u))-r.U(k);
         if abs(u)<p.limit
-            K(k,:) = -Q(3,1:2)/Q(3,3);
+            K(k,:) = -Qzz(3,1:2)/Qzz(3,3);
         end
-        grad = q(1:2)+Q(1:2,3)*d(k);
-        P = Q(1:2,1:2)+Q(1:2,3)*K(k,:);
+        grad = q(1:2)+Qzz(1:2,3)*d(k);
+        P = Qzz(1:2,1:2)+Qzz(1:2,3)*K(k,:);
         P = (P+P')/2;
     end
 end

@@ -1,0 +1,2 @@
+id,policy,seed,mu,queued,protect,enableAt,status,seconds,finish,stop,steps,minClearance,minReserve,p95Us,effort,changed,takeover,measured,forced,discard
+deltaTrain,cold,21802,0.75,0,0,0,finished,34.2,34.2,97.94088648351332,855,0.5336931073972702,-0.66388958426498,142.881,7.713092210045568,0,0,0,0,0

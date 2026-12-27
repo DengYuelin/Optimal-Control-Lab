@@ -1,5 +1,5 @@
 function [S,Y] = collect_residuals(X,U,obj_simu,dt)
-    % collect_residuals  Each column is one observed transition.
+    % COLLECT_RESIDUALS   Each column is one observed transition.
     % During training we log exact simulated states, including any effects
     % of process noise. A sensor-based experiment needs a separate estimator.
     % The target is always relative to the original simulator. Subtracting

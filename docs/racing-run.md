@@ -1,20 +1,57 @@
 # 第二章上手与复现　从 MATLAB 回放到 C++ 驾驶 INI
 
-[课程目录](curriculum.md) · [求解器笔记](solver-notes.md) · [赛线与速度规划](planning-notes.md) · [SAC 训练与部署](sac-notes.md)
+[课程目录](curriculum.md) · [符号约定](notation.md) · [求解器笔记](solver-notes.md) · [赛线与速度规划](planning-notes.md) · [SAC 训练与部署](sac-notes.md)
 
-> 下文沿用原赛车实验 2.1–2.16 的编号，运行命令不变。 [新旧编号对照](experiment-index.md)
+## 按新版教材开始
 
-**只想先看车怎么跑，打开 MATLAB 就够了。** 把当前文件夹设为含有 `chapter2_01.m` 的仓库根目录，保留 `+lab/+racing` 的目录结构。以下示例在 Windows MATLAB R2026a 下使用。选 [2.8](lesson-2.8.md)，看一条已经算出的转向指令怎样被丢弃。
+在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。查看[全部 20 个入口](experiment-index.md#additions)。
 
 ```matlab
-[r,fig] = chapter2_08();
+r = chapter2_02(); disp(r.port)                  % 同输入与各自闭环
+lab.racing.replay(r,'on','',0.72)
+s = chapter2_03(); disp(s.exchange)              % 接口时钟
+a = chapter2_20(); disp(a.factors)               % 撞墙前后
+lab.racing.replay_benchmark(a.pair,'on','',17)
+book = run_lab(["2.9" "2.10"],"results/comparison");
+disp(book{10}.summary)
+```
+
+`chapter2_XX` 使用随课日志和本机 MATLAB 计算。改 C++ 后，请在[准备好的 WSL 环境](#setup)重跑对应实验，在 MATLAB 用第二个参数指定新数据文件夹。默认调用仍然读随课数据。只有重建占用图骨架需要 Image Processing Toolbox，2.13 也可读取已提取的地图。
+
+| 教材 | WSL 操作 | 读回说明 |
+|---|---|---|
+| 2.1–2.7 | [原实验 2.1–2.5](#early) 与 [2.6](#advanced)。2.2 做 `compare`，2.3 另跑 `exchange` | [2.3](lesson-2.3.md) 的第 2、3 个参数分开选时序数据和接口交换数据 |
+| 2.8–2.10 | `bash racing/solvers/run.sh` | `chapter2_09('on','results/solvers')`，另两节共用该目录 |
+| 2.11、2.12、2.18 | `bash racing/guard/run.sh` | `chapter2_12('on','results/guard')`。单测有界残差执行 `bash racing/guard/run.sh residual`。重拟合速度策略见 [2.18](lesson-2.18.md) |
+| 2.13–2.16 | [原实验 2.9–2.14](#advanced) | `chapter2_16('on','results/advanced')` |
+| 2.17、2.19、2.20 | `bash racing/acceptance/run.sh all` | `chapter2_20('on','results/acceptance')`。2.19 第三个参数可另选原九种方法的整圈记录 |
+
+新实验均从仓库根目录在 WSL 中运行。初次准备下面三个模块时，先执行编译步骤。CasADi 3.7.2 只装入工作区的 `controllers/solvers/deps`，首次安装需能访问软件源。生成的 C 代码、运行环境、缓存和构建产物都留在工作区。
+
+```bash
+bash racing/advanced/run.sh build
+bash racing/solvers/run.sh install     # 首次需要，已有可跳过
+bash racing/solvers/run.sh build
+bash racing/guard/run.sh build
+```
+
+完整 `all` 会重训三组 SAC。单独复测回归用 `bash racing/acceptance/run.sh regression`，各阶段的输入与输出见 [2.17](lesson-2.17.md)、[2.19](lesson-2.19.md)、[2.20](lesson-2.20.md)。计算耗时因硬件和负载而变，不能把随课记录里的最慢一拍当成本机的上界。
+
+## 查旧实验和运行脚本
+
+以下仍用原赛车实验 2.1–2.16 的编号。旧的 MATLAB 入口改为 `experiment2_XX`，C++ 工程目录与日志路径沿用原编号。[新旧编号对照](experiment-index.md)
+
+**只想先看车怎么跑，打开 MATLAB 就够了。** 把当前文件夹设为含有 `experiment2_01.m` 的仓库根目录，保留 `+lab/+racing` 的目录结构。以下示例在 Windows MATLAB R2026a 下使用。选 [2.8](experiment-2.8.md)，看一条已经算出的转向指令怎样被丢弃。
+
+```matlab
+[r,fig] = experiment2_08();
 disp(r.summary(:,{'mode','status','seconds','ticksLate','failures'}))
 lab.racing.replay_benchmark(r.pair,'on','',3.28)
 b = r.pair.runs{2};
 disp(b(82:84,{'t','steer','sent','wheel','brake','late'}))
 ```
 
-回放停在 3.28 s。按左右方向键逐拍检查，空格继续或暂停。这一拍是从 0 开始计数的第 82 拍，对应 MATLAB 第 83 行。随课记录中，`steer` 已降到 0.119 rad，`sent` 仍是上一拍的 0.243 rad。图中显示的实际前轮角 `wheel` 约为 0.206 rad。这三个数分别回答了求解器想做什么、车收到什么、舵机现在转到哪里。
+回放停在 3.28 s。按左右方向键逐拍检查，空格继续或暂停。日志 `tick=82` 对应第 $k=83$ 拍，即 MATLAB 第 83 行。随课记录中，`steer` 已降到 0.119 rad，`sent` 仍是上一拍的 0.243 rad。图中显示的实际前轮角 `wheel` 约为 0.206 rad。这三个数分别回答了求解器想做什么、车收到什么、舵机现在转到哪里。
 
 | 想做的事 | 所需环境 | 从哪里读结果 |
 |---|---|---|
@@ -24,26 +61,26 @@ disp(b(82:84,{'t','steer','sent','wheel','brake','late'}))
 
 ## 1　按节查看随课实验
 
-每行的调用都可以独立运行。`[r,fig] = chapter2_07('off');` 会计算并生成隐藏图，适合只查表，查完可用 `close(fig)` 关闭。`'on'` 和 `'off'` 只控制显示。**任何 `chapter2_XX` 入口都不会启动 INI、编译 C++ 或重新训练 SAC。**
+每行的调用都可以独立运行。`[r,fig] = experiment2_07('off');` 会计算并生成隐藏图，适合只查表，查完可用 `close(fig)` 关闭。`'on'` 和 `'off'` 只控制显示。**任何 `chapter2_XX` 入口都不会启动 INI、编译 C++ 或重新训练 SAC。**
 
 | 小节 | MATLAB 命令 | 接着看什么 |
 |---|---|---|
-| [2.1](lesson-2.1.md) 自行车与 PID | `r = chapter2_01();` | 默认播放 MATLAB 两档速度。另用 `a = lab.racing.compare_ini(); lab.racing.replay(a)` 看 INI 两档速度 |
-| [2.2](lesson-2.2.md) 舵机和时序 | `r = chapter2_02();` | `lab.racing.replay(r.pairs(1))` 比较低速下 20 和 40 ms。`r.ini` 是 INI 汇总 |
-| [2.3](lesson-2.3.md) 动力学 | `r = chapter2_03();` | `lab.racing.play_dynamics(r)` 看打轮换向。`r.yaw`、`r.pulses`、`r.closed` 分别比较赛道预测、脉冲、闭环 |
-| [2.4](lesson-2.4.md) LQR 与前馈 | `r = chapter2_04();` | `lab.racing.replay(r.pairs(2))` 对比高速 PID 与 TVLQR。换成 `r.feedforward(2)` 隔离前馈 |
-| [2.5](lesson-2.5.md) 观测误差 | `r = chapter2_05();` | 看诊断图和 `r.prototype`、`r.summary`，比较真实偏差与转向抖动 |
-| [2.6](lesson-2.6.md) 轨迹反馈 | `r = chapter2_06();` | iLQR 与 iLQG，另看 `r.quiet` 中关闭执行扰动的结果 |
-| [2.7](lesson-2.7.md) 滚动优化 | `r = chapter2_07();` | 线性化 MPC 与 NMPC。`r.linear` 和 `r.local` 是短窗口求解 |
-| [2.8](lesson-2.8.md) 实时交付 | `r = chapter2_08();` | 正常与迟到。无效观测组另见 `r.failure` |
-| [2.9](lesson-2.9.md) 从地图选线 | `r = chapter2_09();` | 正常附着与低附着下沿用原计划 |
-| [2.10](lesson-2.10.md) 速度重规划 | `r = chapter2_10();` | 同一低附着路面和已更新的模型，比较新旧速度计划 |
-| [2.11](lesson-2.11.md) 联合优化 | `r = chapter2_11();` | MPCC 贴近既定赛线与自主选线 |
-| [2.12](lesson-2.12.md) 残差模型 | `r = chapter2_12();` | GP-iLQG 与 GP-MPC，另看独立验证圈 `r.quality` |
-| [2.13](lesson-2.13.md) 终端记忆 | `r = chapter2_13();` | 首轮 GP-MPC 与 LMPC，按 `entryS`、`exitS` 分开看弯道用时 |
-| [2.14](lesson-2.14.md) 融合 | `r = chapter2_14();` | 第三轮基准与融合，另看 `r.summary` 的四组、三轮数据 |
-| [2.15](lesson-2.15.md) 强化学习 | `r = chapter2_15();` | 相同冻结 SAC 策略跑两种附着。`r.training` 是随课训练记录 |
-| [2.16](lesson-2.16.md) 陌生路面 | `r = chapter2_16();` | 回放选中 SAC 首次和追加练习后两次运行。总表含九种方法，`r.practice` 单列练习 |
+| [2.1](experiment-2.1.md) 自行车与 PID | `r = experiment2_01();` | 默认播放 MATLAB 两档速度。另用 `a = lab.racing.compare_ini(); lab.racing.replay(a)` 看 INI 两档速度 |
+| [2.2](experiment-2.2.md) 舵机和时序 | `r = experiment2_02();` | `lab.racing.replay(r.pairs(1))` 比较低速下 20 和 40 ms。`r.ini` 是 INI 汇总 |
+| [2.3](experiment-2.3.md) 动力学 | `r = experiment2_03();` | `lab.racing.play_dynamics(r)` 看打轮换向。`r.yaw`、`r.pulses`、`r.closed` 分别比较赛道预测、脉冲、闭环 |
+| [2.4](experiment-2.4.md) LQR 与前馈 | `r = experiment2_04();` | `lab.racing.replay(r.pairs(2))` 对比高速 PID 与 TVLQR。换成 `r.feedforward(2)` 隔离前馈 |
+| [2.5](experiment-2.5.md) 观测误差 | `r = experiment2_05();` | 看诊断图和 `r.prototype`、`r.summary`，比较真实偏差与转向抖动 |
+| [2.6](experiment-2.6.md) 轨迹反馈 | `r = experiment2_06();` | iLQR 与 iLQG，另看 `r.quiet` 中关闭执行扰动的结果 |
+| [2.7](experiment-2.7.md) 滚动优化 | `r = experiment2_07();` | 线性化 MPC 与 NMPC。`r.linear` 和 `r.local` 是短窗口求解 |
+| [2.8](experiment-2.8.md) 实时交付 | `r = experiment2_08();` | 正常与迟到。无效观测组另见 `r.failure` |
+| [2.9](experiment-2.9.md) 从地图选线 | `r = experiment2_09();` | 正常附着与低附着下沿用原计划 |
+| [2.10](experiment-2.10.md) 速度重规划 | `r = experiment2_10();` | 同一低附着路面和已更新的模型，比较新旧速度计划 |
+| [2.11](experiment-2.11.md) 联合优化 | `r = experiment2_11();` | MPCC 贴近既定赛线与自主选线 |
+| [2.12](experiment-2.12.md) 残差模型 | `r = experiment2_12();` | GP-iLQG 与 GP-MPC，另看独立验证圈 `r.quality` |
+| [2.13](experiment-2.13.md) 终端记忆 | `r = experiment2_13();` | 首轮 GP-MPC 与 LMPC，按 `entryS`、`exitS` 分开看弯道用时 |
+| [2.14](experiment-2.14.md) 融合 | `r = experiment2_14();` | 第三轮基准与融合，另看 `r.summary` 的四组、三轮数据 |
+| [2.15](experiment-2.15.md) 强化学习 | `r = experiment2_15();` | 相同冻结 SAC 策略跑两种附着。`r.training` 是随课训练记录 |
+| [2.16](experiment-2.16.md) 陌生路面 | `r = experiment2_16();` | 回放选中 SAC 首次和追加练习后两次运行。总表含九种方法，`r.practice` 单列练习 |
 
 **2.6–2.16 共用一个回放器。** 先执行表中任一行，再运行下列命令。两辆车按仿真时间同步。先碰墙或完赛的一辆会停在自己的最后一帧。车身图标为便于观察做了放大，碰撞以日志为准。
 
@@ -58,7 +95,7 @@ lab.racing.replay_benchmark(r.pair,'off','results/replay.mp4')
 `r.pair` 只选两次有代表性的运行。想换对照组，可在同一节、同一套道路几何上按 `id` 选日志。例如比较 2.7 中同一种子下的离线反馈和在线重算。
 
 ```matlab
-[r,fig] = chapter2_07('off');
+[r,fig] = experiment2_07('off');
 close(fig)
 p = r.pair;
 ids = ["control_ilqr_2602" "control_nmpc_2602"];
@@ -71,6 +108,8 @@ for j = 1:2
 end
 lab.racing.replay_benchmark(p)
 ```
+
+<a id="setup"></a>
 
 ## 2　准备 WSL 运行环境
 
@@ -94,7 +133,7 @@ Projects/
 
 ```bash
 pwd
-test -f chapter2_01.m
+test -f experiment2_01.m
 # 工作区若在其他位置，先设置 OCL_WS 为其 WSL 绝对路径
 source "${OCL_WS:-../../Optimal-Control-Lab-Workspace}/handoff/env.sh"
 printf '%s\n' "$OCL_WS" "$F1_ROOT" "$PYTHON"
@@ -115,14 +154,14 @@ command -v cmake ninja c++
 | MATLAB 导出 | WSL Bash 编译并跑 INI | MATLAB 读取新记录 |
 |---|---|---|
 | `lab.racing.export_case()` | `bash racing/lesson21/run.sh compare` | `r = lab.racing.compare_ini('results/lesson-2.1');` |
-| `lab.racing.export_timing()` | `bash racing/lesson21/run.sh timing` | `r = chapter2_02('on','results/lesson-2.2');` |
-| `lab.racing.export_dynamics()` | `bash racing/lesson21/run.sh dynamics` | `r = chapter2_03('on','results/lesson-2.3');` |
-| `lab.racing.export_tracking()` | `bash racing/lesson21/run.sh tracking` | `r = chapter2_04('on','results/lesson-2.4');` |
-| `lab.racing.export_noise()` | `bash racing/lesson25/run.sh` | `r = chapter2_05('on','results/lesson-2.5');` |
+| `lab.racing.export_timing()` | `bash racing/lesson21/run.sh timing` | `r = experiment2_02('on','results/lesson-2.2');` |
+| `lab.racing.export_dynamics()` | `bash racing/lesson21/run.sh dynamics` | `r = experiment2_03('on','results/lesson-2.3');` |
+| `lab.racing.export_tracking()` | `bash racing/lesson21/run.sh tracking` | `r = experiment2_04('on','results/lesson-2.4');` |
+| `lab.racing.export_noise()` | `bash racing/lesson25/run.sh` | `r = experiment2_05('on','results/lesson-2.5');` |
 
 - 2.1 的 `compare` 已先逐拍核对 C++ 与 MATLAB。只想检查移植，可改用 `replay`。两档速度在 INI 中都碰墙是随课基准的实际结果，移植一致性和车辆能否完成任务要分开看。
 - 2.2 的新目录会检查十份时序轨迹并重写汇总。2.3 只替换打轮实验，赛道输入仍取随课四条轨迹。2.4 只替换 LQR 系列记录，PID 对照仍取随课数据。
-- 2.5 的 `observations.csv` 按 `mode,seed` 分组。`xObs,yObs,yawObs,vxObs,wheelObs` 是估计包，`turn` 和 `applied` 分别是转向请求与实际施加的目标。末行是终止状态。具体审计见[观测协议](lesson-2.5.md#observation-protocol)。
+- 2.5 的 `observations.csv` 按 `mode,seed` 分组。`xObs,yObs,yawObs,vxObs,wheelObs` 是估计包，`turn` 和 `applied` 分别是转向请求与实际施加的目标。末行是终止状态。具体审计见[观测协议](experiment-2.5.md#observation-protocol)。
 
 <a id="advanced"></a>
 
@@ -177,7 +216,7 @@ bash racing/advanced/run.sh all
 | `extra` | 2.16，侧滑复查与新种子复测 | 先跑 `learning`、`blind1`、`blind2`，会读取各自追加学习后的策略 |
 | `archive` | 检查并打包已有的整套结果，无新闭环 | 全部正式任务含 `fallback` 都已完成，`smoke` 可省 |
 
-例如只重跑 2.16，以下四步就能供 `chapter2_16` 使用。两组测试独立从初始策略出发，第二组不会继承第一组的追加学习。
+例如只重跑 2.16，以下四步就能供 `experiment2_16` 使用。两组测试独立从初始策略出发，第二组不会继承第一组的追加学习。
 
 ```bash
 bash racing/advanced/run.sh learning
@@ -193,7 +232,7 @@ SAC 脚本默认绑到 CPU 0–3。如果 `taskset` 报亲和性错误，先用 
 运行 `control` 后，回到 MATLAB 选择输出目录。`r.folder` 用于确认数据来源。比较本轮的 `id`、步数和终点与终端打印值，再看指令。要读其他节，替换入口编号即可。
 
 ```matlab
-[r,fig] = chapter2_07('on','results/advanced');
+[r,fig] = experiment2_07('on','results/advanced');
 disp(r.folder)
 id = "control_nmpc_2601";
 t = r.summary(r.summary.id==id,:);
@@ -204,11 +243,11 @@ disp(a(end,{'t','s','v'}))
 lab.racing.replay_benchmark(r.pair)
 ```
 
-[读取函数](../+lab/+racing/race_log.m)优先找指定目录中的 `<id>.csv`，其次读取**同一目录**的 `traces.mat`。默认 `chapter2_07()` 读取 `data/RCA2/advanced/`，即使本机刚跑过 INI 也不会自动切换。完整归档后也能传入 `'results/advanced/bundle'`，对应打包时的快照。只重跑单项后应直接读 `'results/advanced'`，旧快照和已打开的 MATLAB 变量都不会自己更新。2.15 图中的预训练曲线固定来自随课 `policy/training.csv`。
+[读取函数](../+lab/+racing/race_log.m)优先找指定目录中的 `<id>.csv`，其次读取**同一目录**的 `traces.mat`。默认 `experiment2_07()` 读取 `data/RCA2/advanced/`，即使本机刚跑过 INI 也不会自动切换。完整归档后也能传入 `'results/advanced/bundle'`，对应打包时的快照。只重跑单项后应直接读 `'results/advanced'`，旧快照和已打开的 MATLAB 变量都不会自己更新。2.15 图中的预训练曲线固定来自随课 `policy/training.csv`。
 
 ## 5　如何读日志与比较成绩
 
-以下字段适用于 [2.6 起的统一日志](../racing/advanced/simulator.py)。`t` 为仿真秒数，每个动作通常维持四个 10 ms 物理步。碰撞可以提前结束一个周期。每次运行的数据有 `steps + 1` 行，最后一行只保留末状态，动作和耗时的零是占位值。
+以下字段适用于[原实验 2.6 起的统一日志](../racing/advanced/simulator.py)。`t` 为仿真秒数，每个动作通常维持四个 10 ms 物理步。碰撞可以提前结束一个周期。每次运行的数据有 `steps + 1` 行，最后一行只保留末状态，动作和耗时的零是占位值。
 
 先用汇总表的 `id` 对应逐拍文件。`mode` 是本组实验的对照名称，`solver` 是底层求解方式，`mu` 是测试车的实际附着系数，`nominal` 是实验给预测模型配置的附着系数。SAC 不读取这两个附着字段。
 
@@ -218,6 +257,8 @@ lab.racing.replay_benchmark(r.pair)
 | 独立评分与绘图 | `s,ey,epsi,v,wheel` 是对应真值。`xCG,yCG,yaw` 为质心位姿，`vy,yawRate,slip` 为侧向速度、横摆角速度、质心侧偏角。`yref,vref` 在真实里程上查询，仅用于评价 |
 | 交付与执行 | `steer,acc` 是请求，`sent,brake` 是调度后下发的转角目标 rad 与有符号加速度 m/s²。`brake>0` 表示加速。无效输入时请求字段填回退值 |
 | 求解与计时 | `iterations,accepted` 为迭代次数与接受改进次数。`violation` 为预测边界松弛量 m。`us` 是在线请求耗时 μs，`late` 表示本拍按迟到处理 |
+
+[教材 2.11 的监督记录](lesson-2.11.md)另列 `appliedSteer,appliedAcc` 作为延迟队列出口。[2.20 的验收记录](lesson-2.20.md)中 `sent,brake` 已是队列出口。逐拍比较时要先确认字段处在同一环节。
 
 - **同样的噪声要在哪一层比较？** 估计包先在质心位姿、速度和实际轮角上加噪，再独立投影。相同种子配对的是各拍的标准化随机样本。`control`、`timing` 和 `fallback` 还在下发后、最终限幅前加入相对标准差 0.32 的乘性扰动，`quiet` 只关闭这项，`gpfeedback` 使用 0.18。`sent` 与 `brake` 记录的是扰动前指令。
 - **先查 `status`，再比时间。** `seconds` 是到本次停止的仿真时间。只有 `finished` 的 `valid` 可作完赛成绩。`contact` 表示碰墙，`terminated` 是 INI 提前终止（本组两次均在 80.01 s），`timeout` 是外层程序跑到时间上限（路段 24 s、整圈 85 s），`budget` 是练习步数耗尽。2.16 每种方法在每种路面上各有 1,100 步练习，失败也消耗预算。`first` 和 `post` 用同一评测种子，不将练习圈当成绩。

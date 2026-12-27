@@ -1,5 +1,5 @@
 function export_timing(folder)
-%EXPORT_TIMING  Reference replay plus the INI timing experiments for 2.2.
+    % EXPORT_TIMING   Reference replay plus the INI timing experiments for 2.3.
     if nargin<1, folder = fullfile('results','lesson-2.2'); end
     lab.racing.export_case(folder)
     cases = lab.racing.timing_cases();

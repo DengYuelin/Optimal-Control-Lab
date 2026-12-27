@@ -19,9 +19,9 @@ function results = pendulum_tracking(offset)
     p = lab.problem_setup(obj,[offset;0],H,Q,R,P);
     tau = min(p.tseq/2,1);
     theta = pi*(10*tau.^3 - 15*tau.^4 + 6*tau.^5);
-    tdot = [0 diff(theta)/obj.dt];
-    p.Xref = [theta; tdot];
-    p.Uref = obj.I*diff(tdot)/obj.dt + obj.m*obj.g*obj.l*sin(theta(1:H));
+    omega = [0 diff(theta)/obj.dt];
+    p.Xref = [theta; omega];
+    p.Uref = obj.I*diff(omega)/obj.dt + obj.m*obj.g*obj.l*sin(theta(1:H));
 
     %% Linearize at the reference state and input of each interval.
     Aseq = zeros(2,2,H);

@@ -1,7 +1,7 @@
 function d = tracking_design(p,v)
-%TRACKING_DESIGN  Offline gain tables for one nominal forward speed.
-% Each row: s, reference wheel angle, feedforward command, Ky, Kpsi, Kdelta.
-% Modes add one change at a time, with common cost and a fixed control clock.
+    % TRACKING_DESIGN   Offline gain tables for one nominal forward speed.
+    % Each row: s, reference wheel angle, feedforward command, Ky, Kpsi, Kdelta.
+    % Modes add one change at a time, with common cost and a fixed control clock.
     d.modes = ["fixed" "feed" "speed" "tv"];
     d.v = v;
     d.Q = diag(1./[.05 .15 .25].^2);

@@ -1,5 +1,5 @@
 function [D,J] = noise_factor(~,u,obj,dt,opts)
-    % noise_factor  Discrete uncertainty in one transition, not sensor noise.
+    % NOISE_FACTOR   Discrete uncertainty in one transition, not sensor noise.
     % dx = D*xi with five independent unit Gaussian draws.
     % J(:,:,i) differentiates column i of D with respect to [x;u].
     if nargin < 5, opts = struct; end

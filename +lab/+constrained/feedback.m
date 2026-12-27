@@ -1,5 +1,6 @@
 function out = feedback(q,measured)
     % FEEDBACK   Insert the measurement into the condensed QP, then solve.
+    % The first state of the window is the measured state of the current tick.
     dx = measured-q.nominal.X(:,1);
     f = q.f+q.df*dx;
     b = q.b+q.db*dx;

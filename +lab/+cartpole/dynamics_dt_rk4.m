@@ -1,5 +1,5 @@
 function [xnext,A,B] = dynamics_dt_rk4(f, x, u, obj, dt)
-    % dynamics_dt_rk4  Zero-order hold. Use the same u at every stage.
+    % DYNAMICS_DT_RK4   Zero-order hold. Use the same u at every stage.
     % Forward simulations only need xnext. In the backward pass we also
     % differentiate the complete RK4 map with respect to [x;u].
     if nargout == 1

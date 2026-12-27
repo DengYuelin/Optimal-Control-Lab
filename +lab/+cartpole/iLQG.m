@@ -1,5 +1,5 @@
 function [Xg,Ug,kseq,Kseq,Total_cost,info] = iLQG(f,XOUT,UOUT,maxiter,opts)
-    % iLQG  Plan under state and motor noise, assuming full state feedback.
+    % iLQG   Plan under state and motor noise, assuming full state feedback.
     % Preserve the original API and reuse the deterministic recursion.
     % The three terms inside "if opts.stochastic" in iLQR.m are exactly
     % the difference between the two backward passes.

@@ -1,6 +1,6 @@
 function export_racing(folder)
-%EXPORT_RACING  Shared 40 ms benchmark inputs for 2.6 onward.
-% Full-lap geometry is generated from RCA2.png, independent of the S-bend CSV.
+    % EXPORT_RACING   Shared 40 ms benchmark inputs for 2.7 onward.
+    % Full-lap geometry is generated from RCA2.png, independent of the S-bend CSV.
     if nargin<1, folder = fullfile('results','advanced'); end
     if ~isfolder(folder), mkdir(folder); end
     p = lab.racing.scenario();

@@ -1,5 +1,5 @@
 function [summary,trials] = evaluate_cartpole(plans,Xref,obj_simu,dt,opts,seeds)
-    % evaluate_cartpole  Each policy sees the same noise for a given seed.
+    % EVALUATE_CARTPOLE   Each policy sees the same noise for a given seed.
     % Process, sensor and hidden length are applied in the plant only.
     % Do not pool different state-information assumptions in one ranking.
     previousRng = rng;

@@ -1,5 +1,5 @@
 function a = race_log(folder,id)
-%RACE_LOG  Read a single run from a fresh WSL experiment or the offline bundle.
+    % RACE_LOG   Read a single run from a fresh WSL experiment or the offline bundle.
     csv = fullfile(folder,string(id)+".csv");
     if isfile(csv)
         a = readtable(csv);
