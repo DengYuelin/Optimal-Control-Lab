@@ -6,6 +6,20 @@
 !/README.md
 !/docs/curriculum.md
 !/docs/roadmap.md
+!/docs/lesson-2.1.md
+!/docs/lesson-2.1.svg
+!/docs/lesson-2.1-comparison.png
+!/data/RCA2/ini-1.2.csv
+!/data/RCA2/ini-2.4.csv
+!/.gitattributes
+!/data/RCA2/centerline.csv
+!/data/RCA2/RCA2.png
+!/data/RCA2/LICENSE
+!/racing/lesson21/*.cpp
+!/racing/lesson21/*.hpp
+!/racing/lesson21/CMakeLists.txt
+!/racing/lesson21/experiment.py
+!/racing/lesson21/run.sh
 # Local simulators, environments, builds and runs may contain MATLAB files.
 /.local/
 # Generated sources and local files stay outside the experiment history.

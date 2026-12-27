@@ -4,7 +4,7 @@
 
 第一章用 MATLAB 研究反馈控制、非线性优化与模型学习。第二章让学生在已知地图和带噪观测下，自主决定赛线、制动点和速度，在赛道与车辆能力允许的范围内缩短有效圈时。沿用 MATLAB 做推演，再把控制器移植到独立的 C++ 库，由 F1Tenth-INI 在本地调用。
 
-**当前进度**　第一章的 [8 个 MATLAB 实验](../run_lab.m)及[测试](../tests/)已齐备。第二章的课程目录已定稿，赛车仿真、控制器移植与联调留待后续开发。
+**当前进度**　第一章的 [8 个 MATLAB 实验](../run_lab.m)及[测试](../tests/)已齐备。[2.1](lesson-2.1.md) 已完成 MATLAB 推演、[C++ 双通道移植](../racing/lesson21/controller.cpp)和两档速度的 [INI 闭环对照](lesson-2.1-comparison.png)。实现逐拍一致，换车后两组都碰墙。2.2 将逐项检查执行器与时序的影响。
 
 ## 课程目标与范围
 
@@ -69,7 +69,7 @@ chapter08('on',20,50)               % 同样的推力，窗口延长到 2.5 s
 - **观测隔离。** [INI 的观测包](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/run/run_simulation.py#L346-L360)含有状态和附着系数真值。[控制器观测中的 `next_waypoints`](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/README.md#L222-L236)还包含预生成赛线的位置、速度和加速度。自主竞速时只向控制器提供地图几何和约定的黑盒输出。真值留给评测、模拟黑盒和明确允许使用的早期实验。
 - **车辆指令。** 建议先按 [INI 默认配置](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/utilities/Settings.py#L19-L30)统一输出目标前轮转角（rad）和纵向加速度（m/s²）。速度参考由课程中的控制器转换成加速度指令。若改用目标车速，应明确由哪一层闭合速度环。[车辆模型的速度 PI 模式](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/sim/f110_sim/envs/dynamic_model_pacejka_jax.py#L158-L202)会改变第二个输入的物理含义，不能直接混用。
 
-**选型验证。** 在同一路段复核车辆的转向响应、指令时序和抓地变化。检查实际注入的定位误差是否达到设定的偏置、均方根与相关性，确保控制器无法读取隐藏真值。尚未运行或校准仿真。
+**后续验证。** 在同一路段复核车辆的转向响应、指令时序和抓地变化。引入观测噪声时，再检查实际注入的定位误差是否达到设定的偏置、均方根与相关性，确保控制器无法读取隐藏真值。
 
 ## 第二章开发与验证流程
 
@@ -86,7 +86,9 @@ F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1T
 
 **部署验收。** 同一份 C++ 源码能脱离 Python 编译并回放日志，也能在本地仿真中闭环运行。未来若接入实车，可单独编写消息、时钟与执行器适配，届时仍需验证目标硬件的时序和响应。
 
-### 第一节示例 · 同一套 PID 过同一个 S 弯
+### 2.1–2.2 · 同一套 PID 过同一个 S 弯
+
+[2.1 教学与实验设计](lesson-2.1.md)从给定的 RCA2 中线出发。先问车上哪个点应该沿线走、转向能改变什么，再建立模型。只在 MATLAB 低速整定，冻结参数后做两档速度、两种车辆的对照。下表的最后一步和后面的延迟实验留到 2.2。
 
 先用[阿克曼转向几何与自行车模型](https://www.mathworks.com/help/robotics/ug/mobile-robot-kinematics-equations.html)说明等效转角，在 MATLAB 中预测换向时刻和横向误差。把 PID 移植到 C++ 后，用同一段输入检查两份实现。部署时保留相同的车辆初态、参考路径、速度指令与控制器参数。高速下的侧向力和横摆响应留到 2.3 的动力学模型中讨论。
 
@@ -103,24 +105,23 @@ F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1T
 
 **移植验证建议。** 两端统一坐标系、单位、采样间隔、初值与限幅规则。以 PID 为例，若转向指令从第二个样本开始出现差异，可以逐项核对积分累积、微分计算和饱和处理。样本回放检验算法实现，闭环部署检验整套系统的表现。
 
-### Windows 本地运行
+### Windows 与 WSL 2 本地运行
 
-优先验证 Windows 原生 CPU 仿真。用 CMake 构建独立的 C++ 库和 Python 扩展。上游 [CPU 版本的构建配置](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/Control_Toolkit_ASF/Controllers/MPPICpp/cpp/CMakeLists.txt#L1-L10)列出 MSVC，[示例自动编译脚本](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/Control_Toolkit_ASF/Controllers/MPPICpp/autobuild.py#L47-L64)调用 Bash，[持续集成](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/.github/workflows/ci.yml#L13-L26)在 Ubuntu 上运行。尚未验证 Windows 原生环境能否完成整个闭环。
-
-若 Windows 原生依赖或编译遇阻，可将 Python 仿真与 C++ 扩展一起放到 WSL 2 的 Ubuntu 24.04 环境中，继续用 Windows 上的 MATLAB 和 [VS Code](https://code.visualstudio.com/docs/remote/wsl)。INI 的[浏览器界面](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/README.md#L109-L134)支持暂停、单步和重开，便于逐拍检查闭环。
+Windows 负责 MATLAB 推演、代码编辑和浏览器显示。WSL 2 的 Ubuntu 24.04 负责用 CMake 编译 C++ 核心和 Python 扩展，运行 F1Tenth-INI。沿用 [INI 的浏览器界面](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/README.md#L109-L134)查看车辆响应。
 
 ### 本地目录约定
 
-主仓库为 `Optimal-Control-Lab/`。在 Windows 上，将项目专用的仿真安装和运行产物放在仓库内的 `.local/`，不把它们加入版本控制。路径均相对于仓库根目录。
+课程仓库 `GitRepo/Optimal-Control-Lab/` 与本地仿真工作区 `Optimal-Control-Lab-Workspace/` 位于同一个项目根目录下。课程源码、复现说明和配置由仓库管理。第三方依赖、构建产物和运行记录留在工作区。
 
-| 路径 | 用途 |
+| 工作区相对路径 | 用途 |
 |---|---|
-| `.local/simulators/` | F1Tenth-INI 等第三方仿真器的本地检出和安装 |
-| `.local/envs/` | 项目专用 Python 环境与本地依赖 |
-| `.local/build/` | CMake 构建树、绑定模块与编译缓存 |
-| `.local/runs/` | 训练权重、日志、临时回放和实验结果 |
+| `src/f1tenth_development_gym/` | F1Tenth-INI 源码、车辆参数与地图 |
+| `downloads/`、`runtime/`、`.venv/`、`cache/` | 安装包、运行时、Python 环境与缓存 |
+| `run.sh`、`student/`、`controllers/learner/` | 环境练习入口、学生纵向控制示例及其绑定和构建目录 |
+| `controllers/lesson21/build/` | 2.1 独立控制库、测试程序及 Python 绑定的构建产物 |
+| `logs/` | 本地运行日志 |
 
-课程自有源码、需要复现的环境说明和配置应放在受版本控制的目录。
+2.1 的 [运行脚本](../racing/lesson21/run.sh)位于课程仓库。新生成的实验文件进入仓库下忽略的 `results/lesson-2.1/`。随课保留的两份 INI 观测记录位于 `data/RCA2/`，用于无仿真环境的回放和验算。
 
 ## 从控制器需要的输入出发
 

@@ -2,13 +2,14 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-This course links optimal control, model learning and autonomous racing. The two chapters have 24 lessons. The MATLAB experiments cover all eight lessons in Chapter 1.
+This course links optimal control, model learning and autonomous racing. The MATLAB experiments cover Chapter 1 and the first racing experiment in Chapter 2.
 
 | Lessons | Scope | Status |
 | --- | --- | --- |
 | 1.1–1.7 | Linear feedback, state estimation, trajectory optimization and GP-iLQG | MATLAB examples and tests available |
 | 1.8 | Receding-horizon control with iLQR and GP-iLQG | MATLAB demo and tests available |
-| 2.1–2.16 | Autonomous racing, from PID to learning control | Curriculum approved, implementation pending |
+| [2.1](docs/lesson-2.1.md) | PID centreline tracking on RCA2 | [MATLAB](chapter2_01.m), [C++](racing/lesson21/controller.cpp) and [INI comparison](docs/lesson-2.1-comparison.png) available |
+| 2.2–2.16 | Autonomous racing, from deployment to learning control | Curriculum approved, implementation pending |
 
 ## Run the MATLAB experiments
 
@@ -21,7 +22,27 @@ disp(r.scores)
 book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
 ```
 
-## What changes in each experiment?
+### Racing · 2.1
+
+Run the same steering PID at 1.2 and 2.4 m/s. The animation compares two independent runs on one clock. The three plots use distance along the centreline, so each bend lines up. Press Space to pause, resume or replay. The arrow keys move by one control period.
+
+```matlab
+chapter2_01                       % simulate and animate
+[r,fig] = chapter2_01('off');      % skip playback
+disp(r.summary)
+delete(fig)
+lab.racing.replay(r)              % replay without simulating again
+lab.racing.replay(r,'off','RCA2.mp4')  % optional MPEG-4 export
+[ini,fig] = lab.racing.compare_ini();   % verify bundled F1Tenth-INI traces
+disp(ini.summary)
+lab.racing.replay(ini)                 % inspect real steering vs command
+```
+
+The [lesson notes](docs/lesson-2.1.md) explain the rear-axle convention, gain selection and spatial scoring. The [map and centreline](data/RCA2/) come from F1Tenth-INI and include the [upstream license](data/RCA2/LICENSE). This example runs in MATLAB alone. The Chapter 1 batch runner still covers its original eight experiments.
+
+Both ideal runs finish. With the same gains, the INI car hits a wall at 39.47 m at the lower target speed and before scoring begins at the higher speed. For a fresh run in the prepared WSL environment, call `lab.racing.export_case()` in MATLAB, then `wsl.exe -d Ubuntu-24.04 --exec bash racing/lesson21/run.sh compare` in PowerShell from the repository root. The runner verifies both reference traces before starting the simulator. Use `lab.racing.compare_ini('results/lesson-2.1')` to inspect the new runs.
+
+## What changes in each Chapter 1 experiment?
 
 | Run | Question | Compare |
 | --- | --- | --- |
@@ -95,4 +116,4 @@ Tested with MATLAB R2026a. The examples use MATLAB alone. The optional reference
 
 ## Local simulation workspace
 
-Keep project-specific simulator checkouts and installations in `.local/simulators/` under this repository. Use `.local/envs/` for environments, `.local/build/` for builds and `.local/runs/` for logs, checkpoints and replays. These directories are ignored by Git. Create them as needed on a fresh checkout. Keep reproducible course sources and configuration outside `.local/`.
+The optional F1Tenth-INI installation and C++ builds live in a separate `Optimal-Control-Lab-Workspace/` under the projects folder. See the [workspace layout](docs/roadmap.md). Generated MATLAB logs and videos can go in the ignored `results/` folder.
