@@ -6,9 +6,28 @@
 
 **The 43-lesson curriculum** starts with 23 MATLAB lessons on control design, from stopping a cart to flying a 3D quadrotor. The next 20 lessons test C++ controllers in F1Tenth-INI under noise, delays and changing grip. Sensor fusion, mapping and planning are reserved for a future chapter.
 
-## 现有实验 · Available experiments
+## 从第一章开始 · Start here
 
-**运行时请按原实验号查找。** 现有 24 个实验入口保留原编号，新大纲中的部分任务尚待实现。例如，教材 1.12 的滚动优化对照使用原实验 1.8 的 [`chapter08.m`](chapter08.m)。其他对应关系见[实验对照表](docs/experiment-index.md)。
+在 MATLAB 中把仓库根目录设为当前文件夹。前三节共用[同一辆小车](+lab/+examples/cart_setup.m)，可独立运行。单独运行命令会打开图窗并打印对照表。
+
+| 教材与讲义 | MATLAB 入口 | 要验证的问题 |
+|---|---|---|
+| [1.1　限时停车与 LQR](docs/lesson-1.1.md) | [`chapter1_01`](chapter1_01.m) | 只给 0.8 s，车离线更近时是否已经停稳？ |
+| [1.2　跟车与抗恒力](docs/lesson-1.2.md) | [`chapter1_02`](chapter1_02.m) | 前馈和积分分别能消除哪种偏差？ |
+| [1.3　读数不等于位置](docs/lesson-1.3.md) | [`chapter1_03`](chapter1_03.m) | 编码器能否区分车偏了和表偏了？同一读数为何会给出两种指令？ |
+
+```matlab
+chapter1_01
+[r,fig] = chapter1_02(); disp(r.summary)
+[s,f] = chapter1_03(); disp(s.bayes.scores)
+book = run_lab(["1.1" "1.2" "1.3"],"results/chapter1"); % export without opening windows
+```
+
+Use string IDs for the new lessons. For example, `run_lab("1.3")` runs the encoder experiment. Numeric IDs keep their original meaning, so `run_lab(3)` still runs the pendulum.
+
+## 原实验 · Original experiments
+
+以下 24 个原实验保留原编号。例如，教材 1.12 的滚动优化对照使用原实验 1.8 的 [`chapter08.m`](chapter08.m)。其他对应关系见[实验对照表](docs/experiment-index.md)。
 
 The tables and commands below use the original experiment IDs. Use the [experiment index](docs/experiment-index.md) to find existing materials for each lesson. The 24 original experiments include MATLAB examples and analyses, with racing logs for completed laps, collisions, timeouts and practice runs.
 
@@ -31,7 +50,7 @@ The tables and commands below use the original experiment IDs. Use the [experime
 Open this repository root as the MATLAB Current Folder. The `+` folders are MATLAB namespaces. For example, `+lab/+control/discrete_lqr.m` is called as `lab.control.discrete_lqr`. Leave the folders intact. No path setup is needed.
 
 ```matlab
-runthis                          % Start with the double integrator
+runthis                          % Original six-panel double-integrator demo
 [r,fig] = chapter04();           % Inspect one lesson
 disp(r.scores)
 book = run_lab([3 4]);           % Run a pair and inspect book{3}, book{4}
@@ -108,7 +127,7 @@ lab.racing.replay_benchmark(r.pair)       % Space to pause, arrows to step by 40
 
 To drive the simulator with a modified controller, follow the [WSL steps](docs/racing-run.md#advanced). Pass `'results/advanced'` as the second argument to experiments 2.6–2.16 to read the resulting logs, for example `r = chapter2_16('on','results/advanced');`. See the notes on [solving a local problem](docs/solver-notes.md), [building a line from the map](docs/planning-notes.md) and [training SAC](docs/sac-notes.md).
 
-## What changes in each Chapter 1 experiment?
+## What changes in each original Chapter 1 experiment?
 
 | Run | Question | Compare |
 | --- | --- | --- |

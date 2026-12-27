@@ -1,14 +1,10 @@
 function [cases,design] = double_integrator()
     % DOUBLE_INTEGRATOR   Change one assumption at a time.
-    % Try modifying a weight, the deadline, or one noise level. All plant
-    % settings live here. The common runner never designs a controller.
-    m = 1; dt = 0.05;
-    obj = lab.systems.double_integrator(m,dt);
+    % Lessons 1.1-1.3 share the cart and stationary gain in cart_setup.
+    [obj,Q,R,K,P] = lab.examples.cart_setup();
+    dt = obj.dt;
     A = obj.A; B = obj.B;
-    Q = diag([16 1]);
-    R = 0.25;
-    [Kc,Pc] = lab.control.continuous_lqr(m,Q,R);
-    [K,P] = lab.control.discrete_lqr(A,B,Q,R);
+    [Kc,Pc] = lab.control.continuous_lqr(obj.m,Q,R);
 
     %% 1. Ideal regulation. Can a stationary mass return to zero by itself?
     % Evaluate the continuous gain at sample times and hold its commands.
@@ -71,7 +67,7 @@ function [cases,design] = double_integrator()
         lab.feedback("Raw LQR",K,raw),lab.feedback("LQG",K,filtered)]);
 
     % Collect the quantities you can compare to hand calculations.
-    design = struct('Kc',Kc,'Pc',Pc,'K',K,'P',P,'Kshort',Kshort,...
+    design = struct('plant',obj,'Kc',Kc,'Pc',Pc,'K',K,'P',P,'Kshort',Kshort,...
         'Pshort',Pshort,'Ktrack',Ktrack,'Ki',Ki,'W',W,...
         'predictedOffset',push.bias(end)/K(1),...
         'expectedProcessCost',0.5*H*trace(P*W));

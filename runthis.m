@@ -1,5 +1,5 @@
-%% Start here from the Optimal-Control-Lab folder
-% Change the plant, costs and gains in +lab/+examples/double_integrator.m.
+%% Original six-panel demo. Start the new course with chapter1_01 instead.
+% Change the plant and common weights in +lab/+examples/cart_setup.m.
 % This script keeps the trajectories available for the Variable Editor.
 [results,fig,design,cases] = chapter01();
 

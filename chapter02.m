@@ -1,5 +1,6 @@
 function [results,fig] = chapter02(visible)
     % CHAPTER02   Estimate velocity, then look for a hidden encoder offset.
+    % Original experiment 1.2. Lesson 1.3 adds MAP and MMSE in chapter1_03.
     % [results,fig] = chapter02;
     % disp(results(1).scores)
     if nargin < 1, visible = get(groot,'DefaultFigureVisible'); end

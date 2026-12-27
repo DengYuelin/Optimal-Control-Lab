@@ -1,14 +1,23 @@
 function results = run_lab(chapters,outputDir)
-    % RUN_LAB   Run all eight lessons, or select chapters by number.
+    % RUN_LAB   Use lesson IDs as strings, or numbers for the original demos.
+    % results = run_lab(["1.1" "1.3"]);  % results{3} is the encoder lesson
     % results = run_lab([3 4]);    % results{4}.scores contains iLQR and DDP
     % results = run_lab(1:8,tempname);  % export hidden figures to a folder
-    % results{j} always denotes Chapter j. Unrequested entries stay empty.
+    % Unrequested entries stay empty. The default is the original eight.
     arguments
-        chapters (1,:) double {mustBeMember(chapters,1:8),mustBeNonempty} = 1:8
+        chapters (1,:) {mustBeNonempty} = 1:8
         outputDir (1,1) string = ""
     end
-    assert(numel(unique(chapters))==numel(chapters),'lab:Chapters','Choose each chapter once.')
-    lessons = {@chapter01,@chapter02,@chapter03,@chapter04,@chapter05,@chapter06,@chapter07,@chapter08};
+    if isstring(chapters) || ischar(chapters)
+        lessons = {@chapter1_01,@chapter1_02,@chapter1_03};
+        ids = "1." + string(1:numel(lessons));
+        [found,chapters] = ismember(string(chapters),ids);
+        assert(all(found),'lab:Chapters','Available lessons: %s.',strjoin(ids,', '))
+    else
+        lessons = {@chapter01,@chapter02,@chapter03,@chapter04,@chapter05,@chapter06,@chapter07,@chapter08};
+        validateattributes(chapters,{'numeric'},{'integer','>=',1,'<=',numel(lessons)});
+    end
+    assert(numel(unique(chapters))==numel(chapters),'lab:Chapters','Choose each lesson once.')
     results = cell(size(lessons));
     export = strlength(outputDir)>0;
     visible = get(groot,'DefaultFigureVisible');
@@ -17,10 +26,11 @@ function results = run_lab(chapters,outputDir)
         visible = 'off';
     end
     for j = chapters
-        fprintf('Chapter %d of %d\n',j,numel(lessons))
+        name = func2str(lessons{j});
+        fprintf('Running %s\n',name)
         [results{j},fig] = lessons{j}(visible);
         if export
-            saveFigure(fig,fullfile(outputDir,sprintf('chapter%02d.png',j)))
+            saveFigure(fig,fullfile(outputDir,name + ".png"))
         elseif strcmp(visible,'off')
             delete(fig)
         end

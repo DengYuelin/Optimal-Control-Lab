@@ -1,11 +1,9 @@
 function [cases,design] = partial_sensing()
     % PARTIAL_SENSING   Can a position encoder replace a velocity sensor?
     % Use run_experiments(1:100,lab.examples.partial_sensing()) for a batch.
-    m = 1; dt = 0.05;
-    obj = lab.systems.double_integrator(m,dt);
+    [obj,Q,R,K,P] = lab.examples.cart_setup();
+    dt = obj.dt;
     A = obj.A; B = obj.B;
-    Q = diag([16 1]); R = 0.25;
-    [K,P] = lab.control.discrete_lqr(A,B,Q,R);
 
     %% 1. Keep the force noise. Measure position alone.
     p = lab.problem_setup(obj,[0;0],round(4/dt),Q,R,P);
