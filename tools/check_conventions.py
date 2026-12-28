@@ -45,7 +45,7 @@ def lessons():
     # Keep planned lessons in the numbering check without advertising runnable files.
     for chapter, number, title, _ in rows:
         check(title.startswith(f"{chapter}.{number}　"), catalog, f"title vs anchor: {title}")
-    rows = [r for r in rows if r[0] != "3" or int(r[1]) <= 14]
+    rows = [r for r in rows if r[0] != "3" or int(r[1]) <= 20]
     menu = read(ROOT / "run_lab.m")
     for chapter, number, title, row in rows:
         index = f"{chapter}.{number}"

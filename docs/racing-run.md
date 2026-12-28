@@ -4,7 +4,7 @@
 
 ## 按新版教材开始
 
-在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前 14 节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)、[重跑定位闭环](#localization)或[从零开始跑首圈](#explore)再启动 WSL。
+在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前 20 节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)、[重跑定位闭环](#localization)、[从零开始跑首圈](#explore)或[重跑赛线与静态绕行](#planning)再启动 WSL。
 
 ```matlab
 r = chapter2_02(); disp(r.port)                  % 同输入与各自闭环
@@ -133,6 +133,51 @@ disp(handoff.summary)
 ```
 
 本机复跑的八份 CSV 与随课文件逐字节一致。限速探索组 47.00 s 首次过线，无碰撞。3.12–3.14 的 SLAM 是离线顺序回放，默认在 MATLAB 给陀螺额外加 0.01 rad/s 零偏。用 `chapter3_12(false,folder,0)` 取消该扰动。3.14 复用第二章控制器做短时运动学推演，F1Tenth-INI 首圈仍由局部扫描驾驶。
+
+<a id="planning"></a>
+
+## 第三章　让 C++ 跟踪器执行自建图上的计划
+
+[3.15–3.20](curriculum.md#s3-15) 共用 [3.13 的回环结果](lesson-3.13.md)。默认在仓库根目录运行 `plans = run_lab("3." + string(15:20));`。MATLAB 会从随课观测重建地图、计算路径和速度表，再核对[随课闭环记录](../data/RCA2/planning/)。不需要启动 INI。无 Image Processing Toolbox 时可以用 [3.15 的骨架像素](../data/RCA2/explore/skeleton.csv)完成后续计算。
+
+**修改路线时，从哪里开始？** 整圈走线在 [`line_choices`](../+lab/+racing/line_choices.m)，局部障碍和观测在 [`detour_scene`](../+lab/+racing/detour_scene.m)，两种搜索在 [`detour_search`](../+lab/+racing/detour_search.m)。[试验配置](../+lab/+racing/plan_cases.m)决定目标速度、初始速度和排队拍数。`learned_track` 在同一会话里复用已建地图，若改动观测或建图逻辑，先在 MATLAB 执行 `clear lab.racing.learned_track lab.racing.slam_frontend`，并重新生成受影响的骨架与记录。
+
+### 1　从 MATLAB 导出参考
+
+```matlab
+lab.racing.export_planning()
+```
+
+[导出器](../+lab/+racing/export_planning.m)把参考点、增益表、速度和控制参数写到 `results/planning/lines.json` 与 `detours.json`。单独重算一组可传 `"lines"` 或 `"detours"`。若绕行没有通过几何检查，请先看 `chapter3_19(false)` 的返回值并检查搜索预算。缺少可执行的路径对时会停止导出，不要把目录里上次的文件当成新结果。
+
+### 2　在 WSL 中运行
+
+在[已配置的工作区](#setup)中，从仓库根目录执行。
+
+```bash
+bash racing/planning/run.sh
+```
+
+[脚本](../racing/planning/run.sh)自动加载工作区 `handoff/env.sh`，构建第二章的 PI 与 LQR 控制器，运行两个 CTest。可加参数 `lines` 或 `detours` 只跑一组。[仿真脚本](../racing/planning/drive.py)用 INI 的 RCA2、sim1 和 JAX Pacejka，附着系数 0.75。原赛道起步位姿只供宿主将自建图原点对齐到仿真世界。控制器接收发车坐标系下的理想定位、车速和当前轮角。参考生成、搜索均不查询原图。单独测试定位误差可回到 [3.9](lesson-3.9.md)。
+
+| 记录 | 闭环设置 | 如何判断结果 |
+|---|---|---|
+| `lines.csv` | 三条闭合路线各跑一次，初速和目标均为 1.6 m/s。每 40 ms 记录一行，无额外排队。 | 比较投影到各自路线终点的时间、横向偏差、转向饱和。短线特意放行超限参考，仍保留执行器限幅。 |
+| `detours.csv` | 两条拟合路线各跑三档速度上限，入弯速度均为 1.6 m/s。每 10 ms 记录一行，40 ms 决策，排队一拍。 | 先按保留栅格检查接触，再检查末端位置与航向。到达路径末端只表示结束本次跟踪。 |
+
+静态障碍由 MATLAB 在自建图上投射一帧扫描，先冻结场景搜索，再执行计划。INI 自身检查原始物理墙面。临时路障未加入其物理引擎，完整障碍只在事后以保留栅格复核车身，按首次接触截断。实验不包括撞击响应、在线定位或搜索期间车辆继续运动的闭环。全幅封路的制动备份见 [3.19](lesson-3.19.md)。
+
+### 3　核对刚跑出的数据
+
+```matlab
+a = chapter3_16('on','results/planning');
+b = chapter3_20('on','results/planning');
+disp(a.summary)
+disp(b.summary)
+disp([a.replayMax;b.replayMax])
+```
+
+[逐拍核对](../+lab/+racing/planning_runs.m)从日志后轴位姿重算投影和控制指令，并检查实际下发的动作、队列和 10 ms 保持。比较容差为 $10^{-6}$，本机九次闭环的最大绝对差小于 $5\times10^{-11}$。`sent` 和 `appliedAcc` 为当前区间执行的指令，`delta` 为当前实际轮角。末行保留终点状态和投影，没有新控制动作，局部记录在非决策时刻的控制请求列也为空。改过规划器后要同步导出并复跑对应组，避免拿新表去核对旧动作。
 
 ## 查旧实验和运行脚本
 

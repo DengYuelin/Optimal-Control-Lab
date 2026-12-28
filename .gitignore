@@ -122,6 +122,15 @@
 !/racing/explore/run.sh
 !/racing/explore/driver.cpp
 !/racing/explore/collect.py
+!/docs/lesson-3.1[5-9].md
+!/docs/lesson-3.1[5-9]-results.png
+!/docs/lesson-3.20.md
+!/docs/lesson-3.20-results.png
+!/data/RCA2/explore/skeleton.csv
+!/data/RCA2/planning/lines.csv
+!/data/RCA2/planning/detours.csv
+!/racing/planning/drive.py
+!/racing/planning/run.sh
 # Local simulators, environments, builds and runs may contain MATLAB files.
 /.local/
 # Generated sources and local files stay outside the experiment history.

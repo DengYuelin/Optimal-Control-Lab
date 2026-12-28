@@ -43,22 +43,6 @@ function [plan,line] = lap_plan(geom,mu,cap,use)
     change = theta-theta(behind);
     kappa = 2*atan2(sin(change),cos(change))./(ds+ds(behind));
 
-    % Lateral limit followed by cyclic forward acceleration and backward
-    % braking passes. Propagate squared speed to apply v2^2-v1^2=2*a*ds.
-    grip = mu*9.81*use;
-    v2 = min(cap^2,grip./max(abs(kappa),1e-6));
-    reserve = mu*9.81*sqrt(1-use^2);
-    drive = min([2.5 .52*grip reserve]);
-    brake = min([3.5 .65*grip reserve]);
-    for pass = 1:2
-        for i = 1:numel(ds)
-            j = ahead(i);
-            v2(j) = min(v2(j),v2(i)+2*drive*ds(i));
-        end
-        for i = numel(ds):-1:1
-            j = ahead(i);
-            v2(i) = min(v2(i),v2(j)+2*brake*ds(i));
-        end
-    end
-    plan = [x sqrt(v2) kappa];
+    speed = lab.racing.speed_envelope(ds,kappa,mu,cap,use,true);
+    plan = [x speed.v kappa];
 end
