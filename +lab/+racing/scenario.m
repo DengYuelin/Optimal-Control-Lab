@@ -1,14 +1,7 @@
 function p = scenario()
     % SCENARIO   Lesson 2.1, sim1 geometry, ideal actuators and the RCA2 centreline.
     % Distances in metres, angles in radians, time in seconds. Left is positive.
-    p.L = 0.256;
-    p.lr = 0.12137;
-    p.length = 0.41;
-    p.width = 0.19;
-    p.steer = [-0.466 0.434];
-    p.accel = [-10 10];
-    p.dt = 0.01;
-    p.Ts = 0.04;
+    p = lab.racing.sim1_parameters();
     p.s0 = 24;
     p.grid = (28:0.1:44)';
     p.speeds = [1.2 2.4];

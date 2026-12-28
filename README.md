@@ -2,15 +2,15 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-**三章共 69 节，前两章 43 节可运行，第三章 26 节大纲已定稿。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
+**三章共 69 节，47 节可运行，余下 22 节已有大纲。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
 
 | 课程 | 任务 | 仓库内容 |
 |---|---|---|
 | [第一章 · 控制算法](docs/curriculum.md#algorithms) | 从小车、单摆和倒立摆到三维四旋翼，比较模型误差、约束与学习控制。 | 23 节讲义与 MATLAB 实验 |
 | [第二章 · 赛车部署](docs/curriculum.md#deployment) | 将控制器移植到 C++，在 F1Tenth-INI 中检验延迟、定位误差与抓地力变化。 | 20 节讲义、MATLAB 对照与赛车实验 |
-| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，自主探索、建图与竞速。 | 26 节大纲与对照实验设计，暂无运行入口 |
+| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 3.1–3.4 有讲义与 MATLAB 实验，3.5–3.26 为大纲 |
 
-**The 69-lesson curriculum** covers control design, deployment and autonomous racing. Chapters 1 and 2 provide 43 runnable lessons, from MATLAB models to C++ controllers in F1Tenth-INI. Chapter 3 is a 26-lesson outline on state estimation, LiDAR SLAM, planning and racing around a slower car.
+**The 69-lesson curriculum includes 47 runnable lessons.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.4 cover incident replay, sensor calibration and dead reckoning. The remaining 22 lessons outline sensor fusion, LiDAR SLAM, planning and autonomous racing.
 
 ## 从第一章开始 · Start here
 
@@ -100,18 +100,37 @@ disp(cars{20}.factors)                       % 同一场景，依次撤销一项
 
 ## 第三章 · From localization to autonomous racing
 
-[第三章课程大纲](docs/curriculum.md#autonomy)从[第二章的一次碰墙](docs/chapter2-review.md)开始。假如撤掉定位结果、地图和赛线，赛车怎样知道自己在哪里、下一拍该往哪里开？
+[第三章](docs/curriculum.md#autonomy)从[第二章的一次碰墙](docs/chapter2-review.md)开始。17.20 s，策略已请求制动，赛车收到的却是加速指令。先查这一拍，再看定位结果怎样从传感器读数中得到。
+
+| 教材与讲义 | MATLAB 入口 | 对照实验 |
+|---|---|---|
+| [3.1　控制器当时知道什么？](docs/lesson-3.1.md) | [`chapter3_01.m`](chapter3_01.m) | 复盘 2.20，分别去掉横向偏置和一拍指令延迟。 |
+| [3.2　传感器装在车上哪里？](docs/lesson-3.2.md) | [`chapter3_02.m`](chapter3_02.m) | 用碰墙前 40 帧激光扫描，分别错开安装角与时间戳，检查墙面重影。 |
+| [3.3　什么量可以直接测？](docs/lesson-3.3.md) | [`chapter3_03.m`](chapter3_03.m) | 重放 2.4 的四组转向，比较直接用指令和先估计轮角得到的航向。 |
+| [3.4　只靠自己能推多远？](docs/lesson-3.4.md) | [`chapter3_04.m`](chapter3_04.m) | 回到 17.40 s 的事故记录，对比轮式里程计与惯性推算的漂移。 |
+
+```matlab
+sensing = run_lab("3." + string(1:4));
+incident = sensing{1};
+disp(incident.focus)
+lab.racing.replay_benchmark(incident.pair,'on','',incident.focus.t)
+```
+
+四节都可用随课记录在 MATLAB 离线运行。3.1 读取 2.20 的原日志。3.2 与 3.4 使用同一场景重跑时补采的仿真观测，3.3 则使用独立的转向记录。重新采集见 [WSL 采集说明](docs/racing-run.md#sensing)。
+
+All four labs run offline in MATLAB. The 3.1 replay opens at 17.20 s, five control intervals before contact. Lessons 3.2 and 3.4 use sensor readings from a repeat of the same scenario. Lesson 3.3 uses separate steering trials. See the [capture guide](docs/racing-run.md#sensing) to regenerate the sensor data in WSL.
+
+### 后续 22 节大纲 · Remaining lessons
 
 | 节次 | 任务 | 关键对照 |
 |---|---|---|
-| [3.1–3.4](docs/curriculum.md#s3-1) | 从控制指令追到原始读数 | 区分安装误差、时钟偏差和里程计漂移。 |
 | [3.5–3.9](docs/curriculum.md#s3-5) | 在已知地图上融合观测、恢复定位 | 比较 EKF、激光匹配和粒子滤波的作用。[3.7](docs/curriculum.md#s3-7) 单独讨论多 IMU。 |
 | [3.10–3.14](docs/curriculum.md#s3-10) | 无图起步，低速跑出第一圈 | 用二维激光雷达边开边建图，对照无回环、正确回环和错误回环。 |
 | [3.15–3.20](docs/curriculum.md#s3-15) | 从自建地图生成赛线和速度 | 在同一处发卡弯对照 A* 与 Hybrid A*，分开检验路径连通、整车通过和闭环跟踪。 |
 | [3.21–3.24](docs/curriculum.md#s3-21) | 跟踪并预测一辆慢车 | 前车保持路线、制动或横移时，判断跟车、超车与放弃时机。 |
 | [3.25–3.26](docs/curriculum.md#s3-25) | 从冷启动到自主竞速 | 逐项替换定位、地图与规划，先看完赛和碰撞，再比较有效圈时。 |
 
-第三章目前提供[任务流程图](docs/curriculum.md#autonomy-flow)与[验收设计](docs/curriculum.md#autonomy-assessment)。下方命令仍只适用于前两章及原实验。
+后续实验的顺序和评分条件见[任务流程图](docs/curriculum.md#autonomy-flow)与[验收设计](docs/curriculum.md#autonomy-assessment)。
 
 ## 原实验 · Original experiments
 

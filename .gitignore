@@ -98,6 +98,13 @@
 !/data/RCA2/timing-summary.csv
 !/data/RCA2/servo20-1.2.csv
 !/data/RCA2/servo20-2.4.csv
+!/docs/lesson-3.[1-4].md
+!/docs/lesson-3.[1-4]-results.png
+!/data/RCA2/sensing/observations.csv
+!/data/RCA2/sensing/truth.csv
+!/data/RCA2/sensing/scans.csv
+!/racing/sensing/record.py
+!/racing/sensing/run.sh
 # Local simulators, environments, builds and runs may contain MATLAB files.
 /.local/
 # Generated sources and local files stay outside the experiment history.

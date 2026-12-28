@@ -1,10 +1,10 @@
-# 第二章上手与复现　从 MATLAB 回放到 C++ 驾驶 INI
+# 赛车实验复现　从 MATLAB 回放到 C++ 驾驶与传感器采集
 
 [课程目录](curriculum.md) · [符号约定](notation.md) · [求解器笔记](solver-notes.md) · [赛线与速度规划](planning-notes.md) · [SAC 训练与部署](sac-notes.md)
 
 ## 按新版教材开始
 
-在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。查看[全部 20 个入口](experiment-index.md#additions)。
+在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前四节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)再启动 WSL。
 
 ```matlab
 r = chapter2_02(); disp(r.port)                  % 同输入与各自闭环
@@ -36,6 +36,27 @@ bash racing/guard/run.sh build
 ```
 
 完整 `all` 会重训三组 SAC。单独复测回归用 `bash racing/acceptance/run.sh regression`，各阶段的输入与输出见 [2.17](lesson-2.17.md)、[2.19](lesson-2.19.md)、[2.20](lesson-2.20.md)。计算耗时因硬件和负载而变，不能把随课记录里的最慢一拍当成本机的上界。
+
+<a id="sensing"></a>
+
+## 第三章　重采 2.20 碰墙前的传感器数据
+
+[3.1](lesson-3.1.md) 用 [2.20 的碰墙记录](../data/RCA2/acceptance/case_hit.csv)核对 40 ms 一次的决策。旧表没有每个 10 ms 物理步的 IMU、轮速和激光扫描，插值无法还原这些观测。3.2 和 3.4 可直接读[随课数据](../data/RCA2/sensing/)。需要重采时，在[准备好的 WSL Ubuntu 24.04](#setup) 中从仓库根目录运行以下命令。
+
+```bash
+bash racing/advanced/run.sh build    # 已编译本版绑定可跳过
+bash racing/sensing/run.sh
+```
+
+[启动脚本](../racing/sensing/run.sh)加载工作区的 `handoff/env.sh`。默认在 RCA2 赛道用 sim1 赛车、JAX Pacejka 动力学和 C++ 策略的[随课权重](../data/RCA2/policy/sac.txt)重跑 [incident 场景](../data/RCA2/acceptance/factors.csv)。[采集器](../racing/sensing/record.py)复用 [2.20 的闭环](../racing/acceptance/drive.py)，先记录逐步状态及下发指令，再按 INI 的 `run/run_simulation.py` 调用 `IMUSimulator.from_states`、`MotorSensorSimulator.from_states` 和 `LidarSimulator.from_env_state` 生成观测。新观测不参与原策略决策。三张表写入 `results/sensing/`，时间 `t` 均为仿真秒数。
+
+| 随课表 | 采样 | 字段与用途 |
+|---|---|---|
+| [observations.csv](../data/RCA2/sensing/observations.csv) | 0–17.40 s，每 10 ms 一行 | `omegaRear` 为纵向车速除以轮半径 0.030876 m 得到的后轮角速度。`gyroZ` 为横摆角速度，两者单位均为 rad/s。`ax,ay` 为后轴前方 0.15 m 处的 IMU 加速度（m/s²）。`deltaApplied` 是本时刻起送给舵机的轮角目标（rad），末行无新指令，记为 NaN。 |
+| [truth.csv](../data/RCA2/sensing/truth.csv) | 同上，共 1,741 行 | `xR,yR,psi` 为后轴位姿（m、m、rad），`vx,vy` 为质心在车体系的速度（m/s），`delta` 为实际轮角（rad）。用于外参对照和独立评分。 |
+| [scans.csv](../data/RCA2/sensing/scans.csv) | 15.80–17.36 s，每 40 ms 一帧 | `angle,range` 为标称光束角（rad）和距离（m）。首帧以种子 12345 初始化测距噪声，标准差为 0.01 m。每帧 1,080 束从第 1 束起每 10 束取一束，共 40 × 108 行。激光原点在质心前 0.27 m，换算到后轴前方为 0.39137 m。 |
+
+**核对重采。** 两次随课复跑都在 17.40 s 碰墙，三张表逐字节一致。将 `truth.csv` 的后轴位置换回质心，与旧表对齐 436 个时刻。质心横坐标、纵坐标和航向的最大绝对差分别约为 5.01 × 10⁻⁹ m、5.02 × 10⁻¹⁰ m 和 5.00 × 10⁻¹⁰ rad，符合两次导出时的舍入精度。采集器另核对 435 拍下发指令各保持四步。要用新数据重算激光对照与航位推算，在 MATLAB 运行 `chapter3_02('on','results/sensing')` 和 `chapter3_04('on','results/sensing')`。
 
 ## 查旧实验和运行脚本
 

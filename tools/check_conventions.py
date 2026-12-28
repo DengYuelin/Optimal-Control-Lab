@@ -38,10 +38,14 @@ def matlab_names():
 
 def lessons():
     catalog = DOCS / "curriculum.md"
-    rows = re.findall(r'<a id="s(\d+)-(\d+)"></a>\*\*(.+?)\*\*(.*)', read(catalog))
+    rows = re.findall(r'<a id="s(\d+)-(\d+)"></a>\s*\*\*(.+?)\*\*(.*)', read(catalog))
     ids = [(int(c), int(n)) for c, n, *_ in rows]
-    check(ids == [(c, n) for c, count in [(1, 23), (2, 20)] for n in range(1, count+1)],
-          catalog, "expected 1.1–1.23 and 2.1–2.20 in order")
+    check(ids == [(c, n) for c, count in [(1, 23), (2, 20), (3, 26)] for n in range(1, count+1)],
+          catalog, "expected 1.1–1.23, 2.1–2.20 and 3.1–3.26 in order")
+    # Keep planned lessons in the numbering check without advertising runnable files.
+    for chapter, number, title, _ in rows:
+        check(title.startswith(f"{chapter}.{number}　"), catalog, f"title vs anchor: {title}")
+    rows = [r for r in rows if r[0] != "3" or int(r[1]) <= 4]
     menu = read(ROOT / "run_lab.m")
     for chapter, number, title, row in rows:
         index = f"{chapter}.{number}"

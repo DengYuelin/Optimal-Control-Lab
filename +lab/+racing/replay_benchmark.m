@@ -1,5 +1,5 @@
 function [fig,rgb] = replay_benchmark(pair,visible,filename,at)
-    % REPLAY_BENCHMARK   Two logged INI runs on one simulation clock, lessons 2.7–2.20.
+    % REPLAY_BENCHMARK   Two logged INI runs on one simulation clock, lessons 2.7–2.20 and 3.1.
     %   lab.racing.replay_benchmark(pair)                   % Space / arrows
     %   lab.racing.replay_benchmark(pair,'off','run.mp4')   % 25 fps
     %   [f,rgb] = lab.racing.replay_benchmark(pair,'off','',3.2)
