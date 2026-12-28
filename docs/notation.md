@@ -123,6 +123,16 @@ $H$ 是区间数，$N$ 是状态数。阶段代价求和到 $H$，若有独立�
 
 [2.6 的控制器](lesson-2.6.md#observation-protocol)在地图坐标系接收质心位置。已知地图系后轴位姿时，传入 $\hat{\mathbf p}_C=\hat{\mathbf p}_R+l_r[\cos\hat\psi,\sin\hat\psi]^\top$。若估计在起步坐标系，还要先确定起点在地图中的位置与方向。
 
+### 无图驾驶、建图与坐标变换
+
+| 讲义 | 记号与字段 | 读图和对齐方式 |
+|---|---|---|
+| [3.10](lesson-3.10.md) | $\rho,\alpha,d_L,L_{\mathrm{occ}}$ | 量程和方位从雷达原点量起，车身检查以后轴为原点，$d_L=0.39137$ m。$L_{\mathrm{occ}}$ 为栅格占用的对数几率，$L$ 仍为轴距。 |
+| [3.11](lesson-3.11.md) | `wanted`、`steer`、`sight`、`cap`、`margin` | 候选转角与平滑后的目标均为 rad。$S$ 是选中弧的估计视距（m），限速用 m/s，停车余量 $m_{\mathrm{stop}}$ 用 m。`station` 是评分用基线里程。 |
+| [3.12](lesson-3.12.md) | `odom`、`prediction`、`pose`、`key` | 分别为独立积分、当前帧匹配前的初值、匹配后的局部位姿和关键帧的扫描行号。第 $k$ 帧对应物理行 $j=4(k-1)+1$。 |
+| [3.13](lesson-3.13.md) | $\mathbf{q}_i,\mathbf{z}_{ij}$、`travelM`、`priorM` | 图节点位姿与相对位姿观测用 m、m、rad。`travelM` 沿估计轨迹累加，`priorM` 量到发车原点的直线距离，二者均不读取评分里程。 |
+| [3.14](lesson-3.14.md) | $O,M$、`before`、`after`、`inputCm`、`peakCm` | 同一时刻的连续系和地图系后轴位姿。首拍反馈量与全段横向偏离峰值均以 cm 显示，后者统一回到连续系评分。 |
+
 ## 7　文件和编号
 
 - `chapter1_12.m` 是教材 1.12 的入口，对应 `docs/lesson-1.12.md` 与 `docs/lesson-1.12-results.png`。用字符串 `run_lab("2.10")` 指定教材节号，数值 `2.10` 会丢掉末尾的零。

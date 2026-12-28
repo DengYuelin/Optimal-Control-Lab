@@ -54,7 +54,7 @@ classdef TestRaceLocalization < matlab.unittest.TestCase
             test.verifyEqual(r.filterSummary.found,[0;0;3;0])
             test.verifyEqual(a.filter.pose(:,:,2),a.filter.pose(:,:,4))
             test.verifyTrue(all(isnan(a.filter.nis(~a.filter.received))))
-            test.verifyError(@() run_lab("3.10"),'lab:Chapters')
+            test.verifyError(@() run_lab("3.15"),'lab:Chapters')
         end
 
         function independentClosedLoops(test)

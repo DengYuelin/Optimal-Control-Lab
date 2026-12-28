@@ -109,6 +109,19 @@
 !/racing/sensing/localization.sh
 !/racing/sensing/record.py
 !/racing/sensing/run.sh
+!/docs/lesson-3.1[0-4].md
+!/docs/lesson-3.1[0-4]-results.png
+!/data/RCA2/explore/observations.csv
+!/data/RCA2/explore/truth.csv
+!/data/RCA2/explore/ranges.csv
+!/data/RCA2/explore/explore.csv
+!/data/RCA2/explore/fixed.csv
+!/data/RCA2/explore/center.csv
+!/data/RCA2/explore/slow.csv
+!/data/RCA2/explore/noBearing.csv
+!/racing/explore/run.sh
+!/racing/explore/driver.cpp
+!/racing/explore/collect.py
 # Local simulators, environments, builds and runs may contain MATLAB files.
 /.local/
 # Generated sources and local files stay outside the experiment history.

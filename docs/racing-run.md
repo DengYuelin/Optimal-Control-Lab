@@ -4,7 +4,7 @@
 
 ## 按新版教材开始
 
-在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前九节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)或[重跑定位闭环](#localization)再启动 WSL。
+在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前 14 节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)、[重跑定位闭环](#localization)或[从零开始跑首圈](#explore)再启动 WSL。
 
 ```matlab
 r = chapter2_02(); disp(r.port)                  % 同输入与各自闭环
@@ -93,6 +93,46 @@ disp(summary(:,["mode","ticks","scans","poseCm","trueCm","maxDiff"]))
 ```
 
 检查末行没有新命令、扫描频率符合预期、每个 C++ 输出都能用同一拍的估计包在 MATLAB 复现。评分只使用独立计算的真实后轴投影。默认调用 `chapter3_09()` 仍读随课记录。
+
+<a id="explore"></a>
+
+## 第三章　无图驾驶与首圈建图
+
+[3.10](lesson-3.10.md) 用 2.20 的事故扫描观察局部通道。[3.11](lesson-3.11.md) 重新发车，司机只有激光量程、轮速折算的车速和上一拍指令。想先看结果，在 MATLAB 运行 `lap = run_lab("3." + string(10:14));` 即可。默认读取[随课首圈记录](../data/RCA2/explore/)，无需 WSL。
+
+要改选弧或限速，编辑 [driver.cpp](../racing/explore/driver.cpp) 中的 `explore`，再在[准备好的 WSL 环境](#setup)中从仓库根目录运行。第二章的仿真绑定已编译时，可跳过第一行。这组实验不依赖 SAC 训练或 CasADi。
+
+```bash
+bash racing/advanced/run.sh build
+bash racing/explore/run.sh
+```
+
+[启动脚本](../racing/explore/run.sh)自动加载工作区的 `handoff/env.sh`，用 g++ 和 C++17 生成 `$OCL_WS/controllers/explore/explore.so`。[采集器](../racing/explore/collect.py)通过 ctypes 调用，启动时先检查错误束数、非数和零距离均被拒绝。沿用 [2.20 的仿真封装](../racing/advanced/simulator.py)，RCA2、sim1、JAX Pacejka、附着系数 0.75，激光种子 3110。原图用于生成物理环境与回波，原基线用于初始化与独立评分。
+
+每次启动都会依次重置赛车，分别跑 `explore`、`fixed`、`center`、`slow`、`noBearing`，每组最多 68 s。日志写入仓库 `results/explore/`，不覆盖随课数据。`cross` 是真实后轴首次达到一圈基线长度的时刻，`done` 是仿真器终止标记。正常过线后继续记录，便于比较第二次经过同一段墙时的重影。`explore` 若提前终止，采集器会报错并保留上次完整记录，请先检查终端输出。
+
+| 文件 | 频率与内容 | 谁使用 |
+|---|---|---|
+| 五个同名策略 CSV | 25 Hz，`t,v,steer,acc,wanted,sight,cap,ref,station,ey,contact` | 3.11 比较各组驾驶。末三列只作评分，终止行没有新动作。 |
+| `observations.csv` | 100 Hz，后轮角速度、陀螺、加速度与已送达的转角目标 | 仅限 `explore`。6,801 个状态对应 6,800 个运动区间。 |
+| `ranges.csv` | 25 Hz，无表头。首列时间，随后是从首束起以 5 为步长抽取的 216 个距离，按 m 存到毫米 | 仅限 `explore`。1,701 帧含终止帧，1,700 次驾驶决策。 |
+| `truth.csv` | 100 Hz，后轴世界位姿、车速分量与实际轮角 | 仅限 `explore`。3.12、3.13 计算误差时单独读取。 |
+
+用刚采集的记录复算时，第二个参数要指向新目录。若自行改了驾驶策略，需同步修改 [MATLAB 对照实现](../+lab/+racing/explore_step.m)和 [3.11 的一致性检查](../chapter3_11.m)，否则逐拍核对会报告差异。
+
+```matlab
+folder = 'results/explore';
+drive = chapter3_11('on',folder);
+front = chapter3_12('on',folder);
+graph = chapter3_13('on',folder);
+handoff = chapter3_14('on',folder);
+disp(drive.replayMax)
+disp(front.summary)
+disp(graph.summary)
+disp(handoff.summary)
+```
+
+本机复跑的八份 CSV 与随课文件逐字节一致。限速探索组 47.00 s 首次过线，无碰撞。3.12–3.14 的 SLAM 是离线顺序回放，默认在 MATLAB 给陀螺额外加 0.01 rad/s 零偏。用 `chapter3_12(false,folder,0)` 取消该扰动。3.14 复用第二章控制器做短时运动学推演，F1Tenth-INI 首圈仍由局部扫描驾驶。
 
 ## 查旧实验和运行脚本
 
