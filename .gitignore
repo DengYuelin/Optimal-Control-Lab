@@ -131,6 +131,10 @@
 !/data/RCA2/planning/detours.csv
 !/racing/planning/drive.py
 !/racing/planning/run.sh
+!/docs/lesson-3.2[1-4].md
+!/docs/lesson-3.2[1-4]-results.png
+!/racing/planning/traffic.py
+!/data/RCA2/planning/traffic.csv
 # Local simulators, environments, builds and runs may contain MATLAB files.
 /.local/
 # Generated sources and local files stay outside the experiment history.

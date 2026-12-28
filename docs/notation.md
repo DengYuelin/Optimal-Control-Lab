@@ -143,6 +143,10 @@ $H$ 是区间数，$N$ 是状态数。阶段代价求和到 $H$，若有独立�
 | [3.18](lesson-3.18.md) | `rows`、`mapId`、`version`、`issued`、`until` | 11 列表已把偏移写进位置，闭合查表补首点。地图和计划版本分别核对，发车计时用 s，接收时刻须落在左闭右开的有效期。 |
 | [3.19](lesson-3.19.md) | $g,h$、`searchMs`、`minM` | 搜索中的 $g,h$ 是累计代价与启发值。搜索耗时用 ms，最小分离量来自外扩矩形对禁入格的检查，正值是净空下界。 |
 | [3.20](lesson-3.20.md) | `sat`、`slewSteps`、`endCm`、`endDeg` | 依次按 40 ms 指令、10 ms 轮角变化、末帧后轴与目标的距离和航向差统计。`geometry.gapM` 检查外扩车身，`summary.gapM` 按实际车身评分，均截到 0.50 m。 |
+| [3.21](lesson-3.21.md) | `track.x`、`P`、`age`、`valid` | 地图系车身中心 $[x_C,y_C,\dot x_C,\dot y_C]^\top$、协方差 $\Pi_k$、距最近关联的秒数、是否有效。这里速度分量沿地图轴。控制器自车状态中的 $v_x$ 仍沿车身纵轴。 |
+| [3.22](lesson-3.22.md) | `pred.pose`、`yaw`、`sigmaS`、`sigmaD`、`halfS`、`halfD` | `pose` 为预测车身中心位姿，`yaw` 为道路切向角。后四项为道路切向、左法向的位置标准差与计入车身投影及两倍标准差的半占用，单位 m。 |
+| [3.23](lesson-3.23.md) | $\hat g$、$v_{\mathrm{close}}$、$D_q$、$v_q$、$h_{\mathrm{safe}}$ | `ticks.gap` 为估计净距，`closing` 正值表示接近。`queuedM`、`queuedV` 为排队期间行程和队尾速度。`reserve` 是制动余量，`forcedBrake` 表示强制制动，PI 自然达到下限不计入。 |
+| [3.24](lesson-3.24.md) | `passGap`、`exitGap`、`mergeOKS`、`gapM`、`wallM` | 前两项依次为继续超车和退回后方的预测余量，`mergeOKS` 为滚动组批准回线的时刻。`gapM` 和 `wallM` 为实际矩形对另一辆车和墙的最小分离量，只有墙距截到 0.50 m。 |
 
 ## 7　文件和编号
 

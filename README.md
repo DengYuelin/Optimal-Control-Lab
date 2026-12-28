@@ -2,15 +2,15 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-**三章共 69 节，63 节可运行，余下 6 节已有大纲。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
+**三章共 69 节，67 节可运行，余下 2 节已有大纲。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
 
 | 课程 | 任务 | 仓库内容 |
 |---|---|---|
 | [第一章 · 控制算法](docs/curriculum.md#algorithms) | 从小车、单摆和倒立摆到三维四旋翼，比较模型误差、约束与学习控制。 | 23 节讲义与 MATLAB 实验 |
 | [第二章 · 赛车部署](docs/curriculum.md#deployment) | 将控制器移植到 C++，在 F1Tenth-INI 中检验延迟、定位误差与抓地力变化。 | 20 节讲义、MATLAB 对照与赛车实验 |
-| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 3.1–3.20 有讲义与 MATLAB 实验，3.21–3.26 为大纲 |
+| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 3.1–3.24 有讲义与 MATLAB 实验，3.25–3.26 为大纲 |
 
-**The 69-lesson curriculum includes 63 runnable lessons.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.9 cover sensor calibration, dead reckoning, fusion, LiDAR localization and feedback on a known map. Lessons 3.10–3.14 cover map-free driving, LiDAR SLAM, loop closure and steering continuity. Lessons 3.15–3.20 turn that map into racing lines, speed profiles and detours around static obstacles. The remaining six lessons cover moving vehicles and end-to-end racing.
+**The 69-lesson curriculum includes 67 runnable lessons.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.9 cover sensor calibration, dead reckoning, fusion, LiDAR localization and feedback on a known map. Lessons 3.10–3.14 cover map-free driving, LiDAR SLAM, loop closure and steering continuity. Lessons 3.15–3.20 turn that map into racing lines, speed profiles and detours around static obstacles. Lessons 3.21–3.24 track a moving vehicle, predict its occupancy and test following and passing. Two end-to-end assessments remain on the syllabus.
 
 ## 从第一章开始 · Start here
 
@@ -124,6 +124,10 @@ disp(cars{20}.factors)                       % 同一场景，依次撤销一项
 | [3.18　计划交给控制器时还缺什么？](docs/lesson-3.18.md) | [`chapter3_18.m`](chapter3_18.m) | 保持车辆输入相同，检查非均匀采样、跨圈查表与失效的参考包。 |
 | [3.19　原赛线被挡，地图上还有路吗？](docs/lesson-3.19.md) | [`chapter3_19.m`](chapter3_19.m) | 在自建图中用激光发现路障，比较二维 A* 的折线、三种平滑结果和封路停车。 |
 | [3.20　地图上有路，赛车转得过去吗？](docs/lesson-3.20.md) | [`chapter3_20.m`](chapter3_20.m) | 在同一发卡弯比较 A* 与 Hybrid A*，用同一控制器跑三档速度并检查能否接回赛线。 |
+| [3.21　多出来的一团点，真是前车吗？](docs/lesson-3.21.md) | [`chapter3_21.m`](chapter3_21.m) | 比较单帧残差与多帧跟踪，检查墙角误报、静止目标和漏检。 |
+| [3.22　等我开到弯心，前车会在哪里？](docs/lesson-3.22.md) | [`chapter3_22.m`](chapter3_22.m) | 在直道、弯道与遮挡下，比较两种预测的误差和整车覆盖率。 |
+| [3.23　前车突然减速，什么时候要收油？](docs/lesson-3.23.md) | [`chapter3_23.m`](chapter3_23.m) | 给两种跟车策略同一段急刹，检查时距、排队指令与制动余量。 |
+| [3.24　什么时候能超，什么时候该放弃？](docs/lesson-3.24.md) | [`chapter3_24.m`](chapter3_24.m) | 比较只跟车、一次决定和逐拍复查，记录退出超车的时刻和实际净空。 |
 
 ```matlab
 sensing = run_lab("3." + string(1:4));
@@ -139,7 +143,7 @@ disp(incident.focus)
 lab.racing.replay_benchmark(incident.pair,'on','',incident.focus.t)
 ```
 
-这 20 节都能用随课记录在 MATLAB 离线运行。3.1–3.4 从旧日志追到传感器读数，3.5–3.7 在同一段运动上单独改变标定误差和测量时序。3.8–3.9 使用从起步到碰墙的 436 帧激光。要重跑仿真，请看[传感器采集](docs/racing-run.md#sensing)与[闭环复现](docs/racing-run.md#localization)。
+这 24 节都能在 MATLAB 离线运行。3.1–3.4 从旧日志追到传感器读数，3.5–3.7 在同一段运动上单独改变标定误差和测量时序。3.8–3.9 使用从起步到碰墙的 436 帧激光。要重跑仿真，请看[传感器采集](docs/racing-run.md#sensing)与[闭环复现](docs/racing-run.md#localization)。
 
 [3.10](docs/lesson-3.10.md) 把碰撞前的扫描画成局部栅格。[3.11](docs/lesson-3.11.md) 撤掉地图和中线，C++ 赛车靠激光与轮速在 47.00 s 完成首圈。用这趟车的[随课记录](data/RCA2/explore/)重放 SLAM，观察轨迹怎样漂移、何时确认回到起点，以及修正地图时怎样保持转向连续。重跑五组仿真见[首圈采集](docs/racing-run.md#explore)。
 
@@ -152,13 +156,22 @@ disp(plans{19}.geometry)      % 平滑过度后，车身还放得下吗？
 disp(plans{20}.summary)       % 同一弯道的六次闭环
 ```
 
-All 20 labs run offline in MATLAB. Replay the 2.20 incident at 17.20 s, or inspect 3.9 to compare blind localization on six recorded windows with four closed-loop [C++ tracking runs](docs/racing-run.md#localization). For the first lap without a map, [rerun the C++ driver](docs/racing-run.md#explore) or use the bundled scans to replay SLAM and test the frame change in MATLAB.
+[3.21–3.24](docs/curriculum.md#s3-21) 在自建图上加入一辆前车。先判断连续几帧激光是否来自同一辆车，再看前车刹车或横移时，自车何时该退出超车。[复现说明](docs/racing-run.md#traffic)包括 MATLAB 本地实验与六组 INI 逐拍联调。
 
-### 后续 6 节大纲 · Remaining lessons
+```matlab
+traffic = run_lab("3." + string(21:24));
+disp(traffic{23}.summary)       % 12 组跟车对照
+disp(traffic{24}.decision)      % 放弃超车前的四拍
+lab.racing.replay_traffic(traffic{24}.runs{5},traffic{24}.runs{6},0.80)  % 空格播放，左右键逐拍
+disp(lab.racing.traffic_ini())  % 由随课记录重新生成扫描并核对每拍指令
+```
+
+All 24 labs run offline in MATLAB. Replay the 2.20 incident at 17.20 s, or inspect 3.9 to compare blind localization on six recorded windows with four closed-loop [C++ tracking runs](docs/racing-run.md#localization). For the first lap without a map, [rerun the C++ driver](docs/racing-run.md#explore) or use the bundled scans to replay SLAM and test the frame change in MATLAB.
+
+### 后续 2 节大纲 · Remaining lessons
 
 | 节次 | 任务 | 关键对照 |
 |---|---|---|
-| [3.21–3.24](docs/curriculum.md#s3-21) | 跟踪并预测一辆慢车 | 前车保持路线、制动或横移时，判断跟车、超车与放弃时机。 |
 | [3.25–3.26](docs/curriculum.md#s3-25) | 从冷启动到自主竞速 | 逐项替换定位、地图与规划，先看完赛和碰撞，再比较有效圈时。 |
 
 后续实验的顺序和评分条件见[任务流程图](docs/curriculum.md#autonomy-flow)与[验收设计](docs/curriculum.md#autonomy-assessment)。

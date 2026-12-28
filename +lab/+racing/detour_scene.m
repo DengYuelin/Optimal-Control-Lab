@@ -25,7 +25,7 @@ function scene = detour_scene(block)
         world.occupied(barrier) = true;
         world.free(barrier) = false;
     end
-    scene.scan = observe(world,scene.start);
+    scene.scan = lab.racing.map_scan(world,scene.start);
     % Keep the local window fixed. A newly observed hit immediately blocks
     % its cell, and neither old walls nor unknown cells can be cleared here.
     ix = map.x>=-3.6 & map.x<2.3;
@@ -54,32 +54,4 @@ function g = crop(map,ix,iy)
     g.origin = [g.x(1) g.y(1)]-g.cell/2;
     g.free = map.free(iy,ix);
     g.occupied = map.occupied(iy,ix);
-end
-
-function scan = observe(world,q)
-    % Visit cells in exact ray-crossing order. Move 1 micrometre inside a
-    % hit cell to remove grid-line rounding ambiguity when writing it back.
-    p = lab.racing.sim1_parameters();
-    scan.angle = linspace(-2.35,2.35,1080)';
-    theta = scan.angle+q(3);
-    dir = [cos(theta) sin(theta)];
-    scanner = q(1:2)+(p.lr+p.lidarX)*[cos(q(3)) sin(q(3))];
-    origin = (scanner-world.origin)/world.cell;
-    cellXY = repmat(floor(origin),numel(theta),1);
-    step = sign(dir);
-    stride = world.cell./max(abs(dir),eps);
-    next = abs(cellXY+(dir>0)-origin).*stride;
-    range = 7*ones(numel(theta),1);
-    ids = (1:numel(theta))';
-    while ~isempty(ids)
-        [t,axisId] = min(next(ids,:),[],2);
-        which = ids+(axisId-1)*numel(theta);
-        cellXY(which) = cellXY(which)+step(which);
-        next(which) = next(which)+stride(which);
-        ij = cellXY(ids,:);
-        hit = world.occupied(1+ij(:,2)+ij(:,1)*size(world.occupied,1));
-        range(ids(hit)) = t(hit)+1e-6;
-        ids = ids(~hit & t<6);
-    end
-    scan.range = range';
 end

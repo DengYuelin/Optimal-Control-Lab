@@ -4,7 +4,7 @@
 
 ## 按新版教材开始
 
-在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前 20 节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)、[重跑定位闭环](#localization)、[从零开始跑首圈](#explore)或[重跑赛线与静态绕行](#planning)再启动 WSL。
+在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前 24 节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)、[重跑定位闭环](#localization)、[从零开始跑首圈](#explore)、[重跑赛线与静态绕行](#planning)或[更换 INI 自车](#traffic)再启动 WSL。
 
 ```matlab
 r = chapter2_02(); disp(r.port)                  % 同输入与各自闭环
@@ -178,6 +178,47 @@ disp([a.replayMax;b.replayMax])
 ```
 
 [逐拍核对](../+lab/+racing/planning_runs.m)从日志后轴位姿重算投影和控制指令，并检查实际下发的动作、队列和 10 ms 保持。比较容差为 $10^{-6}$，本机九次闭环的最大绝对差小于 $5\times10^{-11}$。`sent` 和 `appliedAcc` 为当前区间执行的指令，`delta` 为当前实际轮角。末行保留终点状态和投影，没有新控制动作，局部记录在非决策时刻的控制请求列也为空。改过规划器后要同步导出并复跑对应组，避免拿新表去核对旧动作。
+
+<a id="traffic"></a>
+
+## 3.21–3.24　怎样复现跟车和超车？
+
+在 MATLAB 打开仓库根目录。下面两条路径都可离线使用。
+
+```matlab
+traffic = run_lab("3." + string(21:24),"results/chapter3");
+disp(traffic{23}.summary)
+disp(traffic{24}.decision)
+[ini,runs] = lab.racing.traffic_ini();
+disp(ini)
+lab.racing.replay_traffic(runs{4},runs{5},0.80)  % 空格播放或暂停，方向键逐拍
+disp(runs{5}.ticks(18:22,["t","passGap","exitGap","acc","appliedAcc","action"]))
+```
+
+- [3.21](lesson-3.21.md) 和 [3.22](lesson-3.22.md) 直接从自建栅格和车身矩形生成激光。要改量测或状态模型，从 [traffic_scan](../+lab/+racing/traffic_scan.m)、[traffic_track](../+lab/+racing/traffic_track.m)、[traffic_predict](../+lab/+racing/traffic_predict.m) 入手。
+- [3.23](lesson-3.23.md) 和 [3.24](lesson-3.24.md) 默认在 MATLAB 里跑闭环。改[前车脚本](../+lab/+racing/traffic_scene.m)只影响模拟量测与评分。改[跟车](../+lab/+racing/traffic_follow.m)或[超车](../+lab/+racing/traffic_pass.m)策略后，先用 `r = lab.racing.traffic_run("shift","roll",2)` 检查单组实验。第三个参数是纵向延迟拍数。
+- [traffic_ini](../+lab/+racing/traffic_ini.m) 用[随课记录](../data/RCA2/planning/traffic.csv)替换自车状态更新。每组从头合成扫描、估计、决策，按 $10^{-6}$ 容差校验送入 INI 的轮角目标和排队后加速度。`trial` 1–6 依次为急停定距、急停时距、保持路线滚动超车、横移一次决定、横移滚动重选、窄道滚动重选。修改策略后要重新跑闭环才能评价新策略。
+
+### 换成 INI 自车重新采集
+
+沿用 [WSL 工作区](#planning)，先在仓库根目录执行以下命令，保持终端打开。
+
+```bash
+bash racing/planning/run.sh traffic
+```
+
+等到终端打印 `Traffic plant ready` 后，在 180 s 内从同一仓库的 Windows MATLAB 执行以下命令。一次只运行一个采集会话。
+
+```matlab
+live = lab.racing.traffic_ini("live");
+disp(live)
+[local,runs] = lab.racing.traffic_ini("local");
+disp(local)
+```
+
+[WSL 端](../racing/planning/traffic.py)用第二章的 `make_world` 启动一辆 INI sim1，附着系数 0.75。控制、虚拟前车与激光都在 MATLAB 端，未调用 C++ 跟踪器。先把发车系下的后轴位姿变换为 INI 的质心位姿，之后每收到一条指令，向前推进四个 10 ms 步，返回各步后轴位姿、车速和实际轮角。两端在 `results/traffic` 下按会话标识和连续序号交换数据，仿真时钟随指令前进。文件往返的墙钟时间不计入 80 ms 纵向队列，这组实验不能用于评估实时性。
+
+`live` 写 `results/traffic/traffic.csv`，不覆盖随课文件。`local` 从该文件重放，只有重放才有 `replayMax`。每行按 `trial,step,xR,yR,psi,v,wheel,steer,appliedAcc` 排列，单位为 m、rad、m/s、rad、rad、m/s²。第 0 行为初值，之后每行记录抵达该物理步时的状态与刚执行的动作。末批固定返回四步，评分截到首次接触或倒车。首次出现 $v_x<-10^{-6}$ m/s 记为 `reverse`。物理墙由 INI 另查，自建图、窄道和对手车身由 MATLAB 在同一时间轴上检查。
 
 ## 查旧实验和运行脚本
 
