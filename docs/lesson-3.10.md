@@ -47,7 +47,7 @@ L_{\mathrm{occ}}^+=\operatorname{clip}(L_{\mathrm{occ}}+\Delta L_{\mathrm{occ}},
 \end{cases}
 $$
 
-本节取 $L_{\mathrm{occ}}>0$ 为占用，$L_{\mathrm{occ}}<0$ 为空闲，$L_{\mathrm{occ}}=0$ 为未知。0.7、0.4 和饱和范围都是教学参数。命中给出更强的证据，一次命中后再有两次穿过，$L_{\mathrm{occ}}$ 仍略大于零。试着把下面的穿过次数增加到三次。
+本节取 $L_{\mathrm{occ}}>0$ 为占用，$L_{\mathrm{occ}}<0$ 为空闲，$L_{\mathrm{occ}}=0$ 为未知。0.7、0.4 和饱和范围都是教学参数。命中给出更强的证据，一次命中后再有两次穿过，$L_{\mathrm{occ}}$ 仍略大于零。试着在 `beam.range` 末尾再添一个 1.5，同时把位姿数组改为 `zeros(4,3)`，看看第三次穿过如何改变判断。
 
 ```matlab
 beam.angle = 0;
@@ -61,10 +61,10 @@ disp(1./(1+exp(-g.logOdds(3,:))))      % 换回占用概率
 
 ## 2　光能过去，车能过去吗？
 
-令光束方向为 $\mathbf u=[\cos\alpha,\sin\alpha]^\top$，左法向为 $\mathbf n=[-\sin\alpha,\cos\alpha]^\top$，雷达位置为 $\mathbf p_L$。沿这个方向从雷达开始画一条直带，长度 $d$，半宽 $w$。带内任一点满足
+令光束方向为 $\mathbf t=[\cos\alpha,\sin\alpha]^\top$，左法向为 $\mathbf n=[-\sin\alpha,\cos\alpha]^\top$，雷达位置为 $\mathbf p_L$。沿这个方向从雷达开始画一条直带，长度 $d$，半宽 $w$。带内任一点满足
 
 $$
-0\leq \mathbf u^\top(\mathbf p-\mathbf p_L)\leq d,\qquad
+0\leq \mathbf t^\top(\mathbf p-\mathbf p_L)\leq d,\qquad
 |\mathbf n^\top(\mathbf p-\mathbf p_L)|\leq w.
 $$
 

@@ -67,10 +67,10 @@ $$
 J=\begin{bmatrix}0&-1\\1&0\end{bmatrix}.
 $$
 
-每步用区间起点的速度与角速度沿圆弧积累 IMU 位移 $\Delta\hat{\mathbf p}_{I}$。起点航向为零，安装杆臂 $\mathbf d_I=[0.15,0]^\top$ m。设 $R(\psi)$ 把车体系向量旋转到起步坐标系，后轴相对位移为
+每步用区间起点的速度与角速度沿圆弧积累 IMU 位移 $\Delta\hat{\mathbf p}_{I,1\to j}$。这里的位移从起步累计到第 $j$ 行。起点航向为零，安装杆臂 $\mathbf d_I=[0.15,0]^\top$ m。设 $R(\psi)$ 把车体系向量旋转到起步坐标系，后轴相对位移为
 
 $$
-\Delta\hat{\mathbf p}_{R}=\Delta\hat{\mathbf p}_{I}+\mathbf d_I-R(\hat\psi)\mathbf d_I.
+\Delta\hat{\mathbf p}_{R,1\to j}=\Delta\hat{\mathbf p}_{I,1\to j}+\mathbf d_I-R(\hat\psi_j)\mathbf d_I.
 $$
 
 这就是 [3.2 的安装位置问题](lesson-3.2.md)。车转弯时，传感器自身走过的弧线和后轴走过的弧线不同。`imuBias` 只给前向加速度添加 $+0.02$ m/s²。这个值和陀螺偏置都用于灵敏度对照，未根据真实硬件标定。

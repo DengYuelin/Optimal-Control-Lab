@@ -2,15 +2,15 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-**三章共 69 节，67 节可运行，余下 2 节已有大纲。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
+**三章共 69 节，均有讲义和可运行实验。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
 
 | 课程 | 任务 | 仓库内容 |
 |---|---|---|
 | [第一章 · 控制算法](docs/curriculum.md#algorithms) | 从小车、单摆和倒立摆到三维四旋翼，比较模型误差、约束与学习控制。 | 23 节讲义与 MATLAB 实验 |
 | [第二章 · 赛车部署](docs/curriculum.md#deployment) | 将控制器移植到 C++，在 F1Tenth-INI 中检验延迟、定位误差与抓地力变化。 | 20 节讲义、MATLAB 对照与赛车实验 |
-| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 3.1–3.24 有讲义与 MATLAB 实验，3.25–3.26 为大纲 |
+| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 26 节讲义、MATLAB 实验与连续整车验收 |
 
-**The 69-lesson curriculum includes 67 runnable lessons.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.9 cover sensor calibration, dead reckoning, fusion, LiDAR localization and feedback on a known map. Lessons 3.10–3.14 cover map-free driving, LiDAR SLAM, loop closure and steering continuity. Lessons 3.15–3.20 turn that map into racing lines, speed profiles and detours around static obstacles. Lessons 3.21–3.24 track a moving vehicle, predict its occupancy and test following and passing. Two end-to-end assessments remain on the syllabus.
+**All 69 lessons are runnable.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.9 cover sensor calibration, dead reckoning, fusion, LiDAR localization and feedback on a known map. Lessons 3.10–3.14 cover map-free driving, LiDAR SLAM, loop closure and steering continuity. Lessons 3.15–3.20 turn that map into racing lines, speed profiles and detours around static obstacles. Lessons 3.21–3.24 track a moving vehicle, predict its occupancy and test following and passing. Lessons 3.25–3.26 isolate errors and test the complete system from a standing start.
 
 ## 从第一章开始 · Start here
 
@@ -128,6 +128,8 @@ disp(cars{20}.factors)                       % 同一场景，依次撤销一项
 | [3.22　等我开到弯心，前车会在哪里？](docs/lesson-3.22.md) | [`chapter3_22.m`](chapter3_22.m) | 在直道、弯道与遮挡下，比较两种预测的误差和整车覆盖率。 |
 | [3.23　前车突然减速，什么时候要收油？](docs/lesson-3.23.md) | [`chapter3_23.m`](chapter3_23.m) | 给两种跟车策略同一段急刹，检查时距、排队指令与制动余量。 |
 | [3.24　什么时候能超，什么时候该放弃？](docs/lesson-3.24.md) | [`chapter3_24.m`](chapter3_24.m) | 比较只跟车、一次决定和逐拍复查，记录退出超车的时刻和实际净空。 |
+| [3.25　跑慢了，问题出在哪一层？](docs/lesson-3.25.md) | [`chapter3_25.m`](chapter3_25.m) | 空场逐项替换定位、地图与限速，再对齐前车横移时的观测、预测、决策与执行。 |
+| [3.26　从陌生赛道出发，能否自主竞速？](docs/lesson-3.26.md) | [`chapter3_26.m`](chapter3_26.m) | 从静止起步建图，不重置车辆，用同一地图跑空场、静态路障、慢车与漏帧恢复。 |
 
 ```matlab
 sensing = run_lab("3." + string(1:4));
@@ -143,7 +145,7 @@ disp(incident.focus)
 lab.racing.replay_benchmark(incident.pair,'on','',incident.focus.t)
 ```
 
-这 24 节都能在 MATLAB 离线运行。3.1–3.4 从旧日志追到传感器读数，3.5–3.7 在同一段运动上单独改变标定误差和测量时序。3.8–3.9 使用从起步到碰墙的 436 帧激光。要重跑仿真，请看[传感器采集](docs/racing-run.md#sensing)与[闭环复现](docs/racing-run.md#localization)。
+这 26 节都能在 MATLAB 离线运行。3.1–3.4 从旧日志追到传感器读数，3.5–3.7 在同一段运动上单独改变标定误差和测量时序。3.8–3.9 使用从起步到碰墙的 436 帧激光。要重跑仿真，请看[传感器采集](docs/racing-run.md#sensing)与[闭环复现](docs/racing-run.md#localization)。
 
 [3.10](docs/lesson-3.10.md) 把碰撞前的扫描画成局部栅格。[3.11](docs/lesson-3.11.md) 撤掉地图和中线，C++ 赛车靠激光与轮速在 47.00 s 完成首圈。用这趟车的[随课记录](data/RCA2/explore/)重放 SLAM，观察轨迹怎样漂移、何时确认回到起点，以及修正地图时怎样保持转向连续。重跑五组仿真见[首圈采集](docs/racing-run.md#explore)。
 
@@ -166,15 +168,22 @@ lab.racing.replay_traffic(traffic{24}.runs{5},traffic{24}.runs{6},0.80)  % 空�
 disp(lab.racing.traffic_ini())  % 由随课记录重新生成扫描并核对每拍指令
 ```
 
-All 24 labs run offline in MATLAB. Replay the 2.20 incident at 17.20 s, or inspect 3.9 to compare blind localization on six recorded windows with four closed-loop [C++ tracking runs](docs/racing-run.md#localization). For the first lap without a map, [rerun the C++ driver](docs/racing-run.md#explore) or use the bundled scans to replay SLAM and test the frame change in MATLAB.
+All 26 labs run offline in MATLAB. Replay the 2.20 incident at 17.20 s, or inspect 3.9 to compare blind localization on six recorded windows with four closed-loop [C++ tracking runs](docs/racing-run.md#localization). For the first lap without a map, [rerun the C++ driver](docs/racing-run.md#explore) or use the bundled scans to replay SLAM and test the frame change in MATLAB.
 
-### 后续 2 节大纲 · Remaining lessons
+### 第三章验收 · End-to-end evaluation
 
-| 节次 | 任务 | 关键对照 |
-|---|---|---|
-| [3.25–3.26](docs/curriculum.md#s3-25) | 从冷启动到自主竞速 | 逐项替换定位、地图与规划，先看完赛和碰撞，再比较有效圈时。 |
+[3.25](docs/lesson-3.25.md) 先用配对实验区分定位、地图、规划与指令延迟。[3.26](docs/lesson-3.26.md) 再从静止启动，让赛车自己建图，连续跑完不同任务。先查[整章验收表](docs/chapter3-review.md)，再看[如何重采](docs/racing-run.md#mission)。
 
-后续实验的顺序和评分条件见[任务流程图](docs/curriculum.md#autonomy-flow)与[验收设计](docs/curriculum.md#autonomy-assessment)。
+```matlab
+finish = run_lab("3." + string(25:26));
+disp(finish{25}.effects)      % 每次只改变一个因素
+disp(finish{26}.summary)      % 完赛、接触、有效圈时和净空
+disp(finish{26}.changes)      % 哪一拍开始提速、绕行或恢复
+failed = chapter3_26(false,"sparse");
+disp(failed.summary)          % 相同赛道，前方回波较稀，第四圈没有有效圈时
+```
+
+随课记录中，车辆在 47.00 s 确认回环，随后用自建图定位、规划并完成其余五圈。空场基准圈用时 57.12 s，提速后为 42.58 s。静态路障和慢车由仿真端叠加到激光观测中。默认运行逐拍复算记录，修改控制律后需要[重跑闭环](docs/racing-run.md#mission)。
 
 ## 原实验 · Original experiments
 
@@ -356,7 +365,7 @@ checks = runtests('tests');
 assert(~any([checks.Failed]))
 ```
 
-The original experiments were tested with MATLAB R2026a and use the included data. Rebuilding the lap geometry and running the full test suite require Image Processing Toolbox. The optional reference check calls `lqr` and `dlqr` from Control System Toolbox and skips when unavailable. The MATLAB tests include Chapter 1 training and rollout comparisons and Chapter 2 controller, policy and log checks. Fresh INI runs and SAC training use the WSL environment below.
+The original experiments were tested with MATLAB R2026a and use the included data. Rebuilding the lap geometry and running the full test suite require Image Processing Toolbox. The optional reference check calls `lqr` and `dlqr` from Control System Toolbox and skips when unavailable. The MATLAB tests cover Chapter 1 training and rollouts, Chapter 2 controllers, policies and logs, and Chapter 3 sensing, SLAM, planning and [mission replay](tests/TestRaceMission.m). Fresh INI runs and SAC training use the WSL environment below.
 
 ## Local simulation workspace
 

@@ -4,7 +4,7 @@
 
 ## 按新版教材开始
 
-在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前 24 节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)、[重跑定位闭环](#localization)、[从零开始跑首圈](#explore)、[重跑赛线与静态绕行](#planning)或[更换 INI 自车](#traffic)再启动 WSL。
+在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章 26 节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)、[重跑定位闭环](#localization)、[从零开始跑首圈](#explore)、[重跑赛线与静态绕行](#planning)、[更换 INI 自车](#traffic)或[冷启动验收](#mission)再启动 WSL。
 
 ```matlab
 r = chapter2_02(); disp(r.port)                  % 同输入与各自闭环
@@ -219,6 +219,57 @@ disp(local)
 [WSL 端](../racing/planning/traffic.py)用第二章的 `make_world` 启动一辆 INI sim1，附着系数 0.75。控制、虚拟前车与激光都在 MATLAB 端，未调用 C++ 跟踪器。先把发车系下的后轴位姿变换为 INI 的质心位姿，之后每收到一条指令，向前推进四个 10 ms 步，返回各步后轴位姿、车速和实际轮角。两端在 `results/traffic` 下按会话标识和连续序号交换数据，仿真时钟随指令前进。文件往返的墙钟时间不计入 80 ms 纵向队列，这组实验不能用于评估实时性。
 
 `live` 写 `results/traffic/traffic.csv`，不覆盖随课文件。`local` 从该文件重放，只有重放才有 `replayMax`。每行按 `trial,step,xR,yR,psi,v,wheel,steer,appliedAcc` 排列，单位为 m、rad、m/s、rad、rad、m/s²。第 0 行为初值，之后每行记录抵达该物理步时的状态与刚执行的动作。末批固定返回四步，评分截到首次接触或倒车。首次出现 $v_x<-10^{-6}$ m/s 记为 `reverse`。物理墙由 INI 另查，自建图、窄道和对手车身由 MATLAB 在同一时间轴上检查。
+
+<a id="mission"></a>
+
+## 3.25–3.26　从冷启动连续验收
+
+在仓库根目录打开 MATLAB。第一步只改一项条件，第二步把整辆车接起来。
+
+```matlab
+diagnosis = chapter3_25(false);
+disp(diagnosis.effects)
+disp(diagnosis.timeline)
+mission = chapter3_26();
+disp(mission.summary)
+disp(mission.changes)
+disp(mission.replayMax)
+failed = chapter3_26(false,"sparse"); % 复算前向回波较稀的失败记录
+disp(failed.summary)
+```
+
+[3.25](lesson-3.25.md) 的空场圈采用 2.4 的 MATLAB 动力学。另四组遇车实验只覆盖直道。要改配对条件，查看 [diagnose_lap](../+lab/+racing/diagnose_lap.m) 和 [diagnose_traffic](../+lab/+racing/diagnose_traffic.m)。
+
+[3.26](lesson-3.26.md) 默认读取[一次从静止开始的 INI 采集](../data/RCA2/mission/)，从第一帧重新运行驾驶器。每次重放都需建图和匹配，耗时比只画曲线长。`mission.replayMax` 取驾驶阶段标记、转角目标和实际下发加速度逐项对照的最大绝对差，要求小于 $10^{-6}$。若更改了驾驶算法，旧日志只适合分析原动作，需要重新闭环采集。
+
+### 重采整车记录
+
+先完成[无图首圈的 WSL 环境准备](#explore)，保留第二章 `advanced` 的编译结果。在 WSL 的仓库根目录启动一个终端。
+
+```bash
+bash racing/explore/run.sh mission
+```
+
+看到 `Mission ready` 后在 180 s 内从同一仓库的 Windows MATLAB 启动。保持 WSL 进程运行，一次只开一个采集会话。
+
+```matlab
+live = chapter3_26(false,"live");
+disp(live.summary)
+local = chapter3_26(false,"local");
+disp(local.replayMax)
+```
+
+`live` 与 `local` 分别写入和复算 `results/mission/`。文件中保留自己的实验结果，不会覆盖随课记录。更换首圈观测时，需用 Image Processing Toolbox 从当前地图提取骨架。没有该工具箱时仅使用随课的[同一回环骨架](../data/RCA2/explore/skeleton.csv)复算原实验。任务时钟上限为 300 s，Python 进程把 INI 本次试验的物理步预算调至 30,010，独立查碰撞标志。仿真按命令同步推进，计算和文件交换耗时不计入圈时，不能据此判断实时部署性能。
+
+| 文件 | 采样与单位 | 使用边界 |
+|---|---|---|
+| `drive.csv` 前四列 | `step` 为从 0 开始的物理步数，`race` 标记该步使用的驾驶器，`steer` 为轮角目标 rad，`acc` 为已送达加速度 m/s² | 第 0 步是初值。其余各行的命令作用于抵达这一行的区间。连续四步持有同一命令。 |
+| `drive.csv` 中间四列 | `omegaRear` 后轮角速度 rad/s、`gyroZ` 陀螺 rad/s、`ax,ay` 加速度 m/s² | 自车速度由后轮角速度换算。在线航位推算使用轮速和陀螺，实际轮角由已发指令与舵机模型推算。 |
+| `drive.csv` 最后五列 | 发车系后轴 `xR,yR,psi`，车速 `vx`，INI 接触标志 `contact` | 仿真端叠加临时目标、判过线与事后评分。不给驾驶器。 |
+| `ranges.csv` | 首列为 `step`，随后距离均为 mm。原始 1,080 束按 0 起编号，先存 `0:5:1075`，再存 `415:664` 中未存过的 200 束 | 每 40 ms 一帧。只存 INI 墙面回波。脚本目标按距离遮挡墙面，漏帧由仿真端按同一规则注入。 |
+| `sparse-drive.csv` 和 `sparse-ranges.csv` | 先前 216 束实验从物理步 18,357 和激光步 18,360 起的记录，后者仅有步号和 216 个量程 | 两次采集在分岔前的物理记录与对应 216 束逐值相同。`"sparse"` 复用相同前缀，之后使用失败组自己的命令、传感器和真值，一直核对至倒车。 |
+
+[仿真服务](../racing/explore/mission.py)从静止只重置一次。首圈 C++ 的每拍输出都与 MATLAB 复算值核对，控制切换后仍在同一辆车上继续。主程序分成[传感器交换](../+lab/+racing/mission_link.m)、[连续运行](../+lab/+racing/mission_run.m)、[驾驶决策](../+lab/+racing/mission_step.m)和[独立判分](../+lab/+racing/mission_score.m)。检查失败时，先看 `mission.status`、`mission.checks` 和 `mission.changes`，再对照[第三章验收表](chapter3-review.md)。
 
 ## 查旧实验和运行脚本
 

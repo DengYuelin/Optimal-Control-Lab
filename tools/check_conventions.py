@@ -42,11 +42,13 @@ def lessons():
     ids = [(int(c), int(n)) for c, n, *_ in rows]
     check(ids == [(c, n) for c, count in [(1, 23), (2, 20), (3, 26)] for n in range(1, count+1)],
           catalog, "expected 1.1–1.23, 2.1–2.20 and 3.1–3.26 in order")
-    # Keep planned lessons in the numbering check without advertising runnable files.
     for chapter, number, title, _ in rows:
         check(title.startswith(f"{chapter}.{number}　"), catalog, f"title vs anchor: {title}")
-    rows = [r for r in rows if r[0] != "3" or int(r[1]) <= 24]
+    # Every published lesson now has both a runnable entry and an illustrated page.
     menu = read(ROOT / "run_lab.m")
+    tables = {path: read(path).splitlines()
+              for path in [ROOT / "README.md", DOCS / "experiment-index.md"]}
+    chapter3 = [title.split("　", 1)[-1] for c, _, title, _ in rows if c == "3"]
     for chapter, number, title, row in rows:
         index = f"{chapter}.{number}"
         page = DOCS / f"lesson-{index}.md"
@@ -61,6 +63,17 @@ def lessons():
         for link in [f"curriculum.md#s{chapter}-{number}", "notation.md", f"../{entry}.m"]:
             check(f"({link})" in nav, page, f"expected navigation link to {link}")
         check(f"({page.stem}-results.png)" in text, page, "missing lesson result figure")
+        if chapter == "3":
+            for path, lines in tables.items():
+                prefix = "docs/" if path == ROOT / "README.md" else ""
+                link = f"[{title}]({prefix}{page.name})"
+                matches = [line for line in lines if link in line and f"{entry}.m)" in line]
+                check(len(matches) == 1, path, f"expected one matching title and entry for {index}")
+            for step, label in [(-1, "上一节"), (1, "下一节")]:
+                n = int(number) + step
+                if 1 <= n <= len(chapter3):
+                    other = f"[{label}　{chapter3[n-1]}](lesson-3.{n}.md)"
+                    check(other in nav, page, f"check adjacent lesson title and link: {other}")
     # Check the original ID against the actual MATLAB mapping and both
     # navigation tables. One experiment may support multiple lessons.
     mapping = ROOT / "+lab/+racing/experiment_lesson.m"
@@ -111,6 +124,9 @@ def markdown(path):
               path, rf"use \mathrm and ^\top in {expr[:70]}")
         check(not re.search(r"\\sum_\{k=0\}|t_k=kT_s", expr),
               path, f"absolute course time starts at k=1, use i for a local offset in {expr[:70]}")
+        if path.stem.startswith("lesson-3."):
+            check(not re.search(r"[Ss]_\{\\mathrm\{lap\}\}", expr),
+                  path, r"use L_{\mathrm{lap}} for lap length and L for wheelbase")
     for line in text.splitlines():
         if line.startswith("|"):
             for expr in re.findall(r"\$([^$]+)\$", line):

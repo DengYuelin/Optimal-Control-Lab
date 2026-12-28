@@ -2,7 +2,7 @@
 
 [课程目录](curriculum.md#s3-3) · [符号约定](notation.md) · [上一节　传感器装在车上哪里？](lesson-3.2.md) · [MATLAB 入口](../chapter3_03.m) · [下一节　只靠自己能推多远？](lesson-3.4.md)
 
-**在 0.50 s 暂停回放，车头相对起点已向左转了多少？** [2.4](lesson-2.4.md) 的赛车以 2.4 m/s 起步，在 0.20 s 向左打轮，0.40 s 开始反打。如果记录器只有已经发到车上的指令、编码器计数和陀螺读数，你会怎样回答？
+**在记录的 0.50 s 这一行，车头相对起点已向左转了多少？** [2.4](lesson-2.4.md) 的赛车以 2.4 m/s 起步，在 0.20 s 向左打轮，0.40 s 开始反打。如果记录器只有已经发到车上的指令、编码器计数和陀螺读数，你会怎样回答？
 
 ```matlab
 [r,fig] = chapter3_03();
@@ -45,9 +45,9 @@ $$
 
 $$
 \hat\psi_{j+1}=\hat\psi_j+
-h\,\frac{\hat v_{x,j}}{L}\tan\delta_j^*,
+h\,\frac{\hat v_{x,j}}{L}\tan\delta_{\mathrm{used},j},
 \qquad
-\delta_j^*\in\{\delta_{\mathrm{applied},j},\hat\delta_j\}.
+\delta_{\mathrm{used},j}\in\{\delta_{\mathrm{applied},j},\hat\delta_j\}.
 $$
 
 第三种保留估计轮角，把速度和轮角送入 [2.4 的线性轮胎预测器](../+lab/+racing/predict_lateral.m)，积分它输出的横摆角速度。横摆响应有建立过程。0.50 s 时，即使前轮刚刚指向右侧，车身仍有向左的角速度。
@@ -67,7 +67,7 @@ $$
 
 用 [sim1 参数](../+lab/+racing/sim1_parameters.m)的轮半径 0.030876 m 生成观测。假设每转 $C=1024$ 个计数，先在无纵向打滑的条件下用 $v_x$ 推出等效轮速，按左端值积分。[编码器模型](../+lab/+racing/encoder_counts.m)取整的是**累计**转数对应的计数，避免每一步都抹掉不足一格的部分。这里等效为车身中线上的一个测量轮，未模拟左右轮差速。
 
-用独立的模拟直线标定段，量出距离 $d_{\mathrm{cal}}=2$ m，读到计数增量 $\Delta n_{\mathrm{cal}}=10557$。对应的有效半径 $\hat R_w$ 为 0.03087518 m。令 $n_j$ 为 $t_j$ 的累计计数，则
+用独立的模拟直线标定段，量出距离 $d_{\mathrm{cal}}=2$ m，读到计数增量 $\Delta n_{\mathrm{cal}}=10557$。对应的有效半径 $\hat R_w$ 为 0.03087518 m。令 $n_j$ 为物理时刻 $t_j=(j-1)h$ 的累计计数，则
 
 $$
 \hat R_w=\frac{C\,d_{\mathrm{cal}}}{2\pi\,\Delta n_{\mathrm{cal}}},

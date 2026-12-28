@@ -1,9 +1,17 @@
-function [plan,ref,score] = traffic_pass(road,track,ego,queue,plan,mode)
+function [plan,ref,score] = traffic_pass(road,track,ego,queue,plan,mode,adaptive)
     % TRAFFIC_PASS   One left passing lane, a following option and a retreat.
     % All decisions are in the estimated map frame. No scenario or script ID.
     [s,d,yaw] = lab.racing.traffic_project(road,ego(1:2));
     if isempty(plan)
         plan.start = s;
+        plan.returnAt = 7.6;
+        % For a slower obstacle the final check must happen sooner, while
+        % the rearward separation is still observable in the lidar FOV.
+        if nargin>6 && adaptive && track.valid
+            [~,lead] = lab.racing.traffic_follow(road,track,ego,queue,2.4,"guard");
+            span = (lead.gap+1.05)*ego(4)/max(.1,lead.closing);
+            plan.returnAt = min(7.6,max(3.8,span));
+        end
         plan.action = "follow";
         plan.stop = false;
         plan.wall = NaN;
@@ -27,9 +35,9 @@ function [plan,ref,score] = traffic_pass(road,track,ego,queue,plan,mode)
     if ~plan.tried
         plan.tried = true;
         if ~track.valid || track.age>0, return; end
-        plan.wall = staticCheck(road,s,7.6);
+        plan.wall = staticCheck(road,s,plan.returnAt);
     end
-    if u>=10.4
+    if u>=plan.returnAt+2.8
         plan.action = "clear";
         return
     end
@@ -40,11 +48,11 @@ function [plan,ref,score] = traffic_pass(road,track,ego,queue,plan,mode)
     % Until the observed rearward gap supports the return, test a parallel
     % lane. The finite return must fit into the remaining checked horizon.
     back = Inf;
-    if plan.merge, back = 7.6; end
-    if track.valid && ~plan.merge && u+distance(end)>=10.4 && track.age<=.08
+    if plan.merge, back = plan.returnAt; end
+    if track.valid && ~plan.merge && u+distance(end)>=plan.returnAt+2.8 && track.age<=.08
         now = lab.racing.traffic_predict(road,track,0,"lane");
         ahead = wrap(s+road.p.lr-now.s,road.L);
-        if ahead>road.p.length/2+now.halfS+.05, back = 7.6; end
+        if ahead>road.p.length/2+now.halfS+.05, back = plan.returnAt; end
     end
     pass = path(road,s+distance,u+distance,back);
     score(3) = plan.wall;
@@ -69,11 +77,11 @@ function [plan,ref,score] = traffic_pass(road,track,ego,queue,plan,mode)
         % At the planned start of the return, there must be enough relative
         % progress to be a whole car length ahead. No pass at equal speeds.
         closing = ego(4)-(pred.s(end)-pred.s(1))/t(end);
-        gain = closing*7.6/max(.1,ego(4));
+        gain = closing*plan.returnAt/max(.1,ego(4));
         if ~(plan.wall>0 && score(1)>0 && score(2)>0 && gain>info.gap+2*p.length), return; end
         plan.action = "pass";
     elseif mode=="roll" && ~plan.merge
-        if ~track.valid || track.age>.08 || score(1)<=0 || (u>=7.6 && isinf(back))
+        if ~track.valid || track.age>.08 || score(1)<=0 || (u>=plan.returnAt && isinf(back))
             % If still behind, finish the outward blend while slowing, then
             % return early. Otherwise brake in the current channel.
             plan.action = "abort";

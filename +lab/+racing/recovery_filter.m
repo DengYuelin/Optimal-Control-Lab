@@ -9,7 +9,7 @@ function f = recovery_filter(z,prior,pose,accept)
     c = cos(prior(3));
     s = sin(prior(3));
     R = [c -s;s c];
-    % Raw motor speed here (no extra encoder quantization), no calibration
+    % Raw rear-wheel speed here (no extra encoder quantization), no calibration
     % errors injected. Position uncertainty starts at zero as in lesson 3.5.
     gate = [Inf 16.27 Inf 16.27];
     source = [1 1 2 2];

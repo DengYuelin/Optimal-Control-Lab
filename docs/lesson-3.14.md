@@ -42,32 +42,32 @@ $R$ 是平面逆时针旋转矩阵。直接把表中两行之差加给每个点�
 
 没有整圈赛线，拿哪条线做对照？在 46.96 s 冻结上一拍的局部位姿、轮速折算的 2.3635 m/s 和转向目标。用 [2.1 的自行车模型](../+lab/+racing/bicycle.m)按恒定目标转角生成一小段圆弧。向前走 40 ms 才是本拍参考，之后再留 0.60 s。当前轮角则从起步开始，用 [2.3 的舵机模型](lesson-2.3.md)和已经发出的指令逐步推到交接时刻。
 
-把车相对**同一时刻**参考点的位置投影到参考左法向，航向差折回主值区间。沿用第二章的负反馈约定。
+将控制器收到的后轴位置 $\hat{\mathbf p}_R$ 减去**同一时刻**的参考位置，再投影到参考左法向。航向差折回 $[-\pi,\pi)$。沿用 [2.5](lesson-2.5.md) 的三状态反馈，记 $\hat{\mathbf z}$ 为控制器拿到的误差向量。本次参考轮角恒定，预补偿项 $\delta_{\mathrm{ff}}=\delta_{\mathrm{ref}}$。
 
 $$
 \mathbf{n}_{\mathrm{ref}}=[-\sin\psi_{\mathrm{ref}},\ \cos\psi_{\mathrm{ref}}]^\top,\qquad
-e_y=\mathbf{n}_{\mathrm{ref}}^\top(\mathbf{p}-\mathbf{p}_{\mathrm{ref}}),\qquad
-e_\psi=\operatorname{wrap}(\psi-\psi_{\mathrm{ref}}).
+\hat e_y=\mathbf{n}_{\mathrm{ref}}^\top(\hat{\mathbf p}_R-\mathbf{p}_{\mathrm{ref}}),\qquad
+\hat e_\psi=\operatorname{wrap}(\hat\psi-\psi_{\mathrm{ref}}).
 $$
 
 $$
-\mathbf{e}=[e_y,e_\psi,\hat\delta-\delta_{\mathrm{ref}}]^\top,\qquad
-\delta_{\mathrm{cmd}}=\operatorname{clip}(\delta_{\mathrm{ref}}-K\mathbf{e},-0.466,0.434).
+\hat{\mathbf z}=[\hat e_y,\hat e_\psi,\hat\delta-\delta_{\mathrm{ref}}]^\top,\qquad
+\delta_{\mathrm{cmd}}=\operatorname{clip}(\delta_{\mathrm{ff}}-K\hat{\mathbf z},-0.466,0.434).
 $$
 
-按冻结的速度与曲率[线性化](../+lab/+racing/path_linearization.m)，令 $Q=\operatorname{diag}(1/0.05^2,1/0.15^2,1/0.25^2)$、$R_u=1/0.30^2$。离散 LQR 得到 $K\approx[3.4632,2.1400,0.8312]$。三组共用 [`track_step`](../+lab/+racing/track_step.m)、相同初值和轮角，10 ms 推进一次，每 40 ms 更新一次目标。
+按冻结的速度与曲率[线性化](../+lab/+racing/path_linearization.m)，令 $Q=\operatorname{diag}(1/0.05^2,1/0.15^2,1/0.25^2)$、$R_u=1/0.30^2$。这里用 $R_u$ 表示输入权重，和上面的旋转矩阵 $R(\Delta\psi)$ 分开。离散 LQR 得到 $K\approx[3.4632,2.1400,0.8312]$。三组共用 [`track_step`](../+lab/+racing/track_step.m)、相同初值和轮角，10 ms 推进一次，每 40 ms 更新一次目标。
 
-同时变换车和参考，位置差变成 $R(\Delta\psi)(\mathbf{p}-\mathbf{p}_{\mathrm{ref}})$，左法向也乘了同一个矩阵。因为 $R^\top R=I$，内积不变。两个航向都增加 $\Delta\psi$，航向差也不变。轮角相对车身定义，换地图坐标系无需调整。于是三个反馈量都保持不变。
+同时变换车和参考，位置差变成 $R(\Delta\psi)(\hat{\mathbf p}_R-\mathbf{p}_{\mathrm{ref}})$，左法向也乘了同一个矩阵。因为 $R^\top R=I$，内积不变。两个航向都增加 $\Delta\psi$，航向差也不变。轮角相对车身定义，换地图坐标系无需调整。于是三个反馈量都保持不变。
 
 ## 3　把坐标跳变和车辆运动分开读
 
-| 送给控制器的车与参考 | 首拍 $e_y$ (cm) | 首拍 $e_\psi$ (°) | 首拍目标 (rad) | 0.60 s 内横向偏离峰值 (cm) |
+| 送给控制器的车与参考 | 首拍 $\hat e_y$ (cm) | 首拍 $\hat e_\psi$ (°) | 首拍目标 (rad) | 0.60 s 内横向偏离峰值 (cm) |
 |---|---:|---:|---:|---:|
 | 都留在连续系 `continuous` | +0.225 | −0.025 | −0.00685 | 0.225 |
 | 只更新车辆 `poseOnly` | −31.537 | −2.800 | +0.43400 | 40.129 |
 | 一起切到地图系 `synchronized` | +0.225 | −0.025 | −0.00685 | 0.225 |
 
-图 B 是控制器读到的偏差。图 D 将三辆推演车统一放回连续系，逐时刻对照**原来那段参考**。第二组一开始实际也只偏了 2.25 mm，控制器却以为车在参考右侧约 32 cm，连续四拍请求最大左转，随后才真的开偏。图 C 中另外两组几乎完全重合，`r.referenceError` 给出 15 拍转向目标的最大绝对差，约为 $6\times10^{-17}$ rad。
+图 B 是控制器读到的偏差。图 D 将三辆推演车统一放回连续系，逐时刻对照**原来那段参考**。第二组一开始实际也只偏了 2.25 mm，控制器却以为车在参考右侧约 32 cm，连续四拍请求最大左转，随后才真的开偏。图 C 将转向目标换算成度，另外两组几乎完全重合，`r.referenceError` 给出 15 拍转向目标的最大绝对差，约为 $6\times10^{-17}$ rad。
 
 ```matlab
 h = r.trial;

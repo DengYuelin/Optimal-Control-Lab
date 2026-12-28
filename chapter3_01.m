@@ -1,8 +1,8 @@
-function [r,fig] = chapter3_01(showPlot)
+function [r,fig] = chapter3_01(visible)
     % CHAPTER3_01   Reconstruct the controller's view before the 2.20 contact.
     % r = chapter3_01(false); disp(r.focus); disp(r.summary)
     % lab.racing.replay_benchmark(r.pair,'on','',r.focus.t)
-    if nargin<1, showPlot = get(groot,'DefaultFigureVisible'); end
+    if nargin<1, visible = get(groot,'DefaultFigureVisible'); end
     folder = fullfile(fileparts(mfilename('fullpath')),'data','RCA2','acceptance');
     loadTable = @(id) readtable(fullfile(folder,id+".csv"),'TextType','string');
     b = loadTable("boundary");
@@ -61,9 +61,9 @@ function [r,fig] = chapter3_01(showPlot)
         disp(r.summary)
     end
     fig = [];
-    if isequal(showPlot,false), return; end
-    if isequal(showPlot,true), showPlot = 'on'; end
-    [fig,ax,c] = lesson_figure(showPlot,"3.1   What did the controller know before contact?",...
+    if isequal(visible,false), return; end
+    if isequal(visible,true), visible = 'on'; end
+    [fig,ax,c] = lesson_figure(visible,"3.1   What did the controller know before contact?",...
         ["A   Lateral offset on the approach" "B   One command still in the queue" ...
          "C   Observation error over all decisions" "D   Separate closed loops, same noise seed"]);
     t = r.timeline;

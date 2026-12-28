@@ -102,7 +102,7 @@ $H$ 是区间数，$N$ 是状态数。阶段代价求和到 $H$，若有独立�
 
 ### 第三章的两只时钟
 
-[3.1](lesson-3.1.md) 沿用第二章的控制拍 $k$，周期 $T_s=0.04$ s。[3.2 和 3.4 的补采记录](racing-run.md#sensing)以物理步 $j$ 为基准，步长 $h=0.01$ s。两张表都从第 1 行、零时刻开始。控制拍 $k$ 对应物理步 $j=4(k-1)+1$。例如 17.20 s 是控制表第 431 行、物理步表第 1721 行。激光表每帧有 108 行，按时间戳匹配。
+[3.1](lesson-3.1.md) 沿用第二章的控制拍 $k$，周期 $T_s=0.04$ s。[3.2 和 3.4 的补采记录](racing-run.md#sensing)以物理步 $j$ 为基准，步长 $h=0.01$ s。两张表都从第 1 行、零时刻开始。控制拍 $k$ 对应物理步 $j=4(k-1)+1$。例如 17.20 s 是控制表第 431 行、物理步表第 1721 行。3.2 的激光表每帧有 108 行，按时间戳匹配。3.11 和 3.26 的 `ranges.csv` 每行一帧，分别按秒和物理步数标记。
 
 | 记号 | 代码与单位 | 读表时注意 |
 |---|---|---|
@@ -128,25 +128,27 @@ $H$ 是区间数，$N$ 是状态数。阶段代价求和到 $H$，若有独立�
 | 讲义 | 记号与字段 | 读图和对齐方式 |
 |---|---|---|
 | [3.10](lesson-3.10.md) | $\rho,\alpha,d_L,L_{\mathrm{occ}}$ | 量程和方位从雷达原点量起，车身检查以后轴为原点，$d_L=0.39137$ m。$L_{\mathrm{occ}}$ 为栅格占用的对数几率，$L$ 仍为轴距。 |
-| [3.11](lesson-3.11.md) | `wanted`、`steer`、`sight`、`cap`、`margin` | 候选转角与平滑后的目标均为 rad。$S$ 是选中弧的估计视距（m），限速用 m/s，停车余量 $m_{\mathrm{stop}}$ 用 m。`station` 是评分用基线里程。 |
+| [3.11](lesson-3.11.md) | `wanted`、`steer`、`sight`、`cap`、`margin` | 候选转角与平滑后的目标均为 rad。$S$ 是选中弧的估计视距（m），限速用 m/s，停车余量 $m_{\mathrm{stop}}$ 用 m。`station` 是评分用基线里程。这里 `v` 是后轮角速度换算的 $\tilde v_x$，第二章评分表的 `v` 是真值。 |
 | [3.12](lesson-3.12.md) | `odom`、`prediction`、`pose`、`key` | 分别为独立积分、当前帧匹配前的初值、匹配后的局部位姿和关键帧的扫描行号。第 $k$ 帧对应物理行 $j=4(k-1)+1$。 |
-| [3.13](lesson-3.13.md) | $\mathbf{q}_i,\mathbf{z}_{ij}$、`travelM`、`priorM` | 图节点位姿与相对位姿观测用 m、m、rad。`travelM` 沿估计轨迹累加，`priorM` 量到发车原点的直线距离，二者均不读取评分里程。 |
+| [3.13](lesson-3.13.md) | $\mathbf{q}_i,\mathbf{z}_{ij}$、`travelM`、`priorM` | 图节点总数记为 $N_{\mathrm g}$，节点位姿与相对位姿观测用 m、m、rad。`travelM` 沿估计轨迹累加，`priorM` 量到发车原点的直线距离，二者均不读取评分里程。 |
 | [3.14](lesson-3.14.md) | $O,M$、`before`、`after`、`inputCm`、`peakCm` | 同一时刻的连续系和地图系后轴位姿。首拍反馈量与全段横向偏离峰值均以 cm 显示，后者统一回到连续系评分。 |
 
 ### 赛线、参考包与绕行
 
 | 讲义 | 记号与字段 | 约定 |
 |---|---|---|
-| [3.15](lesson-3.15.md) | `geom`、`grid.free`、`margin` | 每行是基线点 $x,y$ 和左右宽度，单位 m。只走已确认空闲格。`margin` 是车身前后左右的单侧外扩量。 |
+| [3.15](lesson-3.15.md) | `geom`、`grid.free`、`margin` | 每行是基线点 $x,y$ 和左右宽度，单位 m。只走已确认空闲格。`margin` 是车身前后左右的单侧外扩量。本节净空上限 0.60 m。 |
 | [3.16](lesson-3.16.md) | $d_i,\mathbf{n}_i,\kappa_i$ | 位移 $d_i$ 沿基线左法向，正值向左。曲率按偏移后各段的方向差与实际距离计算，单位 m⁻¹。 |
 | [3.17](lesson-3.17.md) | $\Delta s_i,v_{x,i},\eta$ | 第 $i$ 段连接第 $i$ 点和后继点，闭合时最后一段返回首点。$\eta$ 为横向附着预算比例，驱动和制动上限均用正数表示。 |
 | [3.18](lesson-3.18.md) | `rows`、`mapId`、`version`、`issued`、`until` | 11 列表已把偏移写进位置，闭合查表补首点。地图和计划版本分别核对，发车计时用 s，接收时刻须落在左闭右开的有效期。 |
 | [3.19](lesson-3.19.md) | $g,h$、`searchMs`、`minM` | 搜索中的 $g,h$ 是累计代价与启发值。搜索耗时用 ms，最小分离量来自外扩矩形对禁入格的检查，正值是净空下界。 |
 | [3.20](lesson-3.20.md) | `sat`、`slewSteps`、`endCm`、`endDeg` | 依次按 40 ms 指令、10 ms 轮角变化、末帧后轴与目标的距离和航向差统计。`geometry.gapM` 检查外扩车身，`summary.gapM` 按实际车身评分，均截到 0.50 m。 |
-| [3.21](lesson-3.21.md) | `track.x`、`P`、`age`、`valid` | 地图系车身中心 $[x_C,y_C,\dot x_C,\dot y_C]^\top$、协方差 $\Pi_k$、距最近关联的秒数、是否有效。这里速度分量沿地图轴。控制器自车状态中的 $v_x$ 仍沿车身纵轴。 |
+| [3.21](lesson-3.21.md) | `track.x`、`P`、`age`、`valid` | 地图系车身中心 $[x_C,y_C,\dot x_C,\dot y_C]^\top$、协方差 $\Pi_k$、距最近关联的秒数 $\tau_{\mathrm{age}}$、是否有效。这里速度分量沿地图轴。控制器自车状态中的 $v_x$ 仍沿车身纵轴。 |
 | [3.22](lesson-3.22.md) | `pred.pose`、`yaw`、`sigmaS`、`sigmaD`、`halfS`、`halfD` | `pose` 为预测车身中心位姿，`yaw` 为道路切向角。后四项为道路切向、左法向的位置标准差与计入车身投影及两倍标准差的半占用，单位 m。 |
 | [3.23](lesson-3.23.md) | $\hat g$、$v_{\mathrm{close}}$、$D_q$、$v_q$、$h_{\mathrm{safe}}$ | `ticks.gap` 为估计净距，`closing` 正值表示接近。`queuedM`、`queuedV` 为排队期间行程和队尾速度。`reserve` 是制动余量，`forcedBrake` 表示强制制动，PI 自然达到下限不计入。 |
-| [3.24](lesson-3.24.md) | `passGap`、`exitGap`、`mergeOKS`、`gapM`、`wallM` | 前两项依次为继续超车和退回后方的预测余量，`mergeOKS` 为滚动组批准回线的时刻。`gapM` 和 `wallM` 为实际矩形对另一辆车和墙的最小分离量，只有墙距截到 0.50 m。 |
+| [3.24](lesson-3.24.md) | `passGap`、`exitGap`、`mergeOKS`、`gapM`、`wallM` | 前两项依次为继续超车和退回后方的预测余量，`mergeOKS` 为滚动组批准回线的时刻。`gapM` 和 `wallM` 为实际矩形对另一辆车和墙的最小分离量，只有墙距截到 0.50 m。$\xi$ 计自超车起点的进度，`peakM` 为控制拍上 $\lvert d-d_{\mathrm{ref}}\rvert$ 的峰值。 |
+| [3.25](lesson-3.25.md) | `biasM`、`warpM`、`cap`、`delay` | 依次为向左的定位偏差、地图形变峰值、速度上限和队列拍数。`seenCm` 与 `rmsCm` 分别按观测和实际位置计算横向误差。`lapS` 只记有效圈。 |
+| [3.26](lesson-3.26.md) | `step`、`gate`、`fitM`、`locCm`、`gapM` | `step` 是已经过的 10 ms 区间数，`gate` 存物理行号。`fitM` 为激光匹配残差，`locCm` 为评分侧后轴位置误差 RMS。`gapM` 只对有临时目标的区间定义。`road.L` 对应 $L_{\mathrm{lap}}$，`road.p.L` 为轴距 $L$。`ticks.returnAt` 为计划回线进度 $\xi_b$，单位 m，`ticks.merge` 标记回线已获准。3.24 的 `ticks.d` 由真实后轴计算，3.26 的 `ticks.d` 来自估计后轴，评分另按真实位置投影。 |
 
 ## 7　文件和编号
 

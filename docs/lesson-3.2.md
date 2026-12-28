@@ -9,8 +9,8 @@
 disp(r.summary)
 disp(r.calibration)
 frame = find(abs(r.scan.t-17.20)<1e-8);
-[~,k] = min(abs(r.scan.angle(frame)));
-i = frame(k);
+[~,beam] = min(abs(r.scan.angle(frame)));
+i = frame(beam);
 disp(r.scan(i,:))
 disp(squeeze(r.xy(i,:,:)).')            % 四种假设下同一束光的世界坐标
 disp(100*r.shiftM(i,:))                 % 相对第一种假设移动了几厘米
@@ -28,7 +28,7 @@ disp(100*r.shiftM(i,:))                 % 相对第一种假设移动了几厘�
 | IMU | 在后轴前方 0.15 m | 0.15000 m |
 | 二维激光雷达 | 本次 INI 调用传入质心位姿，扫描器再向前移 0.27 m | **0.39137 m** |
 
-雷达相对后轴的安装参数称为**外参**。把前移量、左移量和安装偏角记作 $[d_x,d_y,\beta]$，在 `r.mount` 里分别用 m、m、rad 表示。[扫描表](../data/RCA2/sensing/scans.csv)给出每束的时刻 $t$、标称方位角 $\alpha$ 和量程 $\rho$。先在车体系中确定端点，再用同一时刻的[后轴位姿](../data/RCA2/sensing/truth.csv)转到世界系。
+雷达相对后轴的安装参数称为**外参**。把前移量、左移量和安装偏角记作 $[d_x,d_y,\beta]^\top$，在 `r.mount` 里按行存储，单位依次为 m、m、rad。[扫描表](../data/RCA2/sensing/scans.csv)给出每束的时刻 $t$、标称方位角 $\alpha$ 和量程 $\rho$。先在车体系中确定端点，再用同一时刻的[后轴位姿](../data/RCA2/sensing/truth.csv)转到世界系。
 
 $$
 \begin{aligned}

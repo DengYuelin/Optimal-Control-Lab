@@ -135,6 +135,14 @@
 !/docs/lesson-3.2[1-4]-results.png
 !/racing/planning/traffic.py
 !/data/RCA2/planning/traffic.csv
+!/docs/lesson-3.2[5-6].md
+!/docs/lesson-3.2[5-6]-results.png
+!/docs/chapter3-review.md
+!/racing/explore/mission.py
+!/data/RCA2/mission/drive.csv
+!/data/RCA2/mission/ranges.csv
+!/data/RCA2/mission/sparse-drive.csv
+!/data/RCA2/mission/sparse-ranges.csv
 # Local simulators, environments, builds and runs may contain MATLAB files.
 /.local/
 # Generated sources and local files stay outside the experiment history.

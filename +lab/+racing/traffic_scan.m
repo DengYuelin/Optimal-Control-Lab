@@ -1,8 +1,9 @@
-function scan = traffic_scan(road,ego,leader)
+function scan = traffic_scan(road,ego,leader,scan)
     % TRAFFIC_SCAN   Simulate a scan, occluding rays with one moving rectangle.
     % Both inputs are actual rear-axle poses [xR yR psi]. Only publish ranges
     % and bearings to the detector. Use [] for the empty-track control.
-    scan = lab.racing.map_scan(road.grid,ego);
+    % A supplied scan is the instantaneous wall observation from INI.
+    if nargin<4, scan = lab.racing.map_scan(road.grid,ego); end
     if isempty(leader), return; end
     p = lab.racing.sim1_parameters();
     laser = ego(1:2)+(p.lr+p.lidarX)*[cos(ego(3)) sin(ego(3))];

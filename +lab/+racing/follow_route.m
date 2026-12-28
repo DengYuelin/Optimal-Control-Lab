@@ -1,7 +1,8 @@
-function run = follow_route(t,grid,speed,delay,mu,model)
+function run = follow_route(t,grid,speed,delay,mu,model,observe)
     % FOLLOW_ROUTE   2.5 LQR, 2.1 speed PI and 2.4 tyres on one accepted path.
     % Speed is the initial speed (m/s), delay the number of queued control ticks.
     % Collision scores use the withheld grid only after closed-loop integration.
+    % Optional 3.25 sensor: pose = observe([xR yR yaw],time) in m, rad and s.
     arguments
         t (1,1) struct
         grid (1,1) struct
@@ -9,6 +10,7 @@ function run = follow_route(t,grid,speed,delay,mu,model)
         delay (1,1) double {mustBeInteger,mustBeNonnegative} = 0
         mu (1,1) double {mustBePositive,mustBeFinite} = .75
         model (1,1) string = "bounded"
+        observe = []
     end
     p = t.p;
     q = lab.racing.tire_params(p);
@@ -29,8 +31,10 @@ function run = follow_route(t,grid,speed,delay,mu,model)
     for k = 1:limit+1
         j = (k-1)*stride+1;
         x = X(j,:);
-        [s,ey,~,last] = lab.racing.project(x,p,last);
-        epsi = lab.racing.heading_error(s,x(3),p,last);
+        pose = x(1:3);
+        if ~isempty(observe), pose = observe(pose,(k-1)*p.Ts); end
+        [s,ey,~,last] = lab.racing.project(pose,p,last);
+        epsi = lab.racing.heading_error(s,pose(3),p,last);
         ticks(k,1:4) = [(k-1)*p.Ts s ey epsi];
         if s>=t.s(end)-1e-8, status = "finished"; break; end
         if ticks(k,1)>=t.until, status = "expired"; break; end

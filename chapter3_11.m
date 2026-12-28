@@ -9,7 +9,7 @@ function [r,fig] = chapter3_11(visible,folder)
     [z,scan] = lab.racing.explore_log(folder);
     r.lesson = 11;
     n = numel(scan.t)-1;
-    % Reconstruct every decision from scans, motor speed and the PREVIOUS
+    % Reconstruct every decision from scans, rear-wheel speed and the PREVIOUS
     % command. No station or scoring pose enters this replay.
     velocity = z.omegaRear(1:4:end-1)*p.wheelRadius;
     held = z.deltaApplied(1:4:end-1);
@@ -56,7 +56,7 @@ function [r,fig] = chapter3_11(visible,folder)
     a = r.runs.explore;
     b = r.runs.fixed;
     assert(height(a)==n+1 && max(abs(scan.t-a.t))<1e-8 && max(abs(a.v(1:n)-velocity))<1e-8,...
-        'lab:Explore','Motor and decision tapes disagree.')
+        'lab:Explore','Rear-wheel speed and decision tapes disagree.')
     r.replayMax = max(abs(r.replay-a{1:n,3:8}),[],1);
     assert(all(r.replayMax<1e-8),'lab:Explore','C++ and MATLAB decisions disagree.')
     r.first = find(a.ref<2.6-1e-8,1);

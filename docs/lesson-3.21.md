@@ -17,12 +17,12 @@ disp(r.trials(6).age(25:31))           % 连丢五帧后重新收到激光
 
 沿用 [3.15 的首圈自建图](lesson-3.15.md)和 [3.19 的逐格激光投射](../+lab/+racing/map_scan.m)。临时路障可以在一次静态搜索中作为禁入区。前车可能每拍都换一个位置，若把它每次经过的地方都写成墙，很快就会堵住自己的赛道。这一节保留原图，单独估计目标。
 
-[场景生成器](../+lab/+racing/traffic_scan.m)每 $T_s=0.04$ s 发一帧激光。在自车后轴前方 $l_r+0.27=0.39137$ m 发射 1,080 条射线，方位角从 $-2.35$ 到 $2.35$ rad。每束取静态墙面和前车矩形中先击中的表面，观测端只用 6 m 内的有效回波。前车长 0.41 m、宽 0.19 m，车身中心在后轴前方 $l_r=0.12137$ m。前车藏在墙后时，激光读数可以与空场完全相同。
+[场景生成器](../+lab/+racing/traffic_scan.m)每 $T_s=0.04$ s 发一帧激光。沿用 [3.10](lesson-3.10.md) 的安装距离，在自车后轴前方 $d_L=l_r+0.27=0.39137$ m 发射 1,080 条射线，方位角从 $-2.35$ 到 $2.35$ rad。每束取静态墙面和前车矩形中先击中的表面，观测端只用 6 m 内的有效回波。前车长 0.41 m、宽 0.19 m，车身中心在后轴前方 $l_r=0.12137$ m。前车藏在墙后时，激光读数可以与空场完全相同。
 
 [跟踪器](../+lab/+racing/traffic_track.m)只拿到自车后轴位姿估计、扫描、静态地图和上一拍的跟踪结果。设 $\mathbf{e}(\psi)=[\cos\psi,\sin\psi]^\top$，第 $i$ 束方位角和距离为 $\alpha_i,\rho_i$。同一帧内假设车辆不动，起步坐标系中的端点为
 
 $$
-\mathbf{p}_i=\hat{\mathbf{p}}_R+(l_r+0.27)\mathbf{e}(\hat\psi)
+\mathbf{p}_i=\hat{\mathbf{p}}_R+d_L\mathbf{e}(\hat\psi)
 +\rho_i\mathbf{e}(\hat\psi+\alpha_i).
 $$
 
@@ -53,12 +53,12 @@ V=0.025^2I,\qquad W=3^2GG^\top,\qquad
 \Pi_k^-=A\Pi_{k-1}A^\top+W.
 $$
 
-每个候选 $\mathbf{z}_i$ 都可以与预测比较。沿用 [3.6 的归一化创新平方](lesson-3.6.md)，找最小的一项。
+在第 $k$ 帧，把每个候选中心 $\mathbf{z}_{i,k}$ 与当前预测比较。此处 $i$ 是候选编号。沿用 [3.6 的归一化创新平方](lesson-3.6.md)，找最小的一项。
 
 $$
-\boldsymbol{\nu}_i=\mathbf{z}_i-H_{\mathrm{obs}}\hat{\mathbf{x}}_k^-,
+\boldsymbol{\nu}_{i,k}=\mathbf{z}_{i,k}-H_{\mathrm{obs}}\hat{\mathbf{x}}_k^-,
 \quad S_k=H_{\mathrm{obs}}\Pi_k^-H_{\mathrm{obs}}^\top+V,
-\quad d_i^2=\boldsymbol{\nu}_i^\top S_k^{-1}\boldsymbol{\nu}_i.
+\quad d_{i,k}^2=\boldsymbol{\nu}_{i,k}^\top S_k^{-1}\boldsymbol{\nu}_{i,k}.
 $$
 
 最小值不超过 12 时，才把对应位置交给 [1.3 的卡尔曼校正](lesson-1.3.md)。这个门限控制**能否关联**，不能证明车的身份。跟踪器只维护一个目标。

@@ -10,6 +10,7 @@ function results = run_lab(chapters,outputDir)
     % lap = run_lab("3." + string(10:14));    % map-free driving and lidar SLAM
     % plans = run_lab("3." + string(15:20));  % racing lines and static obstacles
     % traffic = run_lab("3." + string(21:24)); % tracking, following and passing
+    % finish = run_lab("3." + string(25:26)); % diagnosis and autonomous racing
     % results = run_lab([3 4]);    % results{4}.scores contains iLQR and DDP
     % results = run_lab(1:8,tempname);  % export hidden figures to a folder
     % Unrequested entries stay empty. Numeric IDs 1:8 select the original
@@ -25,7 +26,8 @@ function results = run_lab(chapters,outputDir)
                        @chapter3_05,@chapter3_06,@chapter3_07,@chapter3_08,@chapter3_09,...
                        @chapter3_10,@chapter3_11,@chapter3_12,@chapter3_13,@chapter3_14,...
                        @chapter3_15,@chapter3_16,@chapter3_17,@chapter3_18,@chapter3_19,@chapter3_20,...
-                       @chapter3_21,@chapter3_22,@chapter3_23,@chapter3_24};
+                       @chapter3_21,@chapter3_22,@chapter3_23,@chapter3_24,...
+                       @chapter3_25,@chapter3_26};
             ids = "3." + string(1:numel(lessons));
         elseif all(startsWith(requested,"2."))
             lessons = {@chapter2_01,@chapter2_02,@chapter2_03,@chapter2_04,...
@@ -45,7 +47,7 @@ function results = run_lab(chapters,outputDir)
         end
         [found,chapters] = ismember(requested,ids);
         assert(all(found),'lab:Chapters',...
-            'Select one chapter: 1.1 to 1.23, 2.1 to 2.20 or 3.1 to 3.24. Available here: %s.',strjoin(ids,', '))
+            'Select one chapter: 1.1 to 1.23, 2.1 to 2.20 or 3.1 to 3.26. Available here: %s.',strjoin(ids,', '))
     else
         lessons = {@chapter01,@chapter02,@chapter03,@chapter04,@chapter05,@chapter06,@chapter07,@chapter08};
         validateattributes(chapters,{'numeric'},{'integer','>=',1,'<=',numel(lessons)});
