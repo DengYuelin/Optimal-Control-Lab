@@ -122,7 +122,7 @@ classdef TestRaceSensing < matlab.unittest.TestCase
             test.verifyEmpty(book{2})
             test.verifyTrue(isfile(fullfile(temp.Folder,'chapter3_04.png')))
             test.verifyError(@() run_lab(["3.2","2.1"]),'lab:Chapters')
-            test.verifyError(@() run_lab("3.5"),'lab:Chapters')
+            test.verifyError(@() run_lab("3.10"),'lab:Chapters')
         end
     end
 end

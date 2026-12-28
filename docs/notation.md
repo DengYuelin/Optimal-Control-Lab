@@ -111,6 +111,18 @@ $H$ 是区间数，$N$ 是状态数。阶段代价求和到 $H$，若有独立�
 | $\tilde r_j,\tilde{\mathbf a}_{I,j}$ | `gyroZ`（rad/s）、`ax,ay`（m/s²） | 波浪号表示读数。加速度对应 IMU 安装点，沿车体前、左方向分解。 |
 | $x_R,y_R,\psi$ | `xR,yR,psi`，m、m、rad | 激光标定用世界系后轴位姿。[航位推算](lesson-3.4.md)把起步后轴位姿设为零，累计转角保留整圈。 |
 
+### 融合、匹配和重定位
+
+| 讲义 | 记号与字段 | 容易混淆的地方 |
+|---|---|---|
+| [3.5](lesson-3.5.md) | $[x_R,y_R,\psi,s_v,b_g,s_g]^\top$ | 位置与航向相对起步后轴。$s_v,s_g$ 是无量纲比例误差，$b_g$ 是陀螺零偏（rad/s）。$s$ 单独出现仍指赛道里程。 |
+| [3.6](lesson-3.6.md) | `stamp`、`arrival`、`nis` | 前两项是采样和到达的物理步行号，换成秒需先减一再乘 $h$。$\boldsymbol\nu^\top S^{-1}\boldsymbol\nu$ 是归一化创新平方，$S$ 为创新协方差。 |
+| [3.7](lesson-3.7.md) | $V$、$\mathbf w$、$b_A,b_B$ | 此处 $V$ 是两路陀螺噪声协方差，非对角元表示共同噪声。$\mathbf w$ 为合成权重，$b_A,b_B$ 为各自零偏。 |
+| [3.8](lesson-3.8.md) | `scan.angle`、`scan.range`、`info.rms` | `angle` 以 rad 表示，`range` 每行对应一帧。`info.rms` 只统计参与局部 ICP 的点到线残差，单位 m。 |
+| [3.9](lesson-3.9.md) | $J$、$w_i$、`poseCm`、`trueCm` | $J$ 是截断墙距的均方（m²），$w_i$ 是粒子归一化权重。闭环 `poseCm` 按控制时刻评估质心位置，`trueCm` 按里程评估真实后轴横向偏差，两者单位均为 cm。 |
+
+[2.6 的控制器](lesson-2.6.md#observation-protocol)在地图坐标系接收质心位置。已知地图系后轴位姿时，传入 $\hat{\mathbf p}_C=\hat{\mathbf p}_R+l_r[\cos\hat\psi,\sin\hat\psi]^\top$。若估计在起步坐标系，还要先确定起点在地图中的位置与方向。
+
 ## 7　文件和编号
 
 - `chapter1_12.m` 是教材 1.12 的入口，对应 `docs/lesson-1.12.md` 与 `docs/lesson-1.12-results.png`。用字符串 `run_lab("2.10")` 指定教材节号，数值 `2.10` 会丢掉末尾的零。

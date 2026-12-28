@@ -65,7 +65,11 @@ def observe(lab, states, controls):
     beams = np.arange(0, lidar.num_beams, 10)
     # Nominal beam angles. INI ray casting uses a discretized direction table.
     angles = -lidar.fov / 2 + beams * lidar.scan_simulator.get_increment()
-    observations, truth, scans = [], [], []
+    # Separate noise stream starting at t=0 for the entire incident.
+    # Preserve the original 3.2 short-window stream and its seed exactly.
+    full = LidarSimulator(seed=3801)
+    full.set_map(Settings.MAP_CONFIG_FILE, ".png")
+    observations, truth, scans, sequence = [], [], [], []
     for j, state in enumerate(states):
         t = j * dt
         # Same previous-state and control history as build_driver_observation.
@@ -83,11 +87,17 @@ def observe(lab, states, controls):
         if 1580 <= j < 1740 and j % 4 == 0:
             ranges = lidar.from_env_state(0, {"car_states": [state]})
             scans.extend([[t, a, r] for a, r in zip(angles, ranges[beams], strict=True)])
-    return np.asarray(observations), np.asarray(truth), np.asarray(scans)
+        if j % 4 == 0:
+            ranges = full.from_env_state(0, {"car_states": [state]})
+            sequence.extend([[t, a, r] for a, r in zip(angles, ranges[beams], strict=True)])
+    return np.asarray(observations), np.asarray(truth), np.asarray(scans), np.asarray(sequence)
 
 
 def main(out):
-    obs, truth, scans = observe(*incident())
+    obs, truth, scans, sequence = observe(*incident())
+    if sequence.shape != (436*108, 3) or not np.isfinite(sequence).all():
+        raise ValueError("Incomplete full lidar sequence")
+    print("Full record range min/max (m):", sequence[:, 2].min(), sequence[:, 2].max())
     if obs.shape != (1741, 6) or truth.shape != (1741, 7) or scans.shape != (40*108, 3):
         raise ValueError("Unexpected sample count")
     if not (np.isfinite(obs[:-1]).all() and np.isfinite(obs[-1, :-1]).all()
@@ -99,6 +109,7 @@ def main(out):
         ("observations", obs, "t,omegaRear,gyroZ,ax,ay,deltaApplied"),
         ("truth", truth, "t,xR,yR,psi,vx,vy,delta"),
         ("scans", scans, "t,angle,range"),
+        ("lap-scans", sequence, "t,angle,range"),
     ]:
         np.savetxt(out / f"{name}.csv", table, delimiter=",", header=labels,
                    fmt="%.12g", comments="")

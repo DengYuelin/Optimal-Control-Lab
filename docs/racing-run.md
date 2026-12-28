@@ -4,7 +4,7 @@
 
 ## 按新版教材开始
 
-在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前四节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)再启动 WSL。
+在 MATLAB 将当前目录切到含 `run_lab.m` 的仓库根目录。使用字符串节号，一次选同一章里的若干节。可查[第二章 20 个入口](experiment-index.md#additions)和[第三章前九节](experiment-index.md#sensing)。只跑讲义时用随课记录，需要[重采事故观测](#sensing)或[重跑定位闭环](#localization)再启动 WSL。
 
 ```matlab
 r = chapter2_02(); disp(r.port)                  % 同输入与各自闭环
@@ -41,22 +41,58 @@ bash racing/guard/run.sh build
 
 ## 第三章　重采 2.20 碰墙前的传感器数据
 
-[3.1](lesson-3.1.md) 用 [2.20 的碰墙记录](../data/RCA2/acceptance/case_hit.csv)核对 40 ms 一次的决策。旧表没有每个 10 ms 物理步的 IMU、轮速和激光扫描，插值无法还原这些观测。3.2 和 3.4 可直接读[随课数据](../data/RCA2/sensing/)。需要重采时，在[准备好的 WSL Ubuntu 24.04](#setup) 中从仓库根目录运行以下命令。
+[3.1](lesson-3.1.md) 用 [2.20 的碰墙记录](../data/RCA2/acceptance/case_hit.csv)核对 40 ms 一次的决策。旧表没有每个 10 ms 物理步的 IMU、轮速和激光扫描，插值无法还原这些观测。3.2 和 3.4–3.9 可直接读[随课数据](../data/RCA2/sensing/)。需要重采时，在[准备好的 WSL Ubuntu 24.04](#setup) 中从仓库根目录运行以下命令。
 
 ```bash
 bash racing/advanced/run.sh build    # 已编译本版绑定可跳过
 bash racing/sensing/run.sh
 ```
 
-[启动脚本](../racing/sensing/run.sh)加载工作区的 `handoff/env.sh`。默认在 RCA2 赛道用 sim1 赛车、JAX Pacejka 动力学和 C++ 策略的[随课权重](../data/RCA2/policy/sac.txt)重跑 [incident 场景](../data/RCA2/acceptance/factors.csv)。[采集器](../racing/sensing/record.py)复用 [2.20 的闭环](../racing/acceptance/drive.py)，先记录逐步状态及下发指令，再按 INI 的 `run/run_simulation.py` 调用 `IMUSimulator.from_states`、`MotorSensorSimulator.from_states` 和 `LidarSimulator.from_env_state` 生成观测。新观测不参与原策略决策。三张表写入 `results/sensing/`，时间 `t` 均为仿真秒数。
+[启动脚本](../racing/sensing/run.sh)加载工作区的 `handoff/env.sh`。默认在 RCA2 赛道用 sim1 赛车、JAX Pacejka 动力学和 C++ 策略的[随课权重](../data/RCA2/policy/sac.txt)重跑 [incident 场景](../data/RCA2/acceptance/factors.csv)。[采集器](../racing/sensing/record.py)复用 [2.20 的闭环](../racing/acceptance/drive.py)，先记录逐步状态及下发指令，再按 INI 的 `run/run_simulation.py` 调用 `IMUSimulator.from_states`、`MotorSensorSimulator.from_states` 和 `LidarSimulator.from_env_state` 生成观测。新观测不参与原策略决策。四张表写入 `results/sensing/`，时间 `t` 均为仿真秒数。
 
 | 随课表 | 采样 | 字段与用途 |
 |---|---|---|
 | [observations.csv](../data/RCA2/sensing/observations.csv) | 0–17.40 s，每 10 ms 一行 | `omegaRear` 为纵向车速除以轮半径 0.030876 m 得到的后轮角速度。`gyroZ` 为横摆角速度，两者单位均为 rad/s。`ax,ay` 为后轴前方 0.15 m 处的 IMU 加速度（m/s²）。`deltaApplied` 是本时刻起送给舵机的轮角目标（rad），末行无新指令，记为 NaN。 |
 | [truth.csv](../data/RCA2/sensing/truth.csv) | 同上，共 1,741 行 | `xR,yR,psi` 为后轴位姿（m、m、rad），`vx,vy` 为质心在车体系的速度（m/s），`delta` 为实际轮角（rad）。用于外参对照和独立评分。 |
 | [scans.csv](../data/RCA2/sensing/scans.csv) | 15.80–17.36 s，每 40 ms 一帧 | `angle,range` 为标称光束角（rad）和距离（m）。首帧以种子 12345 初始化测距噪声，标准差为 0.01 m。每帧 1,080 束从第 1 束起每 10 束取一束，共 40 × 108 行。激光原点在质心前 0.27 m，换算到后轴前方为 0.39137 m。 |
+| [lap-scans.csv](../data/RCA2/sensing/lap-scans.csv) | 0–17.40 s，每 40 ms 一帧 | 沿用同一组标称角，从零时刻起使用独立种子 3801，一共 436 × 108 束。记录到碰墙为止，未跑完整圈。与短窗口的测距噪声不同。 |
 
-**核对重采。** 两次随课复跑都在 17.40 s 碰墙，三张表逐字节一致。将 `truth.csv` 的后轴位置换回质心，与旧表对齐 436 个时刻。质心横坐标、纵坐标和航向的最大绝对差分别约为 5.01 × 10⁻⁹ m、5.02 × 10⁻¹⁰ m 和 5.00 × 10⁻¹⁰ rad，符合两次导出时的舍入精度。采集器另核对 435 拍下发指令各保持四步。要用新数据重算激光对照与航位推算，在 MATLAB 运行 `chapter3_02('on','results/sensing')` 和 `chapter3_04('on','results/sensing')`。
+**核对重采。** 增加全程扫描后，复跑仍在 17.40 s 碰墙，原有三张表与 3.1–3.4 的随课文件逐字节一致。将 `truth.csv` 的后轴位置换回质心，与旧表对齐 436 个时刻。质心横坐标、纵坐标和航向的最大绝对差分别约为 5.01 × 10⁻⁹ m、5.02 × 10⁻¹⁰ m 和 5.00 × 10⁻¹⁰ rad，符合两次导出时的舍入精度。采集器另核对 435 拍下发指令各保持四步。要用新数据重算激光对照与航位推算，在 MATLAB 运行 `chapter3_02('on','results/sensing')` 和 `chapter3_04('on','results/sensing')`。
+
+[3.5](lesson-3.5.md) 和 [3.6](lesson-3.6.md) 在 MATLAB 中用补采数据叠加标定误差、位姿噪声、延迟和跳变。[3.7](lesson-3.7.md) 根据同一段运动模拟第二枚 IMU。三节使用固定随机种子，各自的观测条件见讲义。要用新扫描复算 [3.8](lesson-3.8.md)，运行 `chapter3_08('on','results/sensing')`。
+
+<a id="localization"></a>
+
+## 第三章　把定位估计送回 2.6 的 C++ 控制器
+
+[3.9](lesson-3.9.md) 有两组实验。上面的事故重采用于六段定位回放。跟踪实验单独重跑 2.6，在同一已知起点比较四组观测。随课 [localization.csv](../data/RCA2/sensing/localization.csv) 提供四次真实的仿真闭环，MATLAB 可独立读取。
+
+先在 MATLAB 仓库根目录生成 [2.6 的控制参数与逐拍移植样例](../+lab/+racing/export_noise.m)。本地输出目录保留原实验编号 `results/lesson-2.5`。
+
+```matlab
+lab.racing.export_noise()
+```
+
+再在 WSL 的仓库根目录运行。若已按上一节重采过事故记录，可跳过第一行。
+
+```bash
+bash racing/sensing/run.sh
+bash racing/sensing/localization.sh
+```
+
+[启动脚本](../racing/sensing/localization.sh) 复用第二章的编译目录与 C++ 绑定，先跑两项 CTest，再重放七套 MATLAB 样例。[仿真程序](../racing/sensing/localization.py) 沿用 sim1、JAX Pacejka、附着系数 0.75 和 2.6 的前馈与反馈增益，固定 2.4 m/s。定位器在 Python 中运行，C++ 仍只接收原来的五个观测量。仿真按固定周期推进，未模拟粒子计算耗时或额外执行延迟。
+
+输出写入 `results/sensing/localization.csv`。沿用 2.6 的字段，增加 `scan` 表示该拍是否用激光校正。四组依次为真值对照、纯里程计、5 Hz 校正与 25 Hz 校正。三组估计都用模拟电机轮速、带固定偏置的陀螺和舵机模型。两组粒子滤波使用相同随机种子 3901，激光始终按 25 Hz 生成，5 Hz 组每五帧使用一帧。每次闭环得到的轨迹可能不同。
+
+```matlab
+r = chapter3_09('on','results/sensing');
+disp(r.tracking)
+% 只核对新闭环时不需要重采事故
+[summary,runs] = lab.racing.localization_runs('results/sensing');
+disp(summary(:,["mode","ticks","scans","poseCm","trueCm","maxDiff"]))
+```
+
+检查末行没有新命令、扫描频率符合预期、每个 C++ 输出都能用同一拍的估计包在 MATLAB 复现。评分只使用独立计算的真实后轴投影。默认调用 `chapter3_09()` 仍读随课记录。
 
 ## 查旧实验和运行脚本
 

@@ -2,15 +2,15 @@
 
 [课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
 
-**三章共 69 节，47 节可运行，余下 22 节已有大纲。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
+**三章共 69 节，52 节可运行，余下 17 节已有大纲。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
 
 | 课程 | 任务 | 仓库内容 |
 |---|---|---|
 | [第一章 · 控制算法](docs/curriculum.md#algorithms) | 从小车、单摆和倒立摆到三维四旋翼，比较模型误差、约束与学习控制。 | 23 节讲义与 MATLAB 实验 |
 | [第二章 · 赛车部署](docs/curriculum.md#deployment) | 将控制器移植到 C++，在 F1Tenth-INI 中检验延迟、定位误差与抓地力变化。 | 20 节讲义、MATLAB 对照与赛车实验 |
-| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 3.1–3.4 有讲义与 MATLAB 实验，3.5–3.26 为大纲 |
+| [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 3.1–3.9 有讲义与 MATLAB 实验，3.10–3.26 为大纲 |
 
-**The 69-lesson curriculum includes 47 runnable lessons.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.4 cover incident replay, sensor calibration and dead reckoning. The remaining 22 lessons outline sensor fusion, LiDAR SLAM, planning and autonomous racing.
+**The 69-lesson curriculum includes 52 runnable lessons.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.9 cover sensor calibration, dead reckoning, fusion, LiDAR localization and feedback on a known map. The remaining 17 lessons outline autonomous exploration, mapping, planning and racing.
 
 ## 从第一章开始 · Start here
 
@@ -108,23 +108,30 @@ disp(cars{20}.factors)                       % 同一场景，依次撤销一项
 | [3.2　传感器装在车上哪里？](docs/lesson-3.2.md) | [`chapter3_02.m`](chapter3_02.m) | 用碰墙前 40 帧激光扫描，分别错开安装角与时间戳，检查墙面重影。 |
 | [3.3　什么量可以直接测？](docs/lesson-3.3.md) | [`chapter3_03.m`](chapter3_03.m) | 重放 2.4 的四组转向，比较直接用指令和先估计轮角得到的航向。 |
 | [3.4　只靠自己能推多远？](docs/lesson-3.4.md) | [`chapter3_04.m`](chapter3_04.m) | 回到 17.40 s 的事故记录，对比轮式里程计与惯性推算的漂移。 |
+| [3.5　几种读数不一致时信谁？](docs/lesson-3.5.md) | [`chapter3_05.m`](chapter3_05.m) | 用 3.4 的轮速、陀螺和模拟位姿观测，比较只估位姿与同时估计零偏和比例误差。 |
+| [3.6　现在才收到上一拍的观测](docs/lesson-3.6.md) | [`chapter3_06.m`](chapter3_06.m) | 给 3.5 的位姿包加入乱序和跳变，比较到达即用、回退重算和创新门控。 |
+| [3.7　同一辆车装了多枚 IMU，可以直接取平均吗？（讨论）](docs/lesson-3.7.md) | [`chapter3_07.m`](chapter3_07.m) | 在同一段直道和入弯运动上模拟两枚 IMU，检查安装、对时、共同噪声和断路。 |
+| [3.8　激光扫到的墙能校正漂移吗？](docs/lesson-3.8.md) | [`chapter3_08.m`](chapter3_08.m) | 对照帧间和地图 ICP，遮住远处回波，检查直道上哪个方向最容易失去约束。 |
+| [3.9　不知道车在哪个弯怎么办？](docs/lesson-3.9.md) | [`chapter3_09.m`](chapter3_09.m) | 比较局部 ICP、全图粒子滤波与失配后重定位，再把估计送回 2.6 的 C++ 控制器。 |
 
 ```matlab
 sensing = run_lab("3." + string(1:4));
+poses = run_lab("3." + string(5:9));
+disp(poses{9}.summary)            % 六次从不同地点开始定位
+disp(poses{9}.tracking)           % 2.6 控制器的四次独立闭环
 incident = sensing{1};
 disp(incident.focus)
 lab.racing.replay_benchmark(incident.pair,'on','',incident.focus.t)
 ```
 
-四节都可用随课记录在 MATLAB 离线运行。3.1 读取 2.20 的原日志。3.2 与 3.4 使用同一场景重跑时补采的仿真观测，3.3 则使用独立的转向记录。重新采集见 [WSL 采集说明](docs/racing-run.md#sensing)。
+九节都能用随课记录在 MATLAB 离线运行。3.1–3.4 从旧日志追到传感器读数，3.5–3.7 在同一段运动上单独改变标定误差和测量时序。3.8–3.9 使用从起步到碰墙的 436 帧激光。要重跑仿真，请看[传感器采集](docs/racing-run.md#sensing)与[闭环复现](docs/racing-run.md#localization)。
 
-All four labs run offline in MATLAB. The 3.1 replay opens at 17.20 s, five control intervals before contact. Lessons 3.2 and 3.4 use sensor readings from a repeat of the same scenario. Lesson 3.3 uses separate steering trials. See the [capture guide](docs/racing-run.md#sensing) to regenerate the sensor data in WSL.
+All nine labs run offline in MATLAB. Replay the 2.20 incident at 17.20 s, or inspect 3.9 to compare blind localization on six recorded windows with four closed-loop [C++ tracking runs](docs/racing-run.md#localization).
 
-### 后续 22 节大纲 · Remaining lessons
+### 后续 17 节大纲 · Remaining lessons
 
 | 节次 | 任务 | 关键对照 |
 |---|---|---|
-| [3.5–3.9](docs/curriculum.md#s3-5) | 在已知地图上融合观测、恢复定位 | 比较 EKF、激光匹配和粒子滤波的作用。[3.7](docs/curriculum.md#s3-7) 单独讨论多 IMU。 |
 | [3.10–3.14](docs/curriculum.md#s3-10) | 无图起步，低速跑出第一圈 | 用二维激光雷达边开边建图，对照无回环、正确回环和错误回环。 |
 | [3.15–3.20](docs/curriculum.md#s3-15) | 从自建地图生成赛线和速度 | 在同一处发卡弯对照 A* 与 Hybrid A*，分开检验路径连通、整车通过和闭环跟踪。 |
 | [3.21–3.24](docs/curriculum.md#s3-21) | 跟踪并预测一辆慢车 | 前车保持路线、制动或横移时，判断跟车、超车与放弃时机。 |
