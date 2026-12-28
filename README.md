@@ -1,16 +1,17 @@
 # Optimal Control Lab
 
-[课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [总体规划 · Roadmap](docs/roadmap.md)
+[课程目录 · Curriculum](docs/curriculum.md) · [符号约定 · Notation](docs/notation.md) · [课程图册 · Course map](docs/course-map.pdf) · [实验对照 · Experiment index](docs/experiment-index.md) · [赛车复现 · Racing guide](docs/racing-run.md) · [四章路线图 · Roadmap](docs/roadmap.md#overview) · [第四章部署实验设计](docs/deployment-roadmap.md)
 
-**三章共 69 节，均有讲义和可运行实验。** 从给小车一条停车指令开始，先设计控制器，再把它装到仿真赛车上，最后追问控制器依赖的位姿、地图和赛线从何而来。
+**四章共 89 节。前三章 69 节已有讲义和可运行实验，第四章 20 节已定稿，尚未实现。** 从一条停车指令开始，先算出控制动作，再让仿真赛车自己定位、建图和竞速。最后撤去仿真器的等待，检查车在控制器还没算完时会执行哪条指令。
 
 | 课程 | 任务 | 仓库内容 |
 |---|---|---|
 | [第一章 · 控制算法](docs/curriculum.md#algorithms) | 从小车、单摆和倒立摆到三维四旋翼，比较模型误差、约束与学习控制。 | 23 节讲义与 MATLAB 实验 |
 | [第二章 · 赛车部署](docs/curriculum.md#deployment) | 将控制器移植到 C++，在 F1Tenth-INI 中检验延迟、定位误差与抓地力变化。 | 20 节讲义、MATLAB 对照与赛车实验 |
 | [第三章 · 从赛车定位到自主规划](docs/curriculum.md#autonomy) | 沿用同一辆车，从激光扫描、IMU 和轮速出发，逐步走向自主探索、建图与竞速。 | 26 节讲义、MATLAB 实验与连续整车验收 |
+| [第四章 · 从同步仿真到机器人实时部署](docs/curriculum.md#realtime) | 让赛车独立推进，比较控制器迟到时的接管、恢复，以及独立 C++ 与 ROS 2 的表现。 | 20 节大纲与对照实验设计 |
 
-**All 69 lessons are runnable.** Chapters 1 and 2 provide 43 labs, from MATLAB models to C++ controllers in F1Tenth-INI. Lessons 3.1–3.9 cover sensor calibration, dead reckoning, fusion, LiDAR localization and feedback on a known map. Lessons 3.10–3.14 cover map-free driving, LiDAR SLAM, loop closure and steering continuity. Lessons 3.15–3.20 turn that map into racing lines, speed profiles and detours around static obstacles. Lessons 3.21–3.24 track a moving vehicle, predict its occupancy and test following and passing. Lessons 3.25–3.26 isolate errors and test the complete system from a standing start.
+**Four chapters, 89 lessons.** Chapters 1–3 include 69 runnable labs on control, racing, state estimation, SLAM and planning. The [20-lesson outline for Chapter 4](docs/curriculum.md#realtime) covers asynchronous execution, fault recovery, autonomous racing with MPCC, LMPC and a trained policy, and a ROS 2 deployment comparison. Chapter 4 has no runnable labs yet.
 
 ## 从第一章开始 · Start here
 
@@ -184,6 +185,22 @@ disp(failed.summary)          % 相同赛道，前方回波较稀，第四圈没
 ```
 
 随课记录中，车辆在 47.00 s 确认回环，随后用自建图定位、规划并完成其余五圈。空场基准圈用时 57.12 s，提速后为 42.58 s。静态路障和慢车由仿真端叠加到激光观测中。默认运行逐拍复算记录，修改控制律后需要[重跑闭环](docs/racing-run.md#mission)。
+
+## 第四章 · From synchronous simulation to real-time deployment
+
+[20 节大纲](docs/curriculum.md#realtime) · [四章路线图](docs/roadmap.md#realtime) · [部署实验设计](docs/deployment-roadmap.md) · [章末验收方案](docs/deployment-roadmap.md#acceptance)
+
+**建图多花 120 ms，这三拍谁在开车？** 3.26 的赛车在首次确认回环时车速约为 2.36 m/s。若保持这个速度，三拍就会前进约 28 cm。第四章计划在同一处注入阻塞，比较仿真等待和车辆继续行驶时的动作与位移。28 cm 是匀速估算，实际位移留给实验测量。
+
+| 节次 | 任务 | 对照时看什么 |
+|---|---|---|
+| [4.1–4.4](docs/curriculum.md#s4-1) | 让物理时钟独立推进 | 区分求解耗时、传输排队、观测年龄和额外迟到。 |
+| [4.5–4.8](docs/curriculum.md#s4-5) | 在 WSL 运行独立 C++ 系统 | 从已知地图到无图起步，检查后台建图期间的驾驶与地图交接。 |
+| [4.9–4.12](docs/curriculum.md#s4-9) | 在故障中接管和恢复 | 主线程挂起、定位错锁或节点重启后，谁有权下发指令？ |
+| [4.13–4.16](docs/curriculum.md#s4-13) | 用现成框架重训策略，再在 C++ 推理 | MPCC、LMPC 和策略用相同的自建图与定位，自主选线、选速。先比完赛与接管，再比圈时和迟到。 |
+| [4.17–4.20](docs/curriculum.md#s4-17) | 将同一 C++ 核心接入 ROS 2 | 三种控制器各跑两种部署方式，分开量控制方法和通信调度的影响。 |
+
+前三章的复现流程保持不变。第四章全程采用软件在环，ROS 2 只用于章末对照。当前可从 [3.26 的原始记录](docs/lesson-3.26.md)开始复盘。
 
 ## 原实验 · Original experiments
 

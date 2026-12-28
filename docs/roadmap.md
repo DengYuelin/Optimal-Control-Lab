@@ -1,12 +1,61 @@
 # Optimal Control Lab · 总体规划
 
-[项目首页](../README.md) · [符号约定](notation.md) · [69 节课程目录](curriculum.md) · [课程总图（PDF）](course-map.pdf) · [原实验索引](experiment-index.md) · [赛车实验上手与复现](racing-run.md)
+[项目首页](../README.md) · [符号约定](notation.md) · [89 节课程目录](curriculum.md) · [课程总图（PDF）](course-map.pdf) · [原实验索引](experiment-index.md) · [赛车实验上手与复现](racing-run.md)
 
-第一章在 MATLAB 里改变一个条件，观察原来的控制方法在哪里遇到困难。第二章把控制器移植到 C++，让同一辆仿真赛车检验它在带噪观测、执行器限制和计算期限下的表现。第三章沿用这辆赛车，逐步撤去现成的定位结果、地图和赛线，让车从传感器读数出发，自主探索、建图和竞速。
+第一章在 MATLAB 里改变一个条件，观察原来的控制方法在哪里遇到困难。第二章把控制器移植到 C++，让同一辆仿真赛车检验它在带噪观测、执行器限制和计算期限下的表现。第三章沿用这辆赛车，逐步撤去现成的定位结果、地图和赛线，让车从传感器读数出发，自主探索、建图和竞速。第四章再撤去仿真等待，检查从采样到执行的整条链路。
 
-**全课三章共 69 节。** 前两章 43 节和[第三章 26 节](curriculum.md#s3-1)均有独立讲义和按节号命名的 MATLAB 入口。
+**全课四章共 89 节。** 前三章 69 节有独立讲义和 MATLAB 入口。[第四章 20 节](curriculum.md#realtime)已完成大纲与实验设计，尚未提供运行入口。
 
 仓库保留原有 24 个实验入口。下文的节号按教材排列，链接到原讲义或程序时注明「原实验」。例如教材 1.8 讲起摆与接管，原实验 1.8 的 `chapter08()` 对应教材 1.12。[原实验索引](experiment-index.md)列出可用的入口与数据。
+
+<a id="overview"></a>
+
+## 从控制算法到机器人实时部署
+
+**沿着一条制动命令读完全课。** 1.1 给定初始速度和停车位置，问该施加多大的力。2.20 里，赛车已经请求制动，为什么还会撞墙？3.1 回到事故前的同一拍，查它当时拿到的估计、选的动作和真正送到车上的命令。到 3.26，连位置、地图和参考也要自己算。[4.1](curriculum.md#s4-1) 让物理时钟继续走。[4.9](curriculum.md#s4-9) 让主程序不再回复。此时谁能及时制动？
+
+[第一章 · 算法](#models)　·　[第二章 · 控制器部署](#controllers)　·　[第三章 · 自主系统](#autonomy)　·　[第四章 · 实时部署](#realtime)　·　[部署实验设计](deployment-roadmap.md)　·　[本地复现](#workspace)
+
+```mermaid
+flowchart TB
+    subgraph one["第一章　控制算法 · 23 节"]
+        direction LR
+        A["1.1–1.7<br/>反馈、估计与轨迹优化"] --> B["1.8–1.15<br/>辨识、MPC 与三维飞行"] --> C["1.16–1.23<br/>约束、进度与学习"]
+    end
+    subgraph two["第二章　仿真赛车 · 20 节"]
+        direction LR
+        D["2.1–2.7<br/>移植与带噪跟踪"] --> E["2.8–2.14<br/>实时求解与自主选线"] --> F["2.15–2.20<br/>跨圈学习与失败复盘"]
+    end
+    subgraph three["第三章　自主驾驶 · 26 节"]
+        direction LR
+        G["3.1–3.9<br/>传感器融合与定位"] --> H["3.10–3.20<br/>探索、SLAM 与规划"] --> I["3.21–3.26<br/>动态避障与整车验收"]
+    end
+    subgraph four["第四章　实时部署 · 20 节"]
+        direction LR
+        J["4.1–4.8<br/>独立时钟与 C++ 系统"] --> K["4.9–4.16<br/>故障恢复与自主竞速对照"] --> L["4.17–4.20<br/>ROS 2 与整车验收"]
+    end
+    one -->|把同一控制律装上车| two
+    two -->|从碰墙记录追查输入| three
+    three -.->|撤去仿真等待| four
+    style one fill:#ecf3ff,stroke:#487ab5,color:#163965
+    style two fill:#e4f6ee,stroke:#328068,color:#124e3c
+    style three fill:#fff4df,stroke:#bf8033,color:#734617
+    style four fill:#f2edff,stroke:#7856a8,color:#432567
+```
+
+章间实线串起已有实验，虚线引向第四章的实验设计。也可以从下表最后一列出发，向左查找要复用的模型、算法和记录。
+
+| 同一个问题 | 第一章怎样提出 | 第二章怎样落地 | 第三章撤掉了什么假设 | 第四章怎样验证 |
+|---|---|---|---|---|
+| 车知道自己在哪吗？ | [1.3](lesson-1.3.md) 从位置读数估速度，检查可观性 | [2.6](lesson-2.6.md) 让带噪定位进入反馈 | [3.2–3.9](curriculum.md#s3-2) 从外参、时序和传感器读数重建位姿 | [4.3](curriculum.md#s4-3)、[4.10](curriculum.md#s4-10) 检查观测积压、错锁与重新提速 |
+| 上一拍做对了，这一拍呢？ | [1.5](lesson-1.5.md) 沿轨迹反馈，[1.12](lesson-1.12.md) 改未来计划 | [2.2–2.5](curriculum.md#s2-2) 分开检查移植、舵机与动力学 | [3.1](lesson-3.1.md) 和 [3.23](lesson-3.23.md) 追到制动真正生效时 | [4.1–4.5](curriculum.md#s4-1) 区分采样、采用和响应，记录连续失约 |
+| 有路径就能走吗？ | [1.15](lesson-1.15.md) 同一路径换时刻表，[1.21](lesson-1.21.md) 自选进度 | [2.13–2.14](curriculum.md#s2-13) 低附着时重算速度或联合选线 | [3.10–3.20](curriculum.md#s3-10) 从无图到可执行赛线 | [4.6–4.8](curriculum.md#s4-6) 观察建图期间的驾驶与新旧参考交接 |
+| 算不出或算错怎么办？ | [1.16–1.20](curriculum.md#s1-16) 区分约束、求解和独立动作检查 | [2.8–2.12](curriculum.md#s2-8) 对照 RTI、MPPI、拒发和 CBF | [3.21–3.24](curriculum.md#s3-21) 前车会改变行为，超车必须留退路 | [4.9–4.12](curriculum.md#s4-9) 冻结主线程、取消超车、重放旧指令 |
+| 反复练习能信多少？ | [1.11](lesson-1.11.md)、[1.22–1.23](curriculum.md#s1-22) 分清学模型、学末端代价和学动作 | [2.15–2.20](curriculum.md#s2-15) 做消融、固定策略、搜索反例，再独立抽样 | [3.25–3.26](curriculum.md#s3-25) 将局部得分放回整车任务 | [4.13–4.20](curriculum.md#s4-13) 冻结成功圈历史和策略后，更换通信层复测 |
+
+**每章如何检验学习成果？** [第一章综合练习](chapter1-review.md)要求解释一条轨迹为什么越界。[第二章综合练习](chapter2-review.md)要求复现一对成败相反的闭环。[第三章验收表](chapter3-review.md)要求在同一辆车上给出回环、提速、避障和恢复的逐拍证据。[第四章验收方案](deployment-roadmap.md#acceptance)要求复现一条失约记录，说明谁接管了车辆，再在两种部署方式下复测。
+
+<a id="models"></a>
 
 ## 第一章 · 用 MATLAB 从小车制动讲到三维飞行
 
@@ -34,6 +83,8 @@
 
 [1.12 完整讲义](lesson-1.12.md)给出逐拍检查方法、无外力与长窗口对照，以及重算何时等价于稳态 LQR。原入口 [`chapter08`](../chapter08.m) 仍可运行。
 
+<a id="controllers"></a>
+
 ## 第二章 · 把控制器部署到 F1Tenth-INI 仿真赛车
 
 | 教材节次 | 可直接复查的原实验 | 教材中的对照 |
@@ -49,7 +100,7 @@
 
 ### 车辆与控制接口
 
-Windows 用于编辑、MATLAB 推演与回放。WSL 2 的 Ubuntu 24.04 用 CMake 编译 C++ 控制核心和 Python 扩展，运行 F1Tenth-INI。全章使用 RCA2 赛道与同一套车辆动力学，控制器内部可以换预测模型。课程采用本地软件在环，无需 ROS 2 或实车硬件。
+Windows 用于编辑、MATLAB 推演与回放。WSL 2 的 Ubuntu 24.04 用 CMake 编译 C++ 控制核心和 Python 扩展，运行 F1Tenth-INI。全章使用 RCA2 赛道与同一套车辆动力学，控制器内部可以换预测模型。本章采用本地软件在环，无需 ROS 2 或实车硬件。
 
 - **测试模型。** 社区项目 [F1Tenth-INI 的 Pacejka 实现](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/sim/f110_sim/envs/dynamic_model_pacejka_jax.py#L61-L100)包含非线性侧向力、纵向载荷转移，以及加减速对侧向抓地力的影响。
 - **观测隔离。** [INI 的观测包](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/run/run_simulation.py#L346-L360)含有状态和附着系数真值。[控制器观测中的 `next_waypoints`](https://github.com/F1Tenth-INI/f1tenth_development_gym/blob/ce97c3864fe5dbfd97b1799f06ccda18a7349bb8/README.md#L222-L236)还包含预生成赛线的位置、速度和加速度。自主竞速时只向控制器提供地图几何和约定的黑盒输出。真值留给评测、模拟黑盒和明确允许使用的早期实验。
@@ -116,6 +167,8 @@ F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1T
 
 [2.20](lesson-2.20.md) 保留一对临界场景，用于每次修改后的回归测试。估计失效率时另设参数分布并独立抽样，主动挑选的极端场景只能表明某种失败可能发生。
 
+<a id="autonomy"></a>
+
 ## 第三章 · 从赛车定位到自主规划
 
 从[第二章碰墙记录](chapter2-review.md)出发，先问控制器在下发指令时知道什么。[第三章](curriculum.md#autonomy)沿用 F1Tenth-INI 的 RCA2 赛道和第二章控制器，逐步拆开 [2.6 的定位黑盒](lesson-2.6.md)和 [2.13 的参考生成模块](lesson-2.13.md)，观察误差怎样传到方向和制动指令。
@@ -131,6 +184,25 @@ F1Tenth-INI 已有 [Python 调用 C++ 控制器的示例](https://github.com/F1T
 运行 `run_lab("3." + string(21:24))`，让一辆慢车驶入自建图。[3.21](lesson-3.21.md) 检查地图之外的回波，[3.22](lesson-3.22.md) 估计未来占用。[3.23](lesson-3.23.md) 区分制动指令的发出与生效，[3.24](lesson-3.24.md) 让前车在超车过程中横移。用[六组 INI 闭环](racing-run.md#traffic)核对换自车模型后哪些结论仍成立。
 
 **章末验收。** [3.25](lesson-3.25.md) 每次只改变一个条件，分别量出定位偏差、图形变形、速度上限和排队的影响。[3.26](lesson-3.26.md) 从静止起步，驾驶程序只凭本次观测探索。在验证回环后用自建图定位和规划，连续检验基准圈、提速、避障、超车与漏帧恢复。原始地图、真实车身位姿和前车脚本留在仿真与评测端。[验收表](chapter3-review.md)列出每个环节的证据和适用范围。视觉感知留待后续独立成章。
+
+<a id="next"></a>
+<a id="realtime"></a>
+
+## 第四章 · 从同步仿真到机器人实时部署
+
+**[4.1–4.20 的大纲](curriculum.md#realtime)已定稿，以下是待实施的对照。** 3.26 在 47.00 s 确认回环，此时仿真会等建图程序。第四章保留这辆车和同一套传感器，先让车辆继续推进，再逐项更换运行方式、控制器和通信层。
+
+| 节次 | 接续的实验 | 新增条件 | 应能解释的结果 |
+|---|---|---|---|
+| [4.1–4.4](curriculum.md#s4-1) | 2.3 的双时钟与 3.26 的首次回环 | 分别在同步和独立推进时额外阻塞 120 ms | [三拍里实际采用的命令](deployment-roadmap.md#first)和车辆位移。纵向原有的 80 ms 排队与额外迟到分开统计。 |
+| [4.5–4.8](curriculum.md#s4-5) | 2.2 的逐拍核对与 3.14 的坐标交接 | 独立 C++ 执行端维护队列，建图和规划在后台运行 | 同一动作何时生效？地图、变换和参考能否成套切换？ |
+| [4.9–4.12](curriculum.md#s4-9) | 2.11 的拒发与 3.24 的退出检查 | 挂起主线程、注入定位错锁、取消超车、重放旧回复 | 依据采用回执查到接管、真正制动和重新授权的时刻。 |
+| [4.13–4.16](curriculum.md#s4-13) | 2.14 的 MPCC、2.16 的 LMPC、2.17 的直接策略与 3.26 的自建图 | 用现成框架重训并在 C++ 推理，三组都自主选线和选速 | [同一空场圈](deployment-roadmap.md#racing)中，谁更常完赛？比较出弯速度、有效圈时、接管和超时。 |
+| [4.17–4.20](curriculum.md#s4-17) | 3.25 的单因素对照与 3.26 的连续六圈 | 保持 C++ 核心不变，接入 ROS 2 | 同一控制器跨部署的差距有多少来自消息积压、调度和启动顺序？ |
+
+**两组验收要分开。** 无图冷启动的六圈保留第三章的任务逻辑，检查整车能否持续运行。自主竞速只取空场圈，MPCC、LMPC、重训后的策略各跑独立 C++ 和 ROS 2 两种部署方式，形成[六组对照](curriculum.md#realtime-assessment)。先比较有效完赛与接管，再在共同有效且未接管的圈上比较圈时。连续六圈只算一次冷启动，每组部署都要用同一批种子重复运行。
+
+从[首个阻塞实验](deployment-roadmap.md#first)开始，沿[控制链路](curriculum.md#realtime-flow)记录输入、候选动作和采用回执，最后用[章末验收方案](deployment-roadmap.md#acceptance)检查版本、故障和独立测试结果。全章为软件在环，实车与视觉感知的范围见[实验边界](deployment-roadmap.md#branches)。
 
 <a id="workspace"></a>
 
